@@ -4,7 +4,7 @@ This file provides context about the project for AI assistants.
 
 ## Project Overview
 
-- **Ecosystem**: Typescript
+- **Ecosystem**: TypeScript (frontend) and Go (server)
 
 ## Tech Stack
 
@@ -13,10 +13,17 @@ This file provides context about the project for AI assistants.
 
 ### Frontend
 
-- Framework: react-vite, native-uniwind
+- Framework: react-vite
+- Game engine: Phaser (installed, no scenes yet)
 - CSS: tailwind
 - UI Library: shadcn-ui
 - State: zustand
+
+### Server
+
+- Go with Gin and GORM
+- WebSocket: gorilla/websocket (`GET /ws`)
+- Auth: JWT (golang-jwt), requires `JWT_SECRET`
 
 ### Database
 
@@ -24,7 +31,7 @@ This file provides context about the project for AI assistants.
 
 ### Additional Features
 
-- Testing: vitest
+- Testing: vitest, `go test`
 
 ## Project Structure
 
@@ -32,28 +39,30 @@ This file provides context about the project for AI assistants.
 The-Last-Worldguard/
 ├── apps/
 │   ├── game/        # Frontend application
-│   ├── native/      # Mobile application (React Native)
+│   └── server/      # Go server
 ├── packages/
-│   └── db/          # Database schema
+│   ├── config/      # Shared TypeScript config
+│   ├── db/          # Database package (placeholder)
+│   └── env/         # Typed environment variables
 ```
 
 ## Common Commands
 
 - `bun install` - Install dependencies
-- `bun dev` - Start development server
-- `bun build` - Build for production
-- `bun test` - Run tests
-- `bun db:push` - Push database schema
-- `bun db:studio` - Open database UI
+- `bun run dev` - Start the game app and server
+- `bun run build` - Build for production
+- `bun run check-types` - Type check
+- `bun run test` - Run frontend tests
+- `bun run test:server` - Run Go tests
 
 ## Better Fullstack project context
 
-`bts.jsonc` is the authority for the current Stack Graph. Its `stackParts` array owns role selection and `ownerPartId` bindings. Top-level option fields are a compatibility projection and must not become a second mutation path.
+`bts.jsonc` and `bts.lock.json` are out of date: they still list the removed mobile app, gRPC and Casbin, and `bts.lock.json` still uses `apps/web`. The list below reflects the code.
+
+`bts.jsonc` is the authority for the Better Fullstack Stack Graph. Its `stackParts` array owns role selection and `ownerPartId` bindings. Top-level option fields are a compatibility projection and must not become a second mutation path.
 
 ### Stack Parts, ownership, and evidence
 
-- `backend.api:go:grpc-go`. It belongs to `backend:go:gin`. Evidence is `listed` with `unverified` freshness. Verification maintainer: @Marve10s.
-- `backend.auth:go:casbin`. It belongs to `backend:go:gin`. Evidence is `listed` with `unverified` freshness. Verification maintainer: @Marve10s.
 - `backend.logging:go:zap`. It belongs to `backend:go:gin`. Evidence is `listed` with `unverified` freshness. Verification maintainer: @Marve10s.
 - `backend.orm:go:gorm`. It belongs to `backend:go:gin`. Evidence is `listed` with `unverified` freshness. Verification maintainer: @Marve10s.
 - `backend.validation:go:validator`. It belongs to `backend:go:gin`. Evidence is `listed` with `unverified` freshness. Verification maintainer: @Marve10s.
@@ -69,12 +78,6 @@ The-Last-Worldguard/
 - `frontend.stateManagement:typescript:zustand`. It belongs to `frontend:typescript:react-vite`. Evidence is `listed` with `unverified` freshness. Verification maintainer: @Marve10s.
 - `frontend.ui:typescript:shadcn-ui`. It belongs to `frontend:typescript:react-vite`. Evidence is `listed` with `unverified` freshness. Verification maintainer: @Marve10s.
 - `frontend:typescript:react-vite`. Its generated target is `apps/game`. Evidence is `listed` with `unverified` freshness. Verification maintainer: @Marve10s.
-- `mobile.deepLinking:react-native:expo-linking`. It belongs to `mobile:react-native:native-uniwind`. Evidence is `listed` with `unverified` freshness. Verification maintainer: @Marve10s.
-- `mobile.navigation:react-native:expo-router`. It belongs to `mobile:react-native:native-uniwind`. Evidence is `listed` with `unverified` freshness. Verification maintainer: @Marve10s.
-- `mobile.ota:react-native:expo-updates`. It belongs to `mobile:react-native:native-uniwind`. Evidence is `listed` with `unverified` freshness. Verification maintainer: @Marve10s.
-- `mobile.push:react-native:expo-notifications`. It belongs to `mobile:react-native:native-uniwind`. Evidence is `listed` with `unverified` freshness. Verification maintainer: @Marve10s.
-- `mobile.ui:react-native:uniwind`. It belongs to `mobile:react-native:native-uniwind`. Evidence is `listed` with `unverified` freshness. Verification maintainer: @Marve10s.
-- `mobile:react-native:native-uniwind`. Its generated target is `apps/native`. Evidence is `listed` with `unverified` freshness. Verification maintainer: @Marve10s.
 - `workspaceRunner:universal:nx`. Evidence is `listed` with `unverified` freshness. Verification maintainer: @Marve10s.
 
 ### Installed-version authority

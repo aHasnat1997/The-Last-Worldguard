@@ -1,21 +1,23 @@
 package main
 
 import (
+	"context"
 	"errors"
-	"net"
 	"net/http"
 	"os"
-	"sync"
+	"os/signal"
+	"syscall"
+	"time"
 
 	"github.com/gin-gonic/gin"
 	"github.com/joho/godotenv"
 	"go.uber.org/zap"
-	"google.golang.org/grpc"
 
-	appauth "The-Last-Worldguard/internal/auth"
+	"The-Last-Worldguard/internal/auth"
+	"The-Last-Worldguard/internal/cors"
 	"The-Last-Worldguard/internal/database"
 	"The-Last-Worldguard/internal/handlers"
-	"The-Last-Worldguard/proto"
+	"The-Last-Worldguard/internal/ws"
 )
 
 var logger *zap.Logger
@@ -43,11 +45,10 @@ func main() {
 
 	logger.Info("Starting The-Last-Worldguard server")
 
-	// Initialize Casbin authorization
-	if err := appauth.InitCasbin(); err != nil {
-		logger.Fatal("Failed to initialize Casbin", zap.Error(err))
+	// Refuse to start without a signing secret. No route requires a token yet.
+	if _, err := auth.SecretFromEnv(); err != nil {
+		logger.Fatal("Invalid configuration", zap.Error(err))
 	}
-	logger.Info("Casbin authorization initialized")
 
 	// Initialize database
 	db, err := database.InitDB()
@@ -69,44 +70,23 @@ func main() {
 	}
 	addr := host + ":" + port
 
-	// Start the gRPC server in the background; the HTTP server runs in the main goroutine.
-	var wg sync.WaitGroup
-	wg.Add(1)
-	grpcServer := grpc.NewServer()
-
-	// Start gRPC server
-	go func() {
-		defer wg.Done()
-		grpcPort := os.Getenv("GRPC_PORT")
-		if grpcPort == "" {
-			grpcPort = "50051"
-		}
-		grpcAddr := host + ":" + grpcPort
-		logger.Info("Starting gRPC server", zap.String("address", grpcAddr))
-
-		lis, err := net.Listen("tcp", grpcAddr)
-		if err != nil {
-			logger.Fatal("Failed to listen for gRPC", zap.Error(err))
-		}
-
-		proto.RegisterGreeterServer(grpcServer, &proto.GreeterService{})
-		if err := grpcServer.Serve(lis); err != nil && !errors.Is(err, grpc.ErrServerStopped) {
-			logger.Fatal("Failed to serve gRPC", zap.Error(err))
-		}
-	}()
-
 	logger.Info("Starting HTTP server", zap.String("address", addr))
 
-	// CORS: pinned to CORS_ORIGIN when set, permissive otherwise.
-	corsOrigin := os.Getenv("CORS_ORIGIN")
-	if corsOrigin == "" {
-		corsOrigin = "*"
-	}
+	// CORS_ORIGIN is a comma-separated list. When unset, HTTP CORS is permissive
+	// and every WebSocket upgrade is rejected.
+	origins := cors.Parse(os.Getenv("CORS_ORIGIN"))
 
 	// Create Gin router
 	r := gin.Default()
 	r.Use(func(c *gin.Context) {
-		c.Writer.Header().Set("Access-Control-Allow-Origin", corsOrigin)
+		if len(origins) == 0 {
+			c.Writer.Header().Set("Access-Control-Allow-Origin", "*")
+		} else {
+			c.Writer.Header().Add("Vary", "Origin")
+			if origin := c.GetHeader("Origin"); origins.Allows(origin) {
+				c.Writer.Header().Set("Access-Control-Allow-Origin", origin)
+			}
+		}
 		c.Writer.Header().Set("Access-Control-Allow-Methods", "GET, POST, PUT, PATCH, DELETE, OPTIONS")
 		c.Writer.Header().Set("Access-Control-Allow-Headers", "Content-Type, Authorization")
 		if c.Request.Method == http.MethodOptions {
@@ -131,6 +111,9 @@ func main() {
 		})
 	})
 
+	sockets := ws.NewServer(origins)
+	r.GET("/ws", sockets.Handle)
+
 	api := r.Group("/api")
 	api.GET("/users", handlers.GetUsers)
 	api.POST("/users", handlers.CreateUser)
@@ -143,11 +126,23 @@ func main() {
 	api.PUT("/posts/:id", handlers.UpdatePost)
 	api.DELETE("/posts/:id", handlers.DeletePost)
 
-	// Start server
-	if err := r.Run(addr); err != nil {
-		logger.Fatal("Failed to start server", zap.Error(err))
+	// Start server and shut down cleanly on Ctrl+C or SIGTERM
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+
+	server := &http.Server{Addr: addr, Handler: r}
+	go func() {
+		if err := server.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
+			logger.Fatal("Failed to start server", zap.Error(err))
+		}
+	}()
+
+	<-ctx.Done()
+	// Shutdown does not close upgraded connections, so close them first.
+	sockets.Close()
+	shutdownCtx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	if err := server.Shutdown(shutdownCtx); err != nil {
+		logger.Error("Failed to shut down server", zap.Error(err))
 	}
-
-
-	wg.Wait()
 }

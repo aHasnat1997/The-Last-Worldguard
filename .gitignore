@@ -7,7 +7,6 @@ node_modules/
 dist/
 dev-dist/
 build/
-web-build/
 *.tsbuildinfo
 *.tgz
 
@@ -15,7 +14,6 @@ web-build/
 .nx/
 .turbo/
 .cache/
-.expo/
 .alchemy/
 
 # Environment variables (examples stay tracked)

@@ -1,53 +1,56 @@
 # The-Last-Worldguard
 
-Created with [Better Fullstack](https://github.com/Marve10s/Better-Fullstack).
+Bun + Nx monorepo for a browser game and its Go server. Originally created with [Better Fullstack](https://github.com/Marve10s/Better-Fullstack).
 
-## Applications and resources
+## Layout
 
-- **react-vite** (typescript, frontend): `apps/game`; part `frontend:typescript:react-vite`
-- **gin** (go, backend): `apps/server`; part `backend:go:gin`
-- **postgres** (universal, database): `packages/db`; part `database:universal:postgres`
-- **native-uniwind** (react-native, mobile): `apps/native`; part `mobile:react-native:native-uniwind`
-- **nx** (universal, workspaceRunner): `.`; part `workspacerunner:universal:nx`
-- **devcontainer** (universal, developerEnvironment): `.`; part `developerenvironment:universal:devcontainer`
-- **docker-compose** (universal, containerOrchestration): `.`; part `containerorchestration:universal:docker-compose`
-- **github-actions** (universal, continuousIntegration): `.`; part `continuousintegration:universal:github-actions`
+- `apps/game`: React + Vite frontend (Tailwind, shadcn/ui, Zustand), with Phaser installed
+- `apps/server`: Go server (Gin, GORM, gorilla/websocket, JWT)
+- `packages/env`: typed environment variables
+- `packages/config`: shared TypeScript config
+- `packages/db`: placeholder for the Postgres database package
 
 ## Setup
 
-Install the SDKs for the selected languages before preparing dependencies. SwiftUI needs macOS, Xcode, and XcodeGen; Kotlin Android apps need a JDK and Android SDK; Flutter needs the Flutter SDK. Rust web apps also need the WebAssembly target and Trunk or Dioxus CLI.
-
-JavaScript dependencies are installed at the workspace root. Each native application keeps its own toolchain. Native package scripts require `bash` on PATH; install Git Bash on Windows. Run the shell commands below in Bash.
-
-If dependencies were not prepared during creation, run:
+You need Bun, Go and `bash`. Docker is optional.
 
 ```sh
 bun install
 (cd apps/server && go mod tidy)
+cp apps/server/.env.example apps/server/.env
 ```
 
-Copy each application's `.env.example` to `.env` when present and configure database credentials before starting database-backed services.
+In `apps/server/.env`, set `JWT_SECRET` to a random value (`openssl rand -hex 32`); the server refuses to start without it. Set `DATABASE_URL` to your Postgres database, or remove it to use a local SQLite file.
 
 ## Local development
-
-Start the selected web applications and backend services together:
 
 ```sh
 bun run dev
 ```
 
-The supervisor stops the other services when one exits. Native mobile applications run separately so you can choose a simulator or device. Open Kotlin applications in Android Studio.
+This starts the game app on `http://localhost:5173` and the server on `http://localhost:8080`. If one stops, the other is stopped too. Use `bun run dev:game` or `bun run dev:server` to run one.
 
-### Go Gin
+| Command | What it does |
+|---|---|
+| `bun run check-types` | Type check |
+| `bun run build` | Build the game app |
+| `bun run test` | Frontend tests |
+| `bun run test:server` | `go mod tidy` and `go test ./...` |
 
-Run independently from the project root:
+## Server
+
+- `GET /health`: health check
+- `GET /ws`: WebSocket. `{"type":"ping"}` is answered with `{"type":"pong"}`. Only origins listed in `CORS_ORIGIN` can connect.
+- `/api/users` and `/api/posts`: example CRUD routes, not protected
+
+`CORS_ORIGIN` is a comma-separated list of origins.
+
+JWT helpers and the Gin middleware are in `apps/server/internal/auth`. No route uses the middleware yet, and there is no login or registration.
+
+## Docker
 
 ```sh
-cd apps/server && export GRPC_PORT=50051 && go run cmd/server/main.go
+docker compose up --build
 ```
 
-## Connections
-
-- **Go Gin** (default client connection): `http://localhost:8080`, health endpoint `http://localhost:8080/health`.
-
-Cross-language clients communicate over HTTP. Framework-specific clients such as tRPC are used only with compatible backends. Generated connection files identify the default backend; additional services retain their own paths and endpoints.
+The game app is served on `http://localhost:3001`. Compose reads `apps/game/.env` and `apps/server/.env`.

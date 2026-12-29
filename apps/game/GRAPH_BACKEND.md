@@ -5,6 +5,6 @@ This frontend was generated with a Go Gin backend.
 - Backend directory: `apps/server`
 - Base URL: `http://localhost:8080`
 - Health URL: `http://localhost:8080/health`
-- Start command: `cd apps/server && export GRPC_PORT=50051 && go run cmd/server/main.go`
+- Start command: `cd apps/server && go run cmd/server/main.go`
 
 The frontend environment file contains the matching public server URL. Keep that value aligned if you change the backend port.
