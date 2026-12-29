@@ -4,7 +4,7 @@ import type { Side } from "@/types/hero";
 export interface FighterStatus {
   /** Remaining health, from 0 to 100. */
   health: number;
-  /** Health before the last hit. */
+  /** Health before the last combo. */
   previousHealth: number;
   /** Power for the super move, from 0 to 100. */
   power: number;
@@ -20,6 +20,8 @@ export interface FightStatus {
   secondsLeft: number;
   /** The player's hits in a row. */
   hits: number;
+  /** Large text in the middle of the screen, such as "Fight!", or null. */
+  message: string | null;
   /** Both fighters. The player is on the left. */
   fighters: Readonly<Record<Side, FighterStatus>>;
 }

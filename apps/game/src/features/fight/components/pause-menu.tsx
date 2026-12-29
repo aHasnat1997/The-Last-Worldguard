@@ -1,25 +1,31 @@
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Dialog } from "@/components/ui/dialog";
-import type { Outcome } from "@/types/match";
+import type { HeroId } from "@/types/hero";
 
 import type { PauseControls } from "../hooks/use-pause";
+import type { SoundSetting } from "../hooks/use-sound";
+import { MoveList } from "./move-list";
 
 /** Props for {@link PauseMenu}. */
 export interface PauseMenuProps {
   /** The result of `usePause`. */
   controls: PauseControls;
-  /** Called when the fight ends. */
-  onFinish: (outcome: Outcome) => void;
+  /** The result of `useSound`. */
+  sound: SoundSetting;
+  /** The player's hero, for the list of moves. */
+  heroId: HeroId;
+  /** Called when the player gives up. */
+  onLeave: () => void;
 }
 
 /**
- * The pause menu, and the question before leaving a fight.
+ * The pause menu, the list of moves, and the question before leaving a fight.
  *
  * @param props - See {@link PauseMenuProps}.
- * @returns Both dialogs.
+ * @returns The dialogs.
  */
-export function PauseMenu({ controls, onFinish }: PauseMenuProps) {
-  const { step, pause, resume, askToLeave } = controls;
+export function PauseMenu({ controls, sound, heroId, onLeave }: PauseMenuProps) {
+  const { step, pause, resume, showMoves, askToLeave } = controls;
 
   return (
     <>
@@ -27,20 +33,26 @@ export function PauseMenu({ controls, onFinish }: PauseMenuProps) {
         open={step === "paused"}
         onClose={resume}
         title="Paused"
-        description="The two finish buttons are only here until fighting works."
         actions={[
           { label: "Resume", onSelect: resume },
+          { label: "Moves", onSelect: showMoves },
+          { label: sound.isMuted ? "Turn sound on" : "Turn sound off", onSelect: sound.toggle },
           { label: "Leave fight", onSelect: askToLeave },
-          { label: "Finish: win", onSelect: () => onFinish("won") },
-          { label: "Finish: lose", onSelect: () => onFinish("lost") },
         ]}
+      />
+      <Dialog
+        open={step === "moves"}
+        onClose={pause}
+        title="Moves"
+        description={<MoveList heroId={heroId} />}
+        actions={[{ label: "Back", onSelect: pause }]}
       />
       <ConfirmDialog
         open={step === "leaving"}
         title="Leave the fight?"
         description="Leaving counts as a loss. Your opponent takes both stakes."
         confirmLabel="Leave and lose"
-        onConfirm={() => onFinish("lost")}
+        onConfirm={onLeave}
         onCancel={pause}
       />
     </>

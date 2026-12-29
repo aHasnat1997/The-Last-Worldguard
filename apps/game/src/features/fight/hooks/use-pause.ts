@@ -2,12 +2,14 @@ import { useState } from "react";
 
 /** What {@link usePause} returns. */
 export interface PauseControls {
-  /** Whether the fight is running, paused, or the player is about to leave. */
-  step: "running" | "paused" | "leaving";
+  /** Whether the fight is running, or which menu is open. */
+  step: "running" | "paused" | "moves" | "leaving";
   /** Opens the pause menu. */
   pause: () => void;
   /** Continues the fight. */
   resume: () => void;
+  /** Shows the hero's moves. */
+  showMoves: () => void;
   /** Asks whether the player really wants to leave. */
   askToLeave: () => void;
 }
@@ -25,6 +27,7 @@ export function usePause(): PauseControls {
     step,
     pause: () => setStep("paused"),
     resume: () => setStep("running"),
+    showMoves: () => setStep("moves"),
     askToLeave: () => setStep("leaving"),
   };
 }

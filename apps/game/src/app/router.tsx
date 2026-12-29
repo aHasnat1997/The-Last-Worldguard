@@ -5,7 +5,7 @@ import { ComingSoon } from "@/components/game/coming-soon";
 import { MessageScreen } from "@/components/game/message-screen";
 import { AvatarScreen } from "@/features/avatar";
 import { ChallengeScreen } from "@/features/challenge";
-import { FightScreen } from "@/features/fight";
+import { FightScreen, HowToFightScreen } from "@/features/fight";
 import { HeroScreen } from "@/features/heroes";
 import { MainMenu } from "@/features/menu";
 import { PlanetScreen } from "@/features/planet";
@@ -44,15 +44,7 @@ export const router = createBrowserRouter([
           />
         ),
       },
-      {
-        path: "how-to-fight",
-        element: (
-          <ComingSoon
-            title="How to fight"
-            description="The controls and moves will be explained here."
-          />
-        ),
-      },
+      { path: "how-to-fight", element: <HowToFightScreen /> },
       {
         path: "settings",
         element: (

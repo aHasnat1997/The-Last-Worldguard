@@ -1,7 +1,8 @@
 /**
- * The fight's interface over a still battleground. There is no fight logic
- * yet: the numbers are mock data and the pause menu decides who wins.
+ * The fight. `engine` holds the rules, `stage` draws them with Phaser, and
+ * `components` shows health, power, menus and touch buttons on top.
  *
  * @module fight
  */
 export { FightScreen } from "./components/fight-screen";
+export { HowToFightScreen } from "./components/how-to-fight-screen";

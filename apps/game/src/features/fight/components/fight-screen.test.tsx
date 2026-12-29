@@ -1,45 +1,77 @@
-import { render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { useMatchStore } from "@/stores/match-store";
 
+import type { Stage, StageOptions } from "../stage/create-stage";
+import type { FightStatus } from "../types";
 import { FightScreen } from "./fight-screen";
 
+const { stage, start } = vi.hoisted(() => {
+  const stage = { setPaused: vi.fn(), setMuted: vi.fn(), press: vi.fn(), destroy: vi.fn() };
+  return { stage, start: vi.fn<(options: StageOptions) => Stage>(() => stage) };
+});
+// jsdom cannot draw, so the real stage is only tested in a browser.
+vi.mock("../stage/create-stage", () => ({ prepareStage: () => Promise.resolve(start) }));
+
+const STATUS: FightStatus = {
+  round: 1,
+  secondsLeft: 42,
+  hits: 3,
+  message: "Fight!",
+  fighters: {
+    left: { health: 71, previousHealth: 71, power: 100, roundsWon: 0 },
+    right: { health: 38, previousHealth: 54, power: 46, roundsWon: 0 },
+  },
+};
 const stake = { food: 1 };
 const pauseTitle = () => screen.findByRole("dialog", { name: "Paused" });
 
+/**
+ * Opens the screen and lets the stage report a moment of the fight.
+ *
+ * @returns What the screen gave to the stage.
+ */
+async function openFight(): Promise<StageOptions> {
+  render(<FightScreen />, { wrapper: MemoryRouter });
+  await vi.waitFor(() => expect(start).toHaveBeenCalled());
+  const options = start.mock.lastCall?.[0];
+  if (!options) throw new Error("The stage was not started.");
+  act(() => options.onStatus(STATUS));
+  return options;
+}
+
 describe("FightScreen", () => {
-  beforeEach(() =>
+  beforeEach(() => {
+    vi.clearAllMocks();
+    localStorage.clear();
     useMatchStore.getState().start({
       player: { heroId: "rudro", level: 12, stake },
       opponent: { heroId: "tushar", level: 13, stake },
       grounds: ["Nivara", "Zarok"],
-    }),
-  );
+    });
+  });
 
-  it("shows both fighters' health on their own side", async () => {
-    render(<FightScreen />, { wrapper: MemoryRouter });
-    expect(await screen.findByRole("meter", { name: "Rudro's health" })).toHaveAttribute(
-      "aria-valuenow",
-      "71",
-    );
-    expect(screen.getByRole("meter", { name: "Tushar's health" })).toHaveAttribute(
-      "aria-valuenow",
-      "38",
-    );
+  it("shows what the stage reports", async () => {
+    await openFight();
+    const getHealth = (name: string) => screen.getByRole("meter", { name: `${name}'s health` });
+    expect(getHealth("Rudro")).toHaveAttribute("aria-valuenow", "71");
+    expect(getHealth("Tushar")).toHaveAttribute("aria-valuenow", "38");
+    expect(screen.getByRole("status")).toHaveTextContent("Fight!");
   });
 
   it("pauses and resumes with Esc, and only leaves after confirming", async () => {
     const user = userEvent.setup();
-    render(<FightScreen />, { wrapper: MemoryRouter });
-    await screen.findByRole("timer");
+    await openFight();
 
     await user.keyboard("{Escape}");
     await pauseTitle();
+    expect(stage.setPaused).toHaveBeenLastCalledWith(true);
     await user.keyboard("{Escape}");
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(stage.setPaused).toHaveBeenLastCalledWith(false);
 
     await user.keyboard("{Escape}");
     await pauseTitle();
@@ -48,6 +80,34 @@ describe("FightScreen", () => {
     expect(useMatchStore.getState().outcome).toBeNull();
     await user.click(screen.getByRole("button", { name: "Leave and lose" }));
     expect(useMatchStore.getState().outcome).toBe("lost");
+    expect(stage.destroy).toHaveBeenCalled();
+  });
+
+  it("turns the sound off, keeps the focus there and remembers it", async () => {
+    const user = userEvent.setup();
+    await openFight();
+    await user.keyboard("{Escape}");
+    await pauseTitle();
+    await user.click(screen.getByRole("button", { name: "Turn sound off" }));
+    expect(stage.setMuted).toHaveBeenLastCalledWith(true);
+    expect(screen.getByRole("button", { name: "Turn sound on" })).toHaveFocus();
+    expect(localStorage.getItem("fight-sound")).toBe("off");
+  });
+
+  it("lists the hero's own powers", async () => {
+    const user = userEvent.setup();
+    await openFight();
+    await user.keyboard("{Escape}");
+    await pauseTitle();
+    await user.click(screen.getByRole("button", { name: "Moves" }));
+    expect(await screen.findByText("Ember shot")).toBeInTheDocument();
+  });
+
+  it("ends when the stage decides the fight", async () => {
+    const { onFinish } = await openFight();
+    act(() => onFinish("won"));
+    expect(useMatchStore.getState().outcome).toBe("won");
+    expect(stage.destroy).toHaveBeenCalled();
   });
 
   it("explains itself without a fight", () => {

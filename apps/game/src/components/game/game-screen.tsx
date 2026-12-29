@@ -1,10 +1,9 @@
 import type { ReactNode } from "react";
 
 import space from "@/assets/backgrounds/space.webp";
-import zarokBattleground from "@/assets/backgrounds/zarok-battleground.webp";
 import { cn } from "@/lib/utils";
 
-const BACKDROPS = { space, "zarok-battleground": zarokBattleground } as const;
+const BACKDROPS = { space } as const;
 
 /** Props for {@link GameScreen}. */
 export interface GameScreenProps {

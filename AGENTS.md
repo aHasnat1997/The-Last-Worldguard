@@ -14,7 +14,7 @@ This file provides context about the project for AI assistants.
 ### Frontend
 
 - Framework: react-vite
-- Game engine: Phaser (installed, no scenes yet)
+- Game engine: Phaser, loaded only for `/fight`. In `src/features/fight`, `engine/` has the rules (no Phaser, 60 fixed steps per second, unit-tested), `stage/` draws them, and `components/` is the React HUD, menus and touch controls
 - Lint: ESLint with typescript-eslint and eslint-plugin-jsdoc (needs TypeScript 6 in `apps/game`)
 - CSS: tailwind
 - UI Library: Base UI components in `src/components/ui`, styled with the tokens in `src/styles/tokens.css`

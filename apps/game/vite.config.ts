@@ -28,6 +28,9 @@ export default defineConfig({
   server: {
     port: 5173,
   },
+  // Phaser is loaded when a fight starts. Without this, the dev server would
+  // find it only then and reload the page, which ends the fight.
+  optimizeDeps: { include: ["phaser"] },
   test: {
     environment: "jsdom",
     setupFiles: "./src/test/setup.ts",

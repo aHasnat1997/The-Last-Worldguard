@@ -37,7 +37,8 @@ export function DialogActions({ actions, initialAction }: DialogActionsProps) {
     <div className="mt-7 flex flex-wrap gap-4">
       {actions.map(({ label, onSelect }, index) => (
         <SlantedButton
-          key={label}
+          // Not the label: a button that changes its text must keep the focus.
+          key={index}
           {...getItemProps(index)}
           variant={index === selectedIndex ? "primary" : "secondary"}
           onClick={onSelect}
