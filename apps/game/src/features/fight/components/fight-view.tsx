@@ -72,6 +72,9 @@ export function FightView({ challenge, start }: FightViewProps) {
       <div ref={parentRef} aria-hidden className="fixed inset-0 -z-10 overflow-hidden" />
       {status && (
         <>
+          {/* Keeps the names and meters readable over a bright moon or sky. */}
+          <div className="fixed inset-x-0 top-0 -z-10 h-44 bg-linear-to-b from-ink/85 via-ink/65 to-transparent short:h-28" />
+          <div className="fixed inset-x-0 bottom-0 -z-10 h-36 bg-linear-to-t from-ink/80 via-ink/50 to-transparent short:h-24" />
           <div className="grid grid-cols-[1fr_10.5rem_1fr] items-start max-sm:grid-cols-[1fr_7rem_1fr]">
             <FighterHud
               heroId={heroes.left}

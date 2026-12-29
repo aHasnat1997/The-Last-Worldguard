@@ -23,7 +23,7 @@ export function Announcement({ message }: AnnouncementProps) {
           key={message}
           className="transition-[opacity,scale] duration-200 motion-safe:starting:scale-150 starting:opacity-0"
         >
-          <span className="block lettering text-outline text-hits text-sun max-md:text-versus">
+          <span className="block lettering text-outline text-hits text-brass max-md:text-versus">
             {message}
           </span>
         </p>

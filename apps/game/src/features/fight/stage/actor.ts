@@ -1,5 +1,6 @@
 import type * as Phaser from "phaser";
 
+import { HERO_KITS } from "../engine/hero-kits";
 import { getMove } from "../engine/moves";
 import type { Fighter, MoveId, Weight } from "../engine/types";
 import type { Side } from "@/types/hero";
@@ -79,8 +80,9 @@ function getTrailTip({ mode, moveId, heroId, age }: Fighter): Tip | null {
   const { startup, active } = getMove(heroId, moveId);
   const isFast = age >= startup * 0.45 && age <= startup + Math.min(active, 2);
   if (!isFast) return null;
-  const isFlyingKick = moveId === "rush" && heroId !== "bijli";
-  return KICKS.has(moveId) || isFlyingKick ? "frontFoot" : "frontHand";
+  const { style, glides } = HERO_KITS[heroId];
+  const isFlyingKick = moveId === "rush" && style !== "storm";
+  return !glides && (KICKS.has(moveId) || isFlyingKick) ? "frontFoot" : "frontHand";
 }
 
 /**

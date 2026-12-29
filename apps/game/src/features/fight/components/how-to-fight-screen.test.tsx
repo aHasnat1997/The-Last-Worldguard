@@ -28,7 +28,7 @@ describe("HowToFightScreen", () => {
   it("shows the powers of the chosen hero", async () => {
     const user = open();
     expect(screen.getByText("Ember shot")).toBeInTheDocument();
-    await user.click(screen.getByRole("tab", { name: "Bijli" }));
+    await user.click(screen.getByRole("tab", { name: "Bijoya" }));
     expect(screen.getByText("Spark bolt")).toBeInTheDocument();
     expect(screen.queryByText("Ember shot")).not.toBeInTheDocument();
   });

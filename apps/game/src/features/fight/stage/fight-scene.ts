@@ -6,10 +6,12 @@ import { STEPS_PER_SECOND } from "../engine/constants";
 import type { Side } from "@/types/hero";
 
 import { createActor, type Actor } from "./actor";
+import { createBackdrop, type Backdrop } from "./backdrop";
 import { createFightCamera, WORLD, type FightCamera } from "./camera";
 import type { EffectPicture } from "./effect-art";
 import { createAffliction, type Affliction } from "./affliction";
 import { between, scatter } from "./effects";
+import type { Ground } from "./grounds";
 import { createImpactCut, type ImpactCut } from "./impact-cut";
 import { showCrash, showDust, showGuard, showImpact, showSpeed } from "./impacts";
 import { showPower, showPowerStart, showShot } from "./power-effects";
@@ -17,14 +19,6 @@ import type { PowerScene } from "./power-scene";
 import type { RigArt } from "./rig-loader";
 import { createSprites, type Sprites } from "./sprites";
 import { STAGE_COLORS } from "./themes";
-
-/** A place to fight. */
-export interface Ground {
-  /** Its picture. */
-  image: HTMLImageElement;
-  /** The color of its ground in shadow. */
-  shadow: number;
-}
 
 /** Everything the stage shows, loaded before the fight starts. */
 export interface StageAssets {
@@ -74,7 +68,7 @@ export class FightScene extends Phaser.Scene {
     left: createAffliction(),
     right: createAffliction(),
   };
-  private place!: Phaser.GameObjects.Image;
+  private backdrop!: Backdrop;
   private view!: FightCamera;
   private star: Fighter | null = null;
   private waiting = 0;
@@ -94,14 +88,11 @@ export class FightScene extends Phaser.Scene {
   /** Builds the stage. Phaser calls this once. */
   create(): void {
     const { assets, isCalm } = this.options;
-    for (const [index, { image }] of assets.grounds.entries()) {
-      this.textures.addImage(`ground-${String(index)}`, image);
-    }
     for (const { key, canvas } of assets.effects) this.textures.addCanvas(key, canvas);
 
     const middle = { x: WORLD.width / 2, y: WORLD.height / 2 };
     this.cameras.main.setBackgroundColor(STAGE_COLORS.ink);
-    this.place = this.add.image(middle.x, middle.y, "ground-0");
+    this.backdrop = createBackdrop(this, assets.grounds, isCalm);
     const cover = this.add
       .rectangle(middle.x, middle.y, WORLD.width * 2, WORLD.height * 2, STAGE_COLORS.ink)
       .setAlpha(0);
@@ -141,6 +132,7 @@ export class FightScene extends Phaser.Scene {
     const { match, readControls, onStep } = this.options;
     if (this.isPaused) {
       this.view.update([match.fighters.left, match.fighters.right], this.star, 0);
+      this.backdrop.update(this.getGround());
       return;
     }
     const isSlow = match.phase === "knockout" && match.age < SLOW.until;
@@ -175,9 +167,6 @@ export class FightScene extends Phaser.Scene {
     const { match } = this.options;
     const { left, right } = match.fighters;
     if (match.freeze === 0) this.star = null;
-    const ground = this.options.assets.grounds.indexOf(this.getGround());
-    this.place.setTexture(`ground-${String(ground)}`);
-    this.place.setDisplaySize(WORLD.width, WORLD.height);
     this.cut.update(steps, this.star !== null);
 
     this.glow.clear();
@@ -199,6 +188,7 @@ export class FightScene extends Phaser.Scene {
     if (match.freeze === 0) for (const shot of match.shots) showShot(scene, shot);
     this.sprites.update(steps);
     this.view.update([left, right], this.star, steps);
+    this.backdrop.update(this.getGround());
   }
 
   /**

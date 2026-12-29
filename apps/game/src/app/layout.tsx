@@ -15,7 +15,7 @@ export function Layout() {
 
   return (
     <div className="flex min-h-svh flex-col">
-      <p className="relative z-10 hidden bg-sun px-6 py-2 text-center font-medium text-on-sun max-md:portrait:block">
+      <p className="relative z-10 hidden bg-blood px-6 py-2 text-center font-medium text-white max-md:portrait:block">
         Turn your phone sideways for the best view.
       </p>
       <RouteAnnouncer />

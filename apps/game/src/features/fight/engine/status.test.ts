@@ -5,7 +5,7 @@ import { createMatch, stepMatch } from "./match";
 import { getStatus } from "./status";
 
 const newMatch = () =>
-  createMatch({ heroes: { left: "rudro", right: "tushar" }, skill: 0, seed: 1 });
+  createMatch({ heroes: { left: "ronjoy", right: "himani" }, skill: 0, seed: 1 });
 
 describe("getStatus", () => {
   it("announces the round and then the start", () => {
@@ -23,7 +23,7 @@ describe("getStatus", () => {
     match.age = 0;
     expect(getStatus(match).message).toBe("K.O.");
     match.age = 100;
-    expect(getStatus(match).message).toBe("Tushar wins");
+    expect(getStatus(match).message).toBe("Himani wins");
   });
 
   it("never shows a living fighter without health", () => {

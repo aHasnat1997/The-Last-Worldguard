@@ -47,7 +47,7 @@ export function Tabs({ label, items, activeId, onChange, className }: TabsProps)
           <TabsPrimitive.Tab
             key={id}
             value={id}
-            className="touch-target border-b-5 border-transparent text-title font-light uppercase text-muted transition-colors hover:text-sun-light active:text-ember data-active:border-sun data-active:font-extrabold data-active:text-sun"
+            className="touch-target border-b-5 border-transparent text-title font-light uppercase text-muted transition-colors hover:text-brass-light active:text-brass data-active:border-blood-light data-active:font-extrabold data-active:text-brass"
           >
             {tabLabel}
           </TabsPrimitive.Tab>

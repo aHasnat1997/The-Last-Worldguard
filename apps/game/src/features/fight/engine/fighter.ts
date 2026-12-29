@@ -1,4 +1,5 @@
-import { ARENA, FULL, HERO_STATS, MOTION, TIMING } from "./constants";
+import { ARENA, FULL, MOTION, TIMING } from "./constants";
+import { HERO_KITS } from "./hero-kits";
 import { getNextInChain } from "./chains";
 import { createInput, isHoldingBack } from "./input";
 import { getLength, getMove } from "./moves";
@@ -207,7 +208,7 @@ function tryAttack(fighter: Fighter, hasShot: boolean, events: FightEvent[]): vo
 function moveFreely(fighter: Fighter, events: FightEvent[]): void {
   const { held, dash } = fighter.input;
   const { heroId, facing, side } = fighter;
-  const stats = HERO_STATS[heroId];
+  const stats = HERO_KITS[heroId].stats;
   const horizontal = Number(held.right) - Number(held.left);
   const isForward = horizontal === facing;
 

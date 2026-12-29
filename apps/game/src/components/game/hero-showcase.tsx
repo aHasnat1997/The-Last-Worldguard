@@ -29,7 +29,7 @@ export interface HeroShowcaseProps {
  * @param props - See {@link HeroShowcaseProps}.
  * @returns The showcase.
  * @example
- * <HeroShowcase heroId="rudro" caption="Worldguard of Zarok, level 12" />
+ * <HeroShowcase heroId="ronjoy" caption="Worldguard of Zarok, level 12" />
  */
 export function HeroShowcase({
   heroId,
@@ -50,7 +50,7 @@ export function HeroShowcase({
     >
       <div
         className={cn(
-          "absolute -inset-y-5 -z-10 -skew-x-5 border-x-8 border-ink",
+          "absolute -inset-y-5 -z-10 mist [--mist-width:75%] -skew-x-5 border-x-8 border-ink",
           closeUp ? "inset-x-1/6" : "right-1/9 left-1/7",
           HERO_COLORS[heroId].background,
         )}
@@ -73,7 +73,7 @@ export function HeroShowcase({
         )}
       >
         <div>
-          <Title className="lettering text-name text-sun">{title ?? name}</Title>
+          <Title className="lettering text-name text-brass">{title ?? name}</Title>
           <p className="font-medium">{caption}</p>
         </div>
         {children}

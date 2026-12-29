@@ -24,14 +24,14 @@ export function StakeTable({ challenge, outcome }: StakeTableProps) {
 
   return (
     <section>
-      <h2 className="mb-2 text-heading font-extrabold text-sun uppercase">
+      <h2 className="mb-2 text-heading font-extrabold text-brass uppercase">
         {hasWon ? "You take both stakes" : "You lose your stake"}
       </h2>
       <dl>
         {listResources(amounts).map(([kind, amount]) => (
           <div
             key={kind}
-            className="flex min-h-15 items-center gap-4.5 border-t-2 border-blue-light short:min-h-9"
+            className="flex min-h-15 items-center gap-4.5 border-t-2 border-steel short:min-h-9"
           >
             <ResourceIcon kind={kind} className="size-10" />
             <dt className="flex-1 text-title font-light uppercase">{kind}</dt>

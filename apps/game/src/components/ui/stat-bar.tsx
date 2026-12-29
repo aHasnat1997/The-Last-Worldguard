@@ -7,9 +7,9 @@ import type { Side } from "@/types/hero";
 const statFill = cva("absolute inset-y-0 block transition-[width] duration-250", {
   variants: {
     tone: {
-      sun: "border-sun-light bg-sun",
-      ice: "border-ice bg-hud-ice",
-      danger: "border-medicine bg-mask",
+      brass: "border-brass-light bg-brass",
+      frost: "border-frost-glow bg-frostbite",
+      danger: "border-white bg-medicine",
       food: "border-white bg-food",
       medicine: "border-white bg-medicine",
       money: "border-white bg-money",
@@ -67,7 +67,7 @@ function toPercent(value: number, max: number): number {
  * @param props - See {@link StatBarProps}.
  * @returns The bar, exposed to screen readers as a meter.
  * @example
- * <StatBar label="Health" value={64} tone="sun" />
+ * <StatBar label="Health" value={64} tone="brass" />
  */
 export function StatBar({
   label,
@@ -75,7 +75,7 @@ export function StatBar({
   max = 100,
   valueText,
   previousValue = value,
-  tone = "sun",
+  tone = "brass",
   size = "md",
   side = "left",
   className,

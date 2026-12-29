@@ -26,7 +26,7 @@ export function KeyHint({ keyName, children, className, to, replace, onClick }: 
   const layout = cn("inline-flex items-center gap-3 font-medium uppercase", className);
   const content = (
     <>
-      <kbd className="-skew-x-8 bg-white px-3 font-sans text-key font-semibold not-italic text-on-sun transition-colors group-hover:bg-sun group-active:bg-ember">
+      <kbd className="-skew-x-8 bg-white px-3 font-sans text-key font-semibold not-italic text-ink transition-colors group-hover:bg-brass-light group-active:bg-brass">
         {keyName}
       </kbd>{" "}
       {children}
@@ -39,7 +39,7 @@ export function KeyHint({ keyName, children, className, to, replace, onClick }: 
       to={to}
       replace={replace}
       onClick={onClick}
-      className={cn("group touch-target transition-colors hover:text-sun-light", layout)}
+      className={cn("group touch-target transition-colors hover:text-brass-light", layout)}
     >
       {content}
     </Action>

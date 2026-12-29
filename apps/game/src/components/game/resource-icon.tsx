@@ -27,7 +27,7 @@ const ICONS: Readonly<Record<ResourceKind, { color: string; shape: ReactNode }>>
     ),
   },
   coins: {
-    color: "fill-sun",
+    color: "fill-brass",
     shape: (
       <>
         <circle cx="16" cy="15" r="9" />

@@ -23,7 +23,7 @@ export interface UpgradeRowProps {
  */
 export function UpgradeRow({ upgrade, item, onSelect }: UpgradeRowProps) {
   return (
-    <li className="border-t-2 border-blue-light">
+    <li className="border-t-2 border-steel">
       <SlantedButton
         {...item}
         variant="ghost"

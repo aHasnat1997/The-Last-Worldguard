@@ -4,12 +4,12 @@ import type { Control } from "../engine/types";
 import { TouchPad } from "./touch-pad";
 
 const BUTTONS: readonly { control: Control; label: string; text: string; color: string }[] = [
-  { control: "lightPunch", label: "Light punch", text: "Punch", color: "bg-blue-light/75" },
-  { control: "heavyPunch", label: "Heavy punch", text: "Punch+", color: "bg-blue/85" },
-  { control: "super", label: "Super", text: "Super", color: "bg-sun/90 text-on-sun" },
-  { control: "lightKick", label: "Light kick", text: "Kick", color: "bg-blue-light/75" },
-  { control: "heavyKick", label: "Heavy kick", text: "Kick+", color: "bg-blue/85" },
-  { control: "power", label: "Power", text: "Power", color: "bg-crimson/85" },
+  { control: "lightPunch", label: "Light punch", text: "Punch", color: "bg-steel/75" },
+  { control: "heavyPunch", label: "Heavy punch", text: "Punch+", color: "bg-iron/85" },
+  { control: "super", label: "Super", text: "Super", color: "bg-brass/90 text-ink" },
+  { control: "lightKick", label: "Light kick", text: "Kick", color: "bg-steel/75" },
+  { control: "heavyKick", label: "Heavy kick", text: "Kick+", color: "bg-iron/85" },
+  { control: "power", label: "Power", text: "Power", color: "bg-blood/85" },
 ];
 
 /** Props for {@link TouchControls}. */

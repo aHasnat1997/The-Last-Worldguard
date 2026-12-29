@@ -31,7 +31,7 @@ export function RoundPips({ won, total, side = "left" }: RoundPipsProps) {
           key={round}
           className={cn(
             "h-5 w-7.5 -skew-x-24 border-3 border-ink",
-            round < won ? "bg-sun" : "bg-panel",
+            round < won ? "bg-brass" : "bg-ash",
           )}
         />
       ))}

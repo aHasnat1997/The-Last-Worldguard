@@ -27,14 +27,14 @@ export function PowerMeter({ name, power, side }: PowerMeterProps) {
   return (
     <div className={cn("w-full max-w-82.5", side === "right" && "justify-self-end text-right")}>
       <p
-        className={cn("text-note font-extrabold uppercase text-lift", isReady && "text-sun")}
+        className={cn("text-note font-extrabold uppercase text-lift", isReady && "text-brass")}
       >
         {isReady ? "Super ready" : "Power"}
       </p>
       <StatBar
         label={`${name}'s power`}
         value={power}
-        tone={isReady ? "sun" : "danger"}
+        tone={isReady ? "brass" : "danger"}
         side={side}
         className="h-5.5 border-3"
       />

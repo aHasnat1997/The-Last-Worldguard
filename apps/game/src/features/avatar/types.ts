@@ -1,10 +1,10 @@
-import type { HeroId } from "@/types/hero";
+import type { HeroId, PowerId } from "@/types/hero";
 import type { ResourceAmounts } from "@/types/resource";
 
 /** A move the avatar can use in a fight. */
 export interface Power {
   /** Identifies the power. */
-  id: string;
+  id: PowerId;
   /** The power's name. */
   name: string;
   /** What it does. */

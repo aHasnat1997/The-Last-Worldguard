@@ -1,12 +1,30 @@
-import bijli from "@/assets/heroes/bijli.svg";
-import rudro from "@/assets/heroes/rudro.svg";
-import tushar from "@/assets/heroes/tushar.svg";
+import bijoya from "@/assets/heroes/bijoya.webp";
+import chhaya from "@/assets/heroes/chhaya.webp";
+import dipti from "@/assets/heroes/dipti.webp";
+import himani from "@/assets/heroes/himani.webp";
+import jyoti from "@/assets/heroes/jyoti.webp";
+import kankal from "@/assets/heroes/kankal.webp";
+import raktima from "@/assets/heroes/raktima.webp";
+import ronjoy from "@/assets/heroes/ronjoy.webp";
+import surjo from "@/assets/heroes/surjo.webp";
+import timir from "@/assets/heroes/timir.webp";
 import type { HeroId } from "@/types/hero";
 
-const SOURCES: Readonly<Record<HeroId, string>> = { rudro, tushar, bijli };
+const SOURCES: Readonly<Record<HeroId, string>> = {
+  ronjoy,
+  himani,
+  bijoya,
+  kankal,
+  surjo,
+  dipti,
+  raktima,
+  timir,
+  chhaya,
+  jyoti,
+};
 
-/** The drawings' own size. Reserves the right space before they load. */
-const DRAWING = { width: 1380, height: 1600 } as const;
+/** The pictures' own size. Reserves the right space before they load. */
+const DRAWING = { width: 1035, height: 1200 } as const;
 
 /** Props for {@link HeroImage}. */
 export interface HeroImageProps {
@@ -24,7 +42,7 @@ export interface HeroImageProps {
  * @param props - See {@link HeroImageProps}.
  * @returns The image.
  * @example
- * <HeroImage heroId="rudro" alt="Rudro in fighting stance" className="w-130" />
+ * <HeroImage heroId="ronjoy" alt="Ronjoy in fighting stance" className="w-130" />
  */
 export function HeroImage({ heroId, alt, className }: HeroImageProps) {
   return (

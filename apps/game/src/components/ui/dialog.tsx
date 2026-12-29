@@ -42,7 +42,7 @@ export function Dialog({
       <DialogPrimitive.Portal>
         <DialogPrimitive.Backdrop className="fixed inset-0 z-40 bg-ink/80 transition-opacity data-ending-style:opacity-0 data-starting-style:opacity-0" />
         <DialogPrimitive.Viewport className="fixed inset-0 z-50 grid place-items-center overflow-y-auto p-6">
-          <DialogPrimitive.Popup className="slant-surface w-full max-w-150 px-14 py-9 transition-[opacity,scale] [--surface:var(--color-panel)] before:border-4 before:border-blue-light data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0">
+          <DialogPrimitive.Popup className="slant-surface w-full max-w-150 px-14 py-9 transition-[opacity,scale] [--surface:var(--color-panel)] before:border-4 before:border-steel data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0">
             <DialogPrimitive.Title className="text-action font-extrabold uppercase">
               {title}
             </DialogPrimitive.Title>

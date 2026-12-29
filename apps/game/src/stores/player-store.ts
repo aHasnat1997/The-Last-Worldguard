@@ -3,10 +3,15 @@ import { create } from "zustand";
 import { getShortfall } from "@/lib/affordability";
 import { fetchBalance } from "@/lib/data/player";
 import { listResources } from "@/lib/resources";
+import type { HeroId } from "@/types/hero";
 import type { ResourceAmounts, ResourceBalance } from "@/types/resource";
 
 /** The player data that several screens share. */
 export interface PlayerState {
+  /** The hero the player fights with. */
+  heroId: HeroId;
+  /** Changes the hero the player fights with. */
+  chooseHero: (heroId: HeroId) => void;
   /** What the player owns. All zero until {@link PlayerState.loadBalance} finishes. */
   balance: ResourceBalance;
   /** Loads the balance from the data layer. */
@@ -22,6 +27,8 @@ export interface PlayerState {
  * a component only renders again when that value changes.
  */
 export const usePlayerStore = create<PlayerState>()((set, get) => ({
+  heroId: "ronjoy",
+  chooseHero: (heroId) => set({ heroId }),
   balance: { food: 0, medicine: 0, money: 0, coins: 0 },
   loadBalance: async () => {
     const balance = await fetchBalance();

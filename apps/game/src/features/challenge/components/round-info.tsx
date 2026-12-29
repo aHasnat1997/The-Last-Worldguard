@@ -20,7 +20,7 @@ export function RoundInfo({ grounds }: RoundInfoProps) {
           </li>
         ))}
       </ol>
-      <p className="mt-1.5 font-extrabold text-sun">Winner takes both stakes</p>
+      <p className="mt-1.5 font-extrabold text-brass">Winner takes both stakes</p>
     </div>
   );
 }

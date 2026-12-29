@@ -1,3 +1,6 @@
+import { HERO_SUMMARIES } from "@/lib/data/heroes";
+import type { HeroId } from "@/types/hero";
+
 import type { Need, Planet, Upgrade } from "../types";
 
 /** How much one delivery improves a need. */
@@ -9,7 +12,7 @@ const PRICE_GROWTH = 1.5;
 /** Mock data. It lives here so that changes survive a visit to another screen. */
 let planet: Planet = {
   name: "Zarok",
-  heroId: "rudro",
+  heroId: "ronjoy",
   level: 12,
   needs: [
     { id: "food", name: "Food", value: 18, actionLabel: "Send food", cost: { food: 50 } },
@@ -50,11 +53,14 @@ function raiseLevel(upgrade: Upgrade): Upgrade {
 }
 
 /**
- * Loads the player's planet.
+ * Loads the player's planet. What was built moves along when the player
+ * chooses another hero.
  *
+ * @param heroId - The hero who protects it.
  * @returns The planet.
  */
-export function fetchPlanet(): Promise<Planet> {
+export function fetchPlanet(heroId: HeroId): Promise<Planet> {
+  planet = { ...planet, heroId, name: HERO_SUMMARIES[heroId].planet };
   return Promise.resolve(planet);
 }
 

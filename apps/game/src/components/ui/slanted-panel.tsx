@@ -7,8 +7,8 @@ const slantedPanel = cva("slant-surface px-6 pt-2 pb-2.5", {
   variants: {
     tone: {
       dark: "text-white [--surface:color-mix(in_srgb,var(--color-panel)_86%,transparent)]",
-      sun: "text-on-sun [--surface:var(--color-sun)]",
-      blue: "text-white [--surface:var(--color-blue-light)]",
+      blood: "text-white [--surface:var(--color-blood)]",
+      steel: "text-white [--surface:var(--color-steel)]",
     },
   },
   defaultVariants: { tone: "dark" },
@@ -29,7 +29,7 @@ export interface SlantedPanelProps extends VariantProps<typeof slantedPanel> {
  * @param props - See {@link SlantedPanelProps}.
  * @returns The panel.
  * @example
- * <SlantedPanel tone="sun">Current selection</SlantedPanel>
+ * <SlantedPanel tone="blood">Current selection</SlantedPanel>
  */
 export function SlantedPanel({ tone, children, className }: SlantedPanelProps) {
   return <div className={cn(slantedPanel({ tone }), className)}>{children}</div>;

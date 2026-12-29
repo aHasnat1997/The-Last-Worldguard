@@ -1,13 +1,9 @@
-import bijli from "@/assets/silhouettes/bijli.webp";
-import rudro from "@/assets/silhouettes/rudro.webp";
-import tushar from "@/assets/silhouettes/tushar.webp";
+import { HeroImage } from "@/components/game/hero-image";
 import { HERO_SUMMARIES } from "@/lib/data/heroes";
 import { cn } from "@/lib/utils";
 import type { HeroId } from "@/types/hero";
 
 import { HERO_THEMES } from "../data/hero-themes";
-
-const SOURCES: Readonly<Record<HeroId, string>> = { rudro, tushar, bijli };
 
 /** Props for {@link HeroSilhouette}. */
 export interface HeroSilhouetteProps {
@@ -26,15 +22,13 @@ export function HeroSilhouette({ heroId }: HeroSilhouetteProps) {
     <div
       className={cn(
         "col-start-2 flex h-65.5 cut-corner justify-center short:h-38",
-        HERO_THEMES[heroId].silhouette,
+        HERO_THEMES[heroId].frame,
       )}
     >
-      <img
-        src={SOURCES[heroId]}
+      <HeroImage
+        heroId={heroId}
         alt={`${HERO_SUMMARIES[heroId].name} in silhouette`}
-        width={700}
-        height={812}
-        className="h-full w-auto py-1"
+        className="h-full w-auto py-1 brightness-0"
       />
     </div>
   );

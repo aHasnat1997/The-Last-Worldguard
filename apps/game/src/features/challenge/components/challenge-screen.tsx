@@ -1,3 +1,4 @@
+import { useCallback } from "react";
 import { Navigate } from "react-router";
 
 import { GameScreen } from "@/components/game/game-screen";
@@ -6,6 +7,7 @@ import { SlantedButton } from "@/components/ui/slanted-button";
 import { StatusMessage } from "@/components/ui/status-message";
 import { useAsyncData } from "@/hooks/use-async-data";
 import { useMatchStore } from "@/stores/match-store";
+import { usePlayerStore } from "@/stores/player-store";
 
 import { fetchChallenge } from "../data/challenge-api";
 import { ChallengeView } from "./challenge-view";
@@ -17,7 +19,8 @@ import { ChallengeView } from "./challenge-view";
  * @returns The screen.
  */
 export function ChallengeScreen() {
-  const state = useAsyncData(fetchChallenge);
+  const heroId = usePlayerStore((player) => player.heroId);
+  const state = useAsyncData(useCallback(() => fetchChallenge(heroId), [heroId]));
   const isFighting = useMatchStore((match) => match.challenge !== null && match.outcome === null);
 
   if (isFighting) return <Navigate to="/fight" replace />;

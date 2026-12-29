@@ -30,7 +30,7 @@ export function PurchaseDialog({ purchase }: PurchaseDialogProps) {
           </span>
           {offer?.note !== undefined && <p className="mt-1">{offer.note}</p>}
           {hasFailed && (
-            <p role="alert" className="mt-2 text-sun-light">
+            <p role="alert" className="mt-2 text-brass-light">
               That did not work, and nothing was spent. Try again.
             </p>
           )}

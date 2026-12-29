@@ -1,4 +1,5 @@
 import type { Weight } from "../engine/types";
+import { HERO_KITS } from "../engine/hero-kits";
 import type { HeroId } from "@/types/hero";
 
 import { between, scatter } from "./effects";
@@ -53,20 +54,21 @@ function showNeedle(sprites: Sprites, { heroId, point, weight, direction }: Impa
  * @param impact - The hit.
  */
 function showElement(sprites: Sprites, { heroId, point, direction }: Impact): void {
-  if (heroId === "rudro") {
+  const { style } = HERO_KITS[heroId];
+  if (style === "fire") {
     for (let index = 0; index < 5; index += 1) {
       const angle = between(0, FULL_CIRCLE);
-      showSwirl(sprites, point, {
+      showSwirl(sprites, heroId, point, {
         vx: Math.cos(angle) * 9 + direction * 5,
         vy: Math.sin(angle) * 8 - 3,
         size: between(0.7, 1.25),
       });
     }
-  } else if (heroId === "tushar") {
+  } else if (style === "ice") {
     for (let index = 0; index < 7; index += 1) {
       const angle = (index / 7) * FULL_CIRCLE + between(-0.3, 0.3);
       sprites.add({
-        key: "shard",
+        key: `${heroId}/shard`,
         x: point.x + Math.cos(angle) * 40,
         y: point.y + Math.sin(angle) * 40,
         vx: Math.cos(angle) * 15,
@@ -78,14 +80,14 @@ function showElement(sprites: Sprites, { heroId, point, direction }: Impact): vo
       });
     }
   } else {
-    sprites.add({ key: "orb", ...point, life: 10, size: [1.9, 0.2], alpha: [1, 0.4] });
+    sprites.add({ key: `${heroId}/orb`, ...point, life: 10, size: [1.9, 0.2], alpha: [1, 0.4] });
     sprites.add({
       key: "hook",
       ...point,
       life: 14,
       size: [0.7, 1.9],
       alpha: [1, 0],
-      tint: THEMES.bijli.core,
+      tint: THEMES[heroId].bright,
       spin: 0.3,
     });
   }
@@ -105,13 +107,19 @@ export interface Swirl {
  * Adds a curl of fire that grows and then breaks up into thin lines.
  *
  * @param sprites - Where to add it.
+ * @param heroId - Whose fire.
  * @param point - Where it starts.
  * @param swirl - See {@link Swirl}.
  */
-export function showSwirl(sprites: Sprites, { x, y }: Point, { vx, vy, size }: Swirl): void {
+export function showSwirl(
+  sprites: Sprites,
+  heroId: HeroId,
+  { x, y }: Point,
+  { vx, vy, size }: Swirl,
+): void {
   sprites.add({
-    key: "swirl",
-    dissolvesTo: "wisp",
+    key: `${heroId}/swirl`,
+    dissolvesTo: `${heroId}/wisp`,
     x: x + between(-14, 14),
     y: y + between(-14, 14),
     vx,
@@ -148,7 +156,7 @@ export function showImpact(sprites: Sprites, impact: Impact): void {
     alpha: [1, 0.2],
   });
   sprites.add({
-    key: THEMES[heroId].star,
+    key: `${heroId}/star`,
     ...point,
     life: 8,
     size: [size, size * 0.5],

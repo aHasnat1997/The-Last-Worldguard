@@ -1,9 +1,5 @@
 import * as Phaser from "phaser";
 
-import nivara from "@/assets/backgrounds/nivara-battleground.webp";
-import brokenMoon from "@/assets/backgrounds/broken-moon.webp";
-import tarshan from "@/assets/backgrounds/tarshan-battleground.webp";
-import zarok from "@/assets/backgrounds/zarok-battleground.webp";
 import { getStatus } from "../engine/status";
 import { createMatch } from "../engine/match";
 import type { Control } from "../engine/types";
@@ -12,24 +8,11 @@ import type { Challenge, Outcome } from "@/types/match";
 
 import { drawEffects } from "./effect-art";
 import { FightScene, type StageAssets } from "./fight-scene";
+import { loadGround } from "./grounds";
 import { createPlayerControls } from "./keyboard";
 import { loadRig } from "./rig-loader";
 import { createSounds } from "./sounds";
 
-/** A place whose picture still has to be loaded. */
-interface GroundSource {
-  /** The address of the picture. */
-  source: string;
-  /** The color of its ground in shadow. */
-  shadow: number;
-}
-
-const BROKEN_MOON: GroundSource = { source: brokenMoon, shadow: 0x2a2546 };
-const GROUNDS: Readonly<Partial<Record<string, GroundSource>>> = {
-  Zarok: { source: zarok, shadow: 0x301128 },
-  Nivara: { source: nivara, shadow: 0x30507f },
-  Tarshan: { source: tarshan, shadow: 0x1d1340 },
-};
 /** More than two pixels per point costs speed and nobody sees it. */
 const MAX_DENSITY = 2;
 /** How good an opponent of the player's own level is, and what a level adds. */
@@ -61,31 +44,18 @@ export interface Stage {
 export type StartStage = (options: StageOptions) => Stage;
 
 /**
- * Loads a picture.
- *
- * @param source - Its address.
- * @returns The picture, ready to be drawn.
- */
-async function loadImage(source: string): Promise<HTMLImageElement> {
-  const image = new Image();
-  image.src = source;
-  await image.decode();
-  return image;
-}
-
-/**
  * Loads everything a fight shows.
  *
  * @param challenge - Who fights, and where.
  * @returns The pictures.
  */
 async function loadAssets({ player, opponent, grounds: planets }: Challenge): Promise<StageAssets> {
-  const places = [...planets.map((planet) => GROUNDS[planet] ?? BROKEN_MOON), BROKEN_MOON];
   const [left, right, effects, ...grounds] = await Promise.all([
     loadRig(player.heroId),
     loadRig(opponent.heroId),
-    drawEffects(),
-    ...places.map(async ({ source, shadow }) => ({ image: await loadImage(source), shadow })),
+    drawEffects([player.heroId, opponent.heroId]),
+    ...planets.map(loadGround),
+    loadGround(),
   ]);
   return { rigs: { left, right }, effects, grounds };
 }

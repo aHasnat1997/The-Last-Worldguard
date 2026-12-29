@@ -2,7 +2,8 @@ import { MOTION } from "../engine/constants";
 import { getMove } from "../engine/moves";
 import type { Fighter } from "../engine/types";
 
-import { blend, getAttackPoses, POSES, READY, type Pose } from "./poses";
+import { getAttackPoses } from "./attack-poses";
+import { blend, POSES, READY, type Pose } from "./poses";
 
 const FULL_TURN = 360;
 /** Share of the startup spent drawing back. The rest is the snap forwards. */
@@ -101,7 +102,7 @@ function getTarget(fighter: Fighter, clock: number): Target {
     case "jump": {
       const pose = vy > 2 ? POSES.leap : POSES.fall;
       // Only the lightest hero turns over in the air.
-      const flips = heroId === "bijli" && vx * facing > 0;
+      const flips = heroId === "bijoya" && vx * facing > 0;
       const spin = flips ? Math.min(1, age / FLIP_STEPS) * FULL_TURN : 0;
       return { pose: { ...pose, spin }, pace: 0.34 };
     }

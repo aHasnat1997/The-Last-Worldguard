@@ -1,6 +1,3 @@
-import type { HeroStats } from "./types";
-import type { HeroId } from "@/types/hero";
-
 /** Steps in a second. The rules always run at this speed, whatever the screen does. */
 export const STEPS_PER_SECOND = 60;
 
@@ -64,10 +61,3 @@ export const COMBAT = {
 
 /** Freeze on impact, in steps. Both fighters stop, which makes a hit feel heavy. */
 export const FREEZE = { light: 5, heavy: 9, power: 10, super: 14 } as const;
-
-/** The bodies of the three heroes. */
-export const HERO_STATS: Readonly<Record<HeroId, HeroStats>> = {
-  rudro: { walk: 4.4, retreat: 3.4, dash: 15, jump: 19.5, strength: 1.15, reach: 1, tempo: 1.08 },
-  tushar: { walk: 4.6, retreat: 3.8, dash: 14.5, jump: 19.5, strength: 1, reach: 1.15, tempo: 1 },
-  bijli: { walk: 6, retreat: 5, dash: 18, jump: 21, strength: 0.88, reach: 0.95, tempo: 0.88 },
-};

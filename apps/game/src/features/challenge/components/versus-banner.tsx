@@ -5,14 +5,16 @@ import { cn } from "@/lib/utils";
 import type { HeroId, Side } from "@/types/hero";
 
 /** The two halves leave a narrow slanted gap, where the dark background shows. */
-const HALVES: Readonly<Record<Side, { clip: string; hero: string }>> = {
+const HALVES: Readonly<Record<Side, { clip: string; hero: string; mist: string }>> = {
   left: {
     clip: "[clip-path:polygon(0_0,52.2%_0,48.8%_100%,0_100%)]",
     hero: "left-1/4",
+    mist: "[--mist-x:25%]",
   },
   right: {
     clip: "[clip-path:polygon(53.1%_0,100%_0,100%_100%,49.7%_100%)]",
-    hero: "left-3/4",
+    hero: "left-3/4 -scale-x-100",
+    mist: "[--mist-x:75%]",
   },
 };
 
@@ -38,8 +40,9 @@ export function VersusBanner({ heroes }: VersusBannerProps) {
           <div
             key={side}
             className={cn(
-              "absolute inset-0",
+              "absolute inset-0 mist",
               HALVES[side].clip,
+              HALVES[side].mist,
               HERO_COLORS[heroes[side]].background,
             )}
           >
@@ -47,7 +50,7 @@ export function VersusBanner({ heroes }: VersusBannerProps) {
               heroId={heroes[side]}
               alt={`${name} of ${planet}`}
               className={cn(
-                "absolute -top-13 w-190 max-w-none -translate-x-1/2 max-md:w-130 short:-top-9 short:w-130",
+                "absolute -top-3 w-190 max-w-none -translate-x-1/2 max-md:w-130 short:-top-2 short:w-130",
                 HALVES[side].hero,
               )}
             />
@@ -55,7 +58,7 @@ export function VersusBanner({ heroes }: VersusBannerProps) {
         );
       })}
       <p className="absolute top-3/5 left-1/2 -translate-1/2">
-        <span className="block lettering text-outline text-versus text-sun">VS</span>
+        <span className="block lettering text-outline text-versus text-brass">VS</span>
       </p>
     </div>
   );

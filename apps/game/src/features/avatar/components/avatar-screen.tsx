@@ -1,6 +1,9 @@
+import { useCallback } from "react";
+
 import { GameScreen } from "@/components/game/game-screen";
 import { AsyncView } from "@/components/ui/async-view";
 import { useAsyncData } from "@/hooks/use-async-data";
+import { usePlayerStore } from "@/stores/player-store";
 
 import { fetchAvatar } from "../data/avatar-api";
 import { AvatarView } from "./avatar-view";
@@ -11,10 +14,11 @@ import { AvatarView } from "./avatar-view";
  * @returns The screen.
  */
 export function AvatarScreen() {
-  const state = useAsyncData(fetchAvatar);
+  const heroId = usePlayerStore((player) => player.heroId);
+  const state = useAsyncData(useCallback(() => fetchAvatar(heroId), [heroId]));
 
   return (
-    <GameScreen title="My avatar" backdrop="space">
+    <GameScreen title="My avatar" backdrop="space" dimmed>
       <AsyncView state={state}>
         {(avatar, replace) => <AvatarView avatar={avatar} onChange={replace} />}
       </AsyncView>

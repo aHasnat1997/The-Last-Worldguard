@@ -3,10 +3,10 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { Action, type ActionProps } from "@/components/ui/action";
 import { cn } from "@/lib/utils";
 
-/** Blue instead of yellow while selected: yellow promises that Enter will work. */
+/** Gray instead of red while selected: red promises that Enter will work. */
 const DISABLED = [
   "data-disabled:cursor-not-allowed data-disabled:text-muted data-disabled:[--surface:var(--color-panel)]",
-  "data-disabled:data-selected:text-white data-disabled:data-selected:[--surface:var(--color-blue)]",
+  "data-disabled:data-selected:text-white data-disabled:data-selected:[--surface:var(--color-steel)]",
 ];
 
 const slantedButton = cva(
@@ -19,15 +19,15 @@ const slantedButton = cva(
     variants: {
       variant: {
         primary:
-          "text-on-sun [--surface:var(--color-sun)] hover:[--surface:var(--color-sun-light)] active:[--surface:var(--color-ember)]",
+          "text-white [--surface:var(--color-blood)] hover:[--surface:var(--color-blood-light)] active:[--surface:var(--color-blood-dark)]",
         secondary:
-          "text-white [--surface:var(--color-blue-light)] hover:[--surface:var(--color-blue)] active:[--surface:var(--color-ink)]",
+          "text-white [--surface:var(--color-steel)] hover:[--surface:var(--color-ash)] active:[--surface:var(--color-ink)]",
         danger:
-          "text-white [--surface:var(--color-mask)] hover:text-on-sun hover:[--surface:var(--color-sun-light)] active:[--surface:var(--color-ember)]",
+          "text-ink [--surface:var(--color-brass)] hover:[--surface:var(--color-brass-light)] active:[--surface:var(--color-white)]",
         panel:
-          "text-white [--surface:color-mix(in_srgb,var(--color-panel)_86%,transparent)] hover:[--surface:var(--color-blue)] active:[--surface:var(--color-ink)] data-selected:text-on-sun data-selected:[--surface:var(--color-sun)]",
+          "text-white [--surface:color-mix(in_srgb,var(--color-panel)_86%,transparent)] hover:[--surface:var(--color-iron)] active:[--surface:var(--color-ink)] data-selected:[--surface:var(--color-blood)]",
         ghost:
-          "text-white [--surface:transparent] hover:text-sun-light active:text-ember data-selected:text-on-sun data-selected:[--surface:var(--color-sun)]",
+          "text-white [--surface:transparent] hover:text-brass-light active:text-brass data-selected:text-white data-selected:[--surface:var(--color-blood)]",
       },
       size: {
         md: "px-6 py-2.25 text-body font-extrabold uppercase",
@@ -79,7 +79,7 @@ export function SlantedButton({
       ) : (
         <span className="flex w-full flex-col items-start">
           <span className="flex w-full items-center">{children}</span>{" "}
-          <span className="text-caption font-medium normal-case text-sun-light">
+          <span className="text-caption font-medium normal-case text-brass-light">
             {disabledReason}
           </span>
         </span>

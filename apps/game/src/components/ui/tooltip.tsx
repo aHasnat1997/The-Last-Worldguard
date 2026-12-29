@@ -24,7 +24,7 @@ export function Tooltip({ text, children }: TooltipProps) {
       <TooltipPrimitive.Trigger render={children} />
       <TooltipPrimitive.Portal>
         <TooltipPrimitive.Positioner sideOffset={8} className="z-50">
-          <TooltipPrimitive.Popup className="slant-surface px-5 py-1 text-caption font-medium text-on-sun transition-opacity [--surface:var(--color-white)] data-ending-style:opacity-0 data-starting-style:opacity-0">
+          <TooltipPrimitive.Popup className="slant-surface px-5 py-1 text-caption font-medium text-ink transition-opacity [--surface:var(--color-white)] data-ending-style:opacity-0 data-starting-style:opacity-0">
             {text}
           </TooltipPrimitive.Popup>
         </TooltipPrimitive.Positioner>

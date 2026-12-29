@@ -18,13 +18,13 @@ export interface HeroDetailsProps {
  */
 export function HeroDetails({ hero }: HeroDetailsProps) {
   return (
-    <div className="relative col-start-2 row-start-3 mb-2.5 grid w-full grid-cols-2 gap-2.5 self-end text-ink max-sm:mt-auto short:mb-0 short:w-60 short:justify-self-end">
+    <div className="relative col-start-2 row-start-3 mb-2.5 grid w-full grid-cols-2 gap-2.5 self-end max-sm:mt-auto short:mb-0 short:w-60 short:justify-self-end">
       {hero.details.map(({ caption, crop }) => (
         <figure key={caption}>
           <div
             className={cn(
               "relative aspect-19/15 cut-corner overflow-hidden",
-              HERO_THEMES[hero.id].detail,
+              HERO_THEMES[hero.id].frame,
             )}
           >
             <Closeup hero={hero} crop={crop} />

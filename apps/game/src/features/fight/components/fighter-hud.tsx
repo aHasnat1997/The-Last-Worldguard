@@ -52,7 +52,7 @@ export function FighterHud({ heroId, status, totalRounds, side }: FighterHudProp
           label={`${name}'s health`}
           value={status.health}
           previousValue={status.previousHealth}
-          tone={isRight ? "ice" : "sun"}
+          tone={isRight ? "frost" : "brass"}
           size="lg"
           side={side}
           className="w-full"

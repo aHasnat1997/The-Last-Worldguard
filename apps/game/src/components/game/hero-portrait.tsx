@@ -1,7 +1,32 @@
-import { HeroImage } from "@/components/game/hero-image";
+import bijoya from "@/assets/portraits/bijoya.webp";
+import chhaya from "@/assets/portraits/chhaya.webp";
+import dipti from "@/assets/portraits/dipti.webp";
+import himani from "@/assets/portraits/himani.webp";
+import jyoti from "@/assets/portraits/jyoti.webp";
+import kankal from "@/assets/portraits/kankal.webp";
+import raktima from "@/assets/portraits/raktima.webp";
+import ronjoy from "@/assets/portraits/ronjoy.webp";
+import surjo from "@/assets/portraits/surjo.webp";
+import timir from "@/assets/portraits/timir.webp";
 import { HERO_COLORS } from "@/lib/hero-colors";
 import { cn } from "@/lib/utils";
 import type { HeroId } from "@/types/hero";
+
+const SOURCES: Readonly<Record<HeroId, string>> = {
+  ronjoy,
+  himani,
+  bijoya,
+  kankal,
+  surjo,
+  dipti,
+  raktima,
+  timir,
+  chhaya,
+  jyoti,
+};
+
+/** The pictures' own size, in both directions. */
+const SIZE = 256;
 
 /** Props for {@link HeroPortrait}. */
 export interface HeroPortraitProps {
@@ -19,7 +44,7 @@ export interface HeroPortraitProps {
  * @param props - See {@link HeroPortraitProps}.
  * @returns The portrait.
  * @example
- * <HeroPortrait heroId="tushar" alt="Tushar" className="size-26" />
+ * <HeroPortrait heroId="himani" alt="Himani" className="size-26" />
  */
 export function HeroPortrait({ heroId, alt, className }: HeroPortraitProps) {
   return (
@@ -30,11 +55,13 @@ export function HeroPortrait({ heroId, alt, className }: HeroPortraitProps) {
         className,
       )}
     >
-      {/* Zooms in on the face, which is in the same place in all drawings. */}
-      <HeroImage
-        heroId={heroId}
+      <img
+        src={SOURCES[heroId]}
         alt={alt}
-        className="absolute top-[-74%] left-[-204%] w-[508%] max-w-none"
+        width={SIZE}
+        height={SIZE}
+        draggable={false}
+        className="size-full"
       />
     </div>
   );

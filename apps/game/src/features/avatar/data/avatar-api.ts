@@ -1,3 +1,6 @@
+import { HERO_SUMMARIES } from "@/lib/data/heroes";
+import type { HeroId } from "@/types/hero";
+
 import type { Avatar, Power } from "../types";
 
 /** How much more each level costs than the one before. */
@@ -5,7 +8,7 @@ const PRICE_GROWTH = 1.5;
 
 /** Mock data. It lives here so that changes survive a visit to another screen. */
 let avatar: Avatar = {
-  heroId: "rudro",
+  heroId: "ronjoy",
   level: 12,
   element: "Fire",
   health: 64,
@@ -13,34 +16,34 @@ let avatar: Avatar = {
   healCost: { medicine: 20 },
   powers: [
     {
-      id: "ember-shot",
+      id: "shot",
       name: "Ember shot",
-      description: "Throws a ball of fire across the ground",
-      input: "Down, forward, punch",
+      description: "Hits from far away",
+      input: "D",
       level: 4,
       cost: { money: 300 },
     },
     {
-      id: "rising-flare",
+      id: "rising",
       name: "Rising flare",
       description: "Knocks jumping enemies out of the air",
-      input: "Forward, down, punch",
+      input: "Down + D",
       level: 3,
       cost: { money: 250 },
     },
     {
-      id: "comet-rush",
+      id: "rush",
       name: "Comet rush",
-      description: "Charges through the enemy",
-      input: "Down, back, kick",
+      description: "Closes the distance in one blow",
+      input: "Forward + D",
       level: 2,
       cost: { money: 200 },
     },
     {
-      id: "zarok-burning",
+      id: "super",
       name: "Zarok burning",
-      description: "Super power, needs a full ring",
-      input: "Both punches",
+      description: "The strongest one, needs full power",
+      input: "E",
       level: 1,
       cost: { money: 900, coins: 10 },
     },
@@ -59,11 +62,20 @@ function raiseLevel(power: Power): Power {
 }
 
 /**
- * Loads the player's avatar.
+ * Loads the player's avatar. Levels and wounds move along when the player
+ * chooses another hero.
  *
+ * @param heroId - The hero the player fights with.
  * @returns The avatar.
  */
-export function fetchAvatar(): Promise<Avatar> {
+export function fetchAvatar(heroId: HeroId): Promise<Avatar> {
+  const { element, powers } = HERO_SUMMARIES[heroId];
+  avatar = {
+    ...avatar,
+    heroId,
+    element,
+    powers: avatar.powers.map((power) => ({ ...power, name: powers[power.id] })),
+  };
   return Promise.resolve(avatar);
 }
 

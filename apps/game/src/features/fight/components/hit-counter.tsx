@@ -13,7 +13,7 @@ export interface HitCounterProps {
 export function HitCounter({ hits }: HitCounterProps) {
   if (hits < 2) return null;
   return (
-    <p className="mt-12 ml-5 pointer-coarse:order-2 w-fit origin-left -rotate-5 text-outline font-extrabold whitespace-nowrap text-sun short:mt-1 short:scale-65">
+    <p className="mt-12 ml-5 pointer-coarse:order-2 w-fit origin-left -rotate-5 text-outline font-extrabold whitespace-nowrap text-brass short:mt-1 short:scale-65">
       <span className="text-hits">{hits}</span> <span className="text-timer">hits</span>
     </p>
   );

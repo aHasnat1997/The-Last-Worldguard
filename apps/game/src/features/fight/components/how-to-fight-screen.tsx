@@ -31,7 +31,7 @@ export function HowToFightScreen() {
       className="px-15 pt-7 pb-4 max-md:px-6 short:pt-4 short:pb-2"
     >
       <ScreenHeader title="How to fight" subtitle="Win two rounds to win the fight" />
-      <div className="my-4 grid gap-4 sm:grid-cols-2">
+      <div className="my-4 grid gap-4 sm:grid-cols-[1.35fr_1fr]">
         <SlantedPanel className="px-9 py-3 max-md:px-6 sm:col-span-2">
           <ControlsGuide />
         </SlantedPanel>

@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 
-import { ARENA, FULL, HERO_STATS, TIMING } from "./constants";
+import { HERO_IDS } from "@/lib/data/heroes";
+
+import { ARENA, FULL, TIMING } from "./constants";
+import { HERO_KITS } from "./hero-kits";
 import { NO_CONTROLS } from "./input";
 import { createMatch, stepMatch, type Match } from "./match";
 import { getLength, getMove } from "./moves";
@@ -13,7 +16,7 @@ import type { Control, FightEvent } from "./types";
  * @returns The fight.
  */
 function startFight(distance = 150): Match {
-  const match = createMatch({ heroes: { left: "rudro", right: "tushar" }, skill: 0, seed: 1 });
+  const match = createMatch({ heroes: { left: "ronjoy", right: "himani" }, skill: 0, seed: 1 });
   match.phase = "fight";
   match.brain.plan = [{ hold: [], steps: Infinity }];
   match.fighters.right.x = match.fighters.left.x + distance;
@@ -42,7 +45,7 @@ describe("moving", () => {
     const { left, right } = match.fighters;
     const start = left.x;
     hold(match, ["right"], 10);
-    expect(left.x).toBeCloseTo(start + 10 * HERO_STATS.rudro.walk);
+    expect(left.x).toBeCloseTo(start + 10 * HERO_KITS.ronjoy.stats.walk);
     hold(match, ["right"], 600);
     expect(left.x).toBeLessThan(right.x);
     expect(right.x).toBeLessThanOrEqual(ARENA.width - ARENA.wall);
@@ -108,7 +111,7 @@ describe("hitting", () => {
     hold(match, [], 6);
     const { right } = match.fighters;
     expect(right.comboTaken).toBe(2);
-    const full = getMove("rudro", "lightPunch").damage + getMove("rudro", "heavyPunch").damage;
+    const full = getMove("ronjoy", "lightPunch").damage + getMove("ronjoy", "heavyPunch").damage;
     expect(FULL - right.health).toBeLessThan(full);
   });
 });
@@ -173,7 +176,7 @@ describe("powers", () => {
     match.fighters.right.x = match.fighters.left.x + 250;
     const health = match.fighters.right.health;
     expect(types(hold(match, ["lightPunch", "heavyPunch"], 2))).toContain("super");
-    hold(match, [], TIMING.superFreeze + getLength(getMove("rudro", "super")));
+    hold(match, [], TIMING.superFreeze + getLength(getMove("ronjoy", "super")));
     expect(match.fighters.right.health).toBeLessThan(health - 25);
     expect(match.fighters.left.power).toBe(0);
   });
@@ -221,8 +224,8 @@ describe("rounds", () => {
 });
 
 describe("the computer opponent", () => {
-  it.each(["rudro", "tushar", "bijli"] as const)("fights %s to the end", (hero) => {
-    const match = createMatch({ heroes: { left: "rudro", right: hero }, skill: 0.6, seed: 7 });
+  it.each(HERO_IDS)("fights %s to the end", (hero) => {
+    const match = createMatch({ heroes: { left: "ronjoy", right: hero }, skill: 0.6, seed: 7 });
     const events: FightEvent[] = [];
     for (let step = 0; step < 30_000 && match.phase !== "over"; step += 1) {
       events.push(...stepMatch(match, NO_CONTROLS));

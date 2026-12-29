@@ -20,7 +20,7 @@ export function RoundTimer({ secondsLeft, round, ground }: RoundTimerProps) {
       <p role="timer" aria-label={`${secondsLeft} seconds left`}>
         <span className="block lettering text-outline text-timer">{secondsLeft}</span>
       </p>
-      <p className="mt-2 text-note font-extrabold whitespace-nowrap uppercase text-lift">
+      <p className="mx-auto mt-2 w-fit bg-ink/65 px-2 text-note font-extrabold whitespace-nowrap uppercase text-lift">
         Round {round}, {ground}
       </p>
     </div>

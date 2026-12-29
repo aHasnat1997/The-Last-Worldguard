@@ -5,31 +5,51 @@
 @theme {
   /* Drop Tailwind's default palette so only design tokens can be used. */
   --color-*: initial;
-  --color-white: #ffffff;
-  --color-ink: #0e0830;
-  --color-panel: #0a0622;
-  --color-blue: #2a1fb8;
-  --color-blue-light: #3a2bd0;
-  --color-sun: #ffc21a;
-  --color-sun-light: #fff0a0;
-  --color-ember: #f26a1b;
-  --color-mask: #e3173e;
-  --color-ice: #8fd0ff;
-  --color-muted: #c9c4e8;
-  --color-on-sun: #140b45;
+  /* Worn bone, warm black, dried blood and tarnished brass, taken from the
+   * heroes' own pictures. */
+  --color-white: #f2ede4;
+  --color-ink: #0d0b0a;
+  --color-panel: #161210;
+  --color-iron: #29231f;
+  --color-steel: #463e38;
+  --color-ash: #574e47;
+  --color-muted: #bdb2a4;
+  /* The one color that says "act here". Light text goes on it. */
+  --color-blood: #9a1f27;
+  --color-blood-light: #b52a32;
+  --color-blood-dark: #6d151b;
+  /* Highlighted text, numbers and full bars. Dark text goes on it. */
+  --color-brass: #d3a55b;
+  --color-brass-light: #ecd09a;
 
-  /* Taken from the reference design, missing from the original token list. */
-  --color-food: #7ed957;
-  --color-medicine: #ff5a78;
-  --color-money: #6fd3ff;
-  --color-frost: #1c4fc0;
-  --color-hud-ice: #3fa0ff;
-  --color-crimson: #a31f38;
-  --color-crimson-light: #b93049;
-  --color-indigo: #2a1fa0;
-  --color-indigo-light: #3a2fbc;
-  --color-lavender: #cfc7ee;
-  --color-lavender-dark: #bdb3e4;
+  --color-food: #9db368;
+  --color-medicine: #d9646a;
+  --color-money: #9db7c2;
+  --color-frostbite: #7d97a6;
+
+  /* The heroes' own colors: mid tones, so that dark figures stand out from
+   * them. "-light" is for huge letters on the color itself, "-glow" for small
+   * text on dark panels and for frames behind silhouettes. */
+  --color-rust: #6e3b28;
+  --color-rust-glow: #dc9c74;
+  --color-frost: #3f5565;
+  --color-frost-glow: #a9c2cf;
+  --color-storm: #464b66;
+  --color-storm-glow: #b1b6d6;
+  --color-bone: #595144;
+  --color-bone-glow: #ddd0b6;
+  --color-jade: #345549;
+  --color-jade-glow: #96c2b0;
+  --color-gold: #6a5330;
+  --color-gold-glow: #dcc188;
+  --color-crimson: #6a232a;
+  --color-crimson-glow: #dd8f8b;
+  --color-moss: #45542f;
+  --color-moss-glow: #b0c184;
+  --color-violet: #4e3d58;
+  --color-violet-glow: #c0a9ca;
+  --color-sky: #4c5a64;
+  --color-sky-glow: #cfdde2;
 
   --font-sans: "Barlow Condensed", "Arial Narrow", sans-serif;
   --font-display: "Bowlby One", "Arial Black", sans-serif;
@@ -67,8 +87,6 @@
   --text-versus--line-height: 6.875rem;
   --text-hits: 6.5rem;
   --text-hits--line-height: 1;
-  --text-giant: 16.75rem;
-  --text-giant--line-height: 1;
   --text-display: 5.25rem;
   --text-display--line-height: 4.75rem;
 
@@ -115,6 +133,16 @@
   font-style: normal;
   text-transform: uppercase;
   transform: skewX(-8deg);
+}
+
+/* Pale mist behind a figure, so that dark armor stands out from a dark wall.
+ * Move it with [--mist-x:...] and widen it with [--mist-width:...]. */
+@utility mist {
+  background-image: radial-gradient(
+    var(--mist-width, 36%) 68% at var(--mist-x, 50%) 42%,
+    color-mix(in srgb, var(--color-white) 30%, transparent),
+    transparent
+  );
 }
 
 /* Lifts small text off a busy picture. */

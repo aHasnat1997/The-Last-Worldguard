@@ -1,9 +1,7 @@
-import { HERO_STATS } from "./constants";
+import { HERO_KITS, type FightStyle } from "./hero-kits";
 import type { Move, MoveId } from "./types";
-import type { HeroId } from "@/types/hero";
-
-/** The attacks that are chosen by hero. */
-type PowerId = "shot" | "rising" | "rush" | "super";
+import { HERO_SUMMARIES } from "@/lib/data/heroes";
+import type { HeroId, PowerId } from "@/types/hero";
 
 const NORMALS: Readonly<Record<Exclude<MoveId, PowerId>, Move>> = {
   lightPunch: {
@@ -64,77 +62,86 @@ const NORMALS: Readonly<Record<Exclude<MoveId, PowerId>, Move>> = {
   },
 };
 
-const POWERS: Readonly<Record<HeroId, Record<PowerId, Move>>> = {
-  rudro: {
+/** The powers of each style. Heroes give them their own names. */
+const POWERS: Readonly<Record<FightStyle, Record<PowerId, Omit<Move, "name">>>> = {
+  fire: {
     shot: {
-      name: "Ember shot", startup: 15, active: 3, recovery: 24, damage: 10, rank: 3, weight: "power",
+      startup: 15, active: 3, recovery: 24, damage: 10, rank: 3, weight: "power",
       box: { x: 0, y: 0, width: 0, height: 0 }, guard: "any", stun: 26, push: 11,
       shot: { speed: 10.5, width: 90, height: 90, altitude: 175, hits: 1 },
     },
     rising: {
-      name: "Rising flare", startup: 6, active: 20, recovery: 30, damage: 14, rank: 3, weight: "power",
+      startup: 6, active: 20, recovery: 30, damage: 14, rank: 3, weight: "power",
       box: { x: 0, y: 110, width: 160, height: 330 }, guard: "any", stun: 30, push: 5,
       launch: { x: 5, y: 19 }, travel: { from: 5, to: 24, speed: 4.5, lift: 15 }, invulnerable: 11,
     },
     rush: {
-      name: "Comet rush", startup: 14, active: 18, recovery: 20, damage: 13, rank: 3, weight: "power",
+      startup: 14, active: 18, recovery: 20, damage: 13, rank: 3, weight: "power",
       box: { x: -20, y: 60, width: 175, height: 250 }, guard: "any", stun: 28, push: 9,
       launch: { x: 7, y: 11 }, travel: { from: 13, to: 32, speed: 19, passes: true },
     },
     super: {
-      name: "Zarok burning", startup: 24, active: 22, recovery: 34, damage: 34, rank: 4,
+      startup: 24, active: 22, recovery: 34, damage: 34, rank: 4,
       weight: "super", box: { x: -20, y: 20, width: 300, height: 360 }, guard: "any", stun: 40,
       push: 14, launch: { x: 14, y: 17 }, travel: { from: 23, to: 46, speed: 25 }, invulnerable: 30,
     },
   },
-  tushar: {
+  ice: {
     shot: {
-      name: "Frost shard", startup: 17, active: 3, recovery: 24, damage: 9, rank: 3, weight: "power",
+      startup: 17, active: 3, recovery: 24, damage: 9, rank: 3, weight: "power",
       box: { x: 0, y: 0, width: 0, height: 0 }, guard: "any", stun: 32, push: 8,
       shot: { speed: 8, width: 110, height: 70, altitude: 205, hits: 1 },
     },
     rising: {
-      name: "Glacier fangs", startup: 13, active: 16, recovery: 25, damage: 13, rank: 3,
+      startup: 13, active: 16, recovery: 25, damage: 13, rank: 3,
       weight: "power", box: { x: 50, y: 0, width: 280, height: 330 }, guard: "any", stun: 30, push: 4,
       launch: { x: 2, y: 20 }, invulnerable: 8,
     },
     rush: {
-      name: "Avalanche slide", startup: 11, active: 20, recovery: 22, damage: 11, rank: 3,
+      startup: 11, active: 20, recovery: 22, damage: 11, rank: 3,
       weight: "power", box: { x: 10, y: 0, width: 190, height: 110 }, guard: "crouching", stun: 28,
       push: 8, launch: { x: 5, y: 12 }, travel: { from: 9, to: 31, speed: 15 },
     },
     super: {
-      name: "Silence of Nivara", startup: 28, active: 6, recovery: 44, damage: 12, rank: 4,
+      startup: 28, active: 6, recovery: 44, damage: 12, rank: 4,
       weight: "super", box: { x: 0, y: 0, width: 0, height: 0 }, guard: "any", stun: 44, push: 9,
       launch: { x: 9, y: 18 }, invulnerable: 34,
       shot: { speed: 15, width: 230, height: 380, altitude: 190, hits: 3 },
     },
   },
-  bijli: {
+  storm: {
     shot: {
-      name: "Spark bolt", startup: 12, active: 3, recovery: 21, damage: 8, rank: 3, weight: "power",
+      startup: 12, active: 3, recovery: 21, damage: 8, rank: 3, weight: "power",
       box: { x: 0, y: 0, width: 0, height: 0 }, guard: "any", stun: 23, push: 8,
       shot: { speed: 16, width: 100, height: 60, altitude: 215, hits: 1 },
     },
     rising: {
-      name: "Thunder rise", startup: 5, active: 18, recovery: 27, damage: 4, rank: 3, weight: "power",
+      startup: 5, active: 18, recovery: 27, damage: 4, rank: 3, weight: "power",
       box: { x: -110, y: 40, width: 240, height: 400 }, guard: "any", stun: 28, push: 3, hits: 3,
       launch: { x: 2.5, y: 14 }, travel: { from: 4, to: 20, speed: 2, lift: 16 }, invulnerable: 10,
     },
     rush: {
-      name: "Flash step", startup: 9, active: 14, recovery: 16, damage: 11, rank: 3, weight: "power",
+      startup: 9, active: 14, recovery: 16, damage: 11, rank: 3, weight: "power",
       box: { x: -30, y: 60, width: 170, height: 240 }, guard: "any", stun: 30, push: 5,
       launch: { x: 3, y: 13 }, travel: { from: 8, to: 23, speed: 27, passes: true }, invulnerable: 12,
     },
     super: {
-      name: "Storm of Tarshan", startup: 28, active: 50, recovery: 28, damage: 5, rank: 4,
+      startup: 28, active: 50, recovery: 28, damage: 5, rank: 4,
       weight: "super", box: { x: 60, y: 130, width: 1100, height: 170 }, guard: "any", stun: 24,
       push: 4, hits: 8, launch: { x: 13, y: 15 }, invulnerable: 34,
     },
   },
 };
 
-const NO_REACH_CHANGE: ReadonlySet<MoveId> = new Set(["throw", "shot", "rising", "rush", "super"]);
+/**
+ * Checks whether an attack is one of the four powers.
+ *
+ * @param id - The attack.
+ * @returns True for a power.
+ */
+function isPower(id: MoveId): id is PowerId {
+  return id in POWERS.fire;
+}
 
 /**
  * Fits a shared attack to a hero's body.
@@ -144,11 +151,11 @@ const NO_REACH_CHANGE: ReadonlySet<MoveId> = new Set(["throw", "shot", "rising",
  * @returns The attack with the hero's speed, reach and strength.
  */
 function fitToHero(heroId: HeroId, id: MoveId): Move {
-  const { strength, reach, tempo } = HERO_STATS[heroId];
-  const isPower = id in POWERS[heroId];
-  const base = { ...NORMALS, ...POWERS[heroId] }[id];
-  const move = { ...base, damage: base.damage * (isPower ? 1 : strength) };
-  if (NO_REACH_CHANGE.has(id)) return move;
+  if (isPower(id)) return { ...POWERS[HERO_KITS[heroId].style][id], name: HERO_SUMMARIES[heroId].powers[id] };
+  const { strength, reach, tempo } = HERO_KITS[heroId].stats;
+  const base = NORMALS[id];
+  const move = { ...base, damage: base.damage * strength };
+  if (id === "throw") return move;
   return {
     ...move,
     startup: Math.round(base.startup * tempo),

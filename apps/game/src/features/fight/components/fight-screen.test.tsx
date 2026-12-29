@@ -48,8 +48,8 @@ describe("FightScreen", () => {
     vi.clearAllMocks();
     localStorage.clear();
     useMatchStore.getState().start({
-      player: { heroId: "rudro", level: 12, stake },
-      opponent: { heroId: "tushar", level: 13, stake },
+      player: { heroId: "ronjoy", level: 12, stake },
+      opponent: { heroId: "himani", level: 13, stake },
       grounds: ["Nivara", "Zarok"],
     });
   });
@@ -57,8 +57,8 @@ describe("FightScreen", () => {
   it("shows what the stage reports", async () => {
     await openFight();
     const getHealth = (name: string) => screen.getByRole("meter", { name: `${name}'s health` });
-    expect(getHealth("Rudro")).toHaveAttribute("aria-valuenow", "71");
-    expect(getHealth("Tushar")).toHaveAttribute("aria-valuenow", "38");
+    expect(getHealth("Ronjoy")).toHaveAttribute("aria-valuenow", "71");
+    expect(getHealth("Himani")).toHaveAttribute("aria-valuenow", "38");
     expect(screen.getByRole("status")).toHaveTextContent("Fight!");
   });
 

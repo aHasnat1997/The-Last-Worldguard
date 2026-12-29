@@ -35,7 +35,7 @@ export function ContenderCard({ contender, side }: ContenderCardProps) {
           <Action
             to={getHeroPath(heroId)}
             className={cn(
-              "touch-target block w-fit lettering text-name transition-colors hover:text-white active:text-ember",
+              "touch-target block w-fit lettering text-name transition-colors hover:text-white active:text-brass",
               HERO_COLORS[heroId].name,
             )}
           >

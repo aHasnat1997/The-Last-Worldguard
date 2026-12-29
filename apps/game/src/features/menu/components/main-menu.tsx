@@ -25,7 +25,7 @@ export function MainMenu() {
       <HeroLineup />
       <nav
         aria-label="Main menu"
-        className="relative isolate flex w-85 shrink-0 flex-col pt-29.5 pb-9 pl-16.5 before:absolute before:-inset-y-5 before:right-0 before:left-10 before:-z-10 before:-skew-x-5 before:border-r-6 before:border-mask before:bg-panel max-sm:w-full short:pt-4 short:pb-3"
+        className="relative isolate flex w-85 shrink-0 flex-col pt-29.5 pb-9 pl-16.5 before:absolute before:-inset-y-5 before:right-0 before:left-10 before:-z-10 before:-skew-x-5 before:border-r-6 before:border-blood before:bg-panel max-sm:w-full short:pt-4 short:pb-3"
       >
         {/* The fixed height keeps the entries below from jumping when none here is selected. */}
         <ul className="flex min-h-78.5 flex-col gap-1.5">
@@ -38,7 +38,7 @@ export function MainMenu() {
             />
           ))}
         </ul>
-        <ul className="mt-6 -ml-4 flex flex-col gap-0.5 short:mt-0">
+        <ul className="mt-6 -ml-4 flex flex-col gap-0.5 short:mt-0 short:-ml-8 short:flex-row short:gap-0">
           {SUPPORT_ENTRIES.map((entry, index) => (
             <MenuLink
               key={entry.to}

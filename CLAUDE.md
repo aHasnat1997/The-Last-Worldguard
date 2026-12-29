@@ -15,6 +15,8 @@ This file provides context about the project for AI assistants.
 
 - Framework: react-vite
 - Game engine: Phaser, loaded only for `/fight`. In `src/features/fight`, `engine/` has the rules (no Phaser, 60 fixed steps per second, unit-tested), `stage/` draws them, and `components/` is the React HUD, menus and touch controls
+- Heroes: names in `src/lib/data/heroes.ts`, fighting style and strength in `engine/hero-kits.ts`, effect colors in `stage/themes.ts`. Each hero is a sheet of cut-out pieces (`src/assets/rigs`) with its joints in `stage/rigs`; the original pictures are in `resources/characters`
+- Battlegrounds: one per planet in `src/assets/grounds`, each four pictures (`sky`, `far`, `near`, `front`) that `stage/backdrop.ts` moves at different speeds. Hero pages show the same pictures. `src/lib/data/grounds.ts` says which planet uses which files. They are inked like the heroes: dark outlines, flat shadows, muted colors. The concept pictures are in `resources/background`
 - Lint: ESLint with typescript-eslint and eslint-plugin-jsdoc (needs TypeScript 6 in `apps/game`)
 - CSS: tailwind
 - UI Library: Base UI components in `src/components/ui`, styled with the tokens in `src/styles/tokens.css`

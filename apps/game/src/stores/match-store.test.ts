@@ -7,8 +7,8 @@ import { usePlayerStore } from "./player-store";
 
 const balance = { food: 10, medicine: 10, money: 10, coins: 10 };
 const challenge: Challenge = {
-  player: { heroId: "rudro", level: 1, stake: { food: 5, money: 7 } },
-  opponent: { heroId: "tushar", level: 1, stake: { food: 5, medicine: 2 } },
+  player: { heroId: "ronjoy", level: 1, stake: { food: 5, money: 7 } },
+  opponent: { heroId: "himani", level: 1, stake: { food: 5, medicine: 2 } },
   grounds: ["Nivara", "Zarok"],
 };
 
