@@ -50,3 +50,4 @@ temp/
 
 # Better Fullstack recovery snapshots
 .bts/recovery/
+.vercel
