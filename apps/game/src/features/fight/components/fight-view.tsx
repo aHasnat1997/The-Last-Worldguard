@@ -78,6 +78,7 @@ export function FightView({ challenge, start }: FightViewProps) {
           <div className="grid grid-cols-[1fr_10.5rem_1fr] items-start max-sm:grid-cols-[1fr_7rem_1fr]">
             <FighterHud
               heroId={heroes.left}
+              planet={challenge.player.planet}
               status={status.fighters.left}
               totalRounds={grounds.length}
               side="left"
@@ -85,10 +86,11 @@ export function FightView({ challenge, start }: FightViewProps) {
             <RoundTimer
               secondsLeft={status.secondsLeft}
               round={status.round}
-              ground={grounds[status.round - 1] ?? LAST_GROUND}
+              ground={grounds[status.round - 1]?.planet ?? LAST_GROUND}
             />
             <FighterHud
               heroId={heroes.right}
+              planet={challenge.opponent.planet}
               status={status.fighters.right}
               totalRounds={grounds.length}
               side="right"

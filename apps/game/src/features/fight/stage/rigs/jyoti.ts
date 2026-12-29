@@ -14,7 +14,10 @@ export const jyoti: RigSpec = {
         {
           role: "cloth", x: 0, y: 0, length: 738.7,
           children: [
-            { x: 0, y: 0, width: 729, height: 919, left: -666.1, top: -743.5 },
+            {
+              x: 0, y: 0, width: 729, height: 919, left: -666.1, top: -743.5,
+              soft: { kind: "wing", pulls: [[-150, -300, -400, 650], [100, -290, 340, 430]] },
+            },
           ],
         },
       ],
@@ -42,8 +45,13 @@ export const jyoti: RigSpec = {
         {
           role: "frontThigh", x: 0, y: 0,
           children: [
-            { x: 238, y: 921, width: 52, height: 228, left: -101.6, top: 477.4 },
-            { x: 0, y: 921, width: 236, height: 431, left: -209.7, top: -21.0 },
+            {
+              x: 238, y: 921, width: 52, height: 228, left: -101.6, top: 477.4,
+            },
+            {
+              x: 0, y: 921, width: 236, height: 431, left: -209.7, top: -21.0,
+              soft: { kind: "cloth", pulls: [[0, 180, 0, 660]] },
+            },
           ],
         },
       ],

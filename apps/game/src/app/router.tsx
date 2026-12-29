@@ -10,6 +10,7 @@ import { HeroScreen } from "@/features/heroes";
 import { MainMenu } from "@/features/menu";
 import { PlanetScreen } from "@/features/planet";
 import { ResultScreen } from "@/features/result";
+import { SettingsScreen } from "@/features/settings";
 
 /** Every screen and its address. */
 export const router = createBrowserRouter([
@@ -45,15 +46,7 @@ export const router = createBrowserRouter([
         ),
       },
       { path: "how-to-fight", element: <HowToFightScreen /> },
-      {
-        path: "settings",
-        element: (
-          <ComingSoon
-            title="Settings"
-            description="Sound, controls and display options will be here."
-          />
-        ),
-      },
+      { path: "settings", element: <SettingsScreen /> },
       {
         path: "*",
         element: (

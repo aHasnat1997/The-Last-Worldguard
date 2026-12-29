@@ -36,6 +36,17 @@ export interface Pose {
   frontFoot: Foot;
   /** The other foot. */
   backFoot: Foot;
+  /**
+   * How far shoulders and hips turn out of the picture, in radians. Positive
+   * brings the front side forwards, as at the end of a punch.
+   */
+  turn: { chest: number; hips: number };
+  /** Air in the chest, from -1 to 1. Wings follow it, also beyond that: high up or beaten down. */
+  breath: number;
+  /** Weapon in the front hand, in degrees. It lags behind a quick arm. */
+  grip: number;
+  /** How close together the feet are: 0 as drawn, 1 both under the hips. */
+  gather: number;
 }
 
 /** Ready to fight. Every other pose only lists what differs from this one. */
@@ -49,6 +60,10 @@ export const READY: Pose = {
   backArm: { upper: -28, fore: 62 },
   frontFoot: { x: 20, lift: 0, pitch: 0 },
   backFoot: { x: -40, lift: 0, pitch: 0 },
+  turn: { chest: 0, hips: 0 },
+  breath: 0,
+  grip: 0,
+  gather: 0,
 };
 
 /**
@@ -80,15 +95,37 @@ export const TUCKED: Partial<Pose> = {
 /** Poses for everything except attacks. */
 export const POSES = {
   crouch: pose({ ...LOW, frontArm: { upper: 50, fore: 140 } }),
-  leap: pose({ ...TUCKED, lean: 4, frontArm: { upper: 70, fore: 130 } }),
+  leap: pose({
+    hip: { x: 0, y: -20 },
+    planted: 0,
+    lean: 10,
+    head: -14,
+    frontArm: { upper: 105, fore: 150 },
+    backArm: { upper: -50, fore: 10 },
+    frontFoot: { x: 20, lift: 190, pitch: 10 },
+    backFoot: { x: -50, lift: -20, pitch: -50 },
+    gather: 0.35,
+    turn: { chest: 0.25, hips: -0.2 },
+    breath: -5,
+  }),
+  tuck: pose({
+    ...TUCKED,
+    lean: 16,
+    frontArm: { upper: 80, fore: 125 },
+    backArm: { upper: -60, fore: 20 },
+    frontFoot: { x: 30, lift: 290, pitch: 5 },
+    backFoot: { x: -10, lift: 230, pitch: -35 },
+  }),
   fall: pose({
     hip: { x: 0, y: 0 },
     planted: 0,
-    lean: 12,
-    frontArm: { upper: 95, fore: 120 },
-    backArm: { upper: -75, fore: -60 },
-    frontFoot: { x: 30, lift: 90, pitch: 10 },
-    backFoot: { x: -60, lift: 60, pitch: -15 },
+    lean: 14,
+    head: 4,
+    frontArm: { upper: 112, fore: 135 },
+    backArm: { upper: -95, fore: -70 },
+    frontFoot: { x: 40, lift: 70, pitch: 12 },
+    backFoot: { x: -50, lift: 20, pitch: -25 },
+    breath: 6,
   }),
   dash: pose({
     hip: { x: 60, y: 130 },
@@ -120,12 +157,26 @@ export const POSES = {
     frontArm: { upper: 74, fore: 165 },
     backArm: { upper: 50, fore: 150 },
   }),
+  /** Hit in the face: the head flies back and the body follows. */
   hurt: pose({
-    hip: { x: -60, y: 80 },
-    lean: -22,
-    head: -16,
-    frontArm: { upper: 25, fore: 65 },
-    backArm: { upper: -55, fore: -10 },
+    hip: { x: -40, y: 75 },
+    lean: -24,
+    head: -26,
+    frontArm: { upper: 30, fore: 55 },
+    backArm: { upper: -60, fore: -15 },
+    backFoot: { x: -90, lift: 0, pitch: 0 },
+    turn: { chest: -0.5, hips: -0.2 },
+  }),
+  /** Hit in the stomach: the body folds around the blow. */
+  winded: pose({
+    hip: { x: -100, y: 120 },
+    lean: 26,
+    head: 24,
+    frontArm: { upper: 40, fore: 95 },
+    backArm: { upper: 10, fore: 85 },
+    frontFoot: { x: 40, lift: 0, pitch: 0 },
+    backFoot: { x: -100, lift: 0, pitch: 0 },
+    turn: { chest: -0.2, hips: 0 },
   }),
   lowHurt: pose({
     ...LOW,
@@ -142,8 +193,9 @@ export const POSES = {
     head: 14,
     frontArm: { upper: 75, fore: 95 },
     backArm: { upper: 40, fore: 80 },
-    frontFoot: { x: 110, lift: 120, pitch: 30 },
-    backFoot: { x: 60, lift: 60, pitch: 20 },
+    frontFoot: { x: 130, lift: 120, pitch: 30 },
+    backFoot: { x: 40, lift: 50, pitch: 10 },
+    gather: 0.6,
   }),
   down: pose({
     hip: { x: 60, y: 430 },
@@ -153,8 +205,21 @@ export const POSES = {
     head: 0,
     frontArm: { upper: 40, fore: 15 },
     backArm: { upper: -25, fore: -10 },
-    frontFoot: { x: -10, lift: 30, pitch: 5 },
-    backFoot: { x: 0, lift: 0, pitch: 0 },
+    frontFoot: { x: -20, lift: 30, pitch: 10 },
+    backFoot: { x: -70, lift: 0, pitch: 25 },
+    gather: 0.85,
+  }),
+  /** Pushing off the ground with one hand. */
+  push: pose({
+    hip: { x: 10, y: 330 },
+    planted: 0.6,
+    spin: -30,
+    lean: 34,
+    head: 6,
+    frontArm: { upper: 60, fore: 100 },
+    backArm: { upper: -30, fore: -5 },
+    frontFoot: { x: 60, lift: 0, pitch: 0 },
+    backFoot: { x: -20, lift: 0, pitch: -20 },
   }),
   rise: pose({ ...LOW, lean: 34, frontArm: { upper: 20, fore: 20 } }),
   victory: pose({
@@ -165,32 +230,3 @@ export const POSES = {
     backArm: { upper: -40, fore: 40 },
   }),
 } as const satisfies Record<string, Pose>;
-
-/**
- * Moves one pose part of the way towards another.
- *
- * @param from - The pose to start from.
- * @param to - The pose to go to.
- * @param share - How far: 0 stays, 1 arrives.
- * @returns The pose in between.
- */
-export function blend(from: Pose, to: Pose, share: number): Pose {
-  const mix = (a: number, b: number) => a + (b - a) * share;
-  const mixArm = (a: Arm, b: Arm) => ({ upper: mix(a.upper, b.upper), fore: mix(a.fore, b.fore) });
-  const mixFoot = (a: Foot, b: Foot) => ({
-    x: mix(a.x, b.x),
-    lift: mix(a.lift, b.lift),
-    pitch: mix(a.pitch, b.pitch),
-  });
-  return {
-    hip: { x: mix(from.hip.x, to.hip.x), y: mix(from.hip.y, to.hip.y) },
-    lean: mix(from.lean, to.lean),
-    head: mix(from.head, to.head),
-    spin: mix(from.spin, to.spin),
-    planted: mix(from.planted, to.planted),
-    frontArm: mixArm(from.frontArm, to.frontArm),
-    backArm: mixArm(from.backArm, to.backArm),
-    frontFoot: mixFoot(from.frontFoot, to.frontFoot),
-    backFoot: mixFoot(from.backFoot, to.backFoot),
-  };
-}

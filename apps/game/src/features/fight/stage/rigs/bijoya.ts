@@ -82,7 +82,10 @@ export const bijoya: RigSpec = {
         {
           role: "cloth", x: 0, y: 0, length: 253.2,
           children: [
-            { x: 690, y: 0, width: 202, height: 211, left: -159.7, top: -87.1 },
+            {
+              x: 690, y: 0, width: 202, height: 211, left: -159.7, top: -87.1,
+              soft: { kind: "cloth", pulls: [[0, 20, 0, 250], [40, -40, 160, 20]] },
+            },
           ],
         },
       ],
@@ -93,7 +96,17 @@ export const bijoya: RigSpec = {
         {
           role: "head", x: 20.2, y: -317.6,
           children: [
-            { x: 379, y: 0, width: 182, height: 246, left: -140.3, top: -341.9 },
+            {
+              x: 379, y: 0, width: 182, height: 246, left: -140.3, top: -341.9,
+              soft: {
+                kind: "hair",
+                pulls: [
+                  [-90, -100, -140, -70],
+                  [-60, 0, -80, 50],
+                  [100, -10, 135, 40],
+                ],
+              },
+            },
           ],
         },
       ],

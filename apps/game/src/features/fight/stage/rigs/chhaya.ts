@@ -14,7 +14,10 @@ export const chhaya: RigSpec = {
         {
           role: "backArm", x: -129.1, y: -222.6,
           children: [
-            { x: 282, y: 0, width: 128, height: 362, left: -45.2, top: -114.5 },
+            {
+              x: 282, y: 0, width: 128, height: 362, left: -45.2, top: -114.5,
+              soft: { kind: "cloth", pulls: [[40, 270, 130, 470]] },
+            },
             {
               role: "backHand", x: 0, y: 325.8,
               children: [
@@ -31,8 +34,14 @@ export const chhaya: RigSpec = {
         {
           role: "frontThigh", x: 0, y: 0,
           children: [
-            { x: 599, y: 0, width: 157, height: 304, left: -119.4, top: 195.2 },
-            { x: 0, y: 0, width: 280, height: 469, left: -224.2, top: -262.9 },
+            {
+              x: 599, y: 0, width: 157, height: 304, left: -119.4, top: 195.2,
+              soft: { kind: "smoke", pulls: [[60, 230, -40, 700]] },
+            },
+            {
+              x: 0, y: 0, width: 280, height: 469, left: -224.2, top: -262.9,
+              soft: { kind: "cloth", pulls: [[0, 60, -50, 470]] },
+            },
           ],
         },
       ],
@@ -60,7 +69,10 @@ export const chhaya: RigSpec = {
         {
           role: "frontArm", x: 126.2, y: -230.0,
           children: [
-            { x: 493, y: 0, width: 104, height: 305, left: -106.5, top: -90.3 },
+            {
+              x: 493, y: 0, width: 104, height: 305, left: -106.5, top: -90.3,
+              soft: { kind: "cloth", pulls: [[-10, 150, -90, 400]] },
+            },
             {
               role: "frontHand", x: 0, y: 203.7,
               children: [

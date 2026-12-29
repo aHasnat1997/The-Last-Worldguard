@@ -49,12 +49,12 @@ export type StartStage = (options: StageOptions) => Stage;
  * @param challenge - Who fights, and where.
  * @returns The pictures.
  */
-async function loadAssets({ player, opponent, grounds: planets }: Challenge): Promise<StageAssets> {
+async function loadAssets({ player, opponent, grounds: places }: Challenge): Promise<StageAssets> {
   const [left, right, effects, ...grounds] = await Promise.all([
     loadRig(player.heroId),
     loadRig(opponent.heroId),
     drawEffects([player.heroId, opponent.heroId]),
-    ...planets.map(loadGround),
+    ...places.map(({ scenery }) => loadGround(scenery)),
     loadGround(),
   ]);
   return { rigs: { left, right }, effects, grounds };

@@ -42,7 +42,7 @@ export function Tabs({ label, items, activeId, onChange, className }: TabsProps)
       onValueChange={(id: string) => onChange(id)}
       className={className}
     >
-      <TabsPrimitive.List aria-label={label} activateOnFocus className="flex flex-wrap gap-x-9">
+      <TabsPrimitive.List aria-label={label} activateOnFocus className="flex flex-wrap gap-x-9 short:gap-x-4">
         {items.map(({ id, label: tabLabel }) => (
           <TabsPrimitive.Tab
             key={id}

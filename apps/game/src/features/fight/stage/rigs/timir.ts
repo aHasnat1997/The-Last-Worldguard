@@ -13,7 +13,10 @@ export const timir: RigSpec = {
         {
           role: "cloth", x: 0, y: 0, length: 485.5,
           children: [
-            { x: 0, y: 0, width: 582, height: 582, left: -559.7, top: -453.2 },
+            {
+              x: 0, y: 0, width: 582, height: 582, left: -559.7, top: -453.2,
+              soft: { kind: "wing", pulls: [[-250, -300, -450, 450], [130, -200, 340, 450]] },
+            },
           ],
         },
       ],
@@ -67,7 +70,10 @@ export const timir: RigSpec = {
     {
       role: "trunk", x: 586.0, y: 727.5,
       children: [
-        { x: 584, y: 0, width: 361, height: 384, left: -316.1, top: -682.3 },
+        {
+          x: 584, y: 0, width: 361, height: 384, left: -316.1, top: -682.3,
+          soft: { kind: "crest", pulls: [[-60, -330, -200, -620], [40, -380, 240, -570]] },
+        },
       ],
     },
     {

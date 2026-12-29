@@ -13,7 +13,10 @@ export const dipti: RigSpec = {
         {
           role: "cloth", x: 0, y: 0, length: 675.8,
           children: [
-            { x: 0, y: 0, width: 267, height: 585, left: -266.1, top: -267.7 },
+            {
+              x: 0, y: 0, width: 267, height: 585, left: -266.1, top: -267.7,
+              soft: { kind: "cloth", pulls: [[0, -100, 0, 650]] },
+            },
           ],
         },
       ],
@@ -76,7 +79,10 @@ export const dipti: RigSpec = {
         {
           role: "cloth", x: 0, y: 0, length: 696.8,
           children: [
-            { x: 269, y: 0, width: 167, height: 472, left: -154.8, top: -64.5 },
+            {
+              x: 269, y: 0, width: 167, height: 472, left: -154.8, top: -64.5,
+              soft: { kind: "cloth", pulls: [[0, 30, 0, 680]] },
+            },
           ],
         },
       ],

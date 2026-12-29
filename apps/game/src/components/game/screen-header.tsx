@@ -21,7 +21,7 @@ export interface ScreenHeaderProps {
 export function ScreenHeader({ title, subtitle, className }: ScreenHeaderProps) {
   return (
     <header className={cn("uppercase", className)}>
-      <h1 className="text-display font-extrabold">{title}</h1>
+      <h1 className="text-display font-extrabold wrap-anywhere">{title}</h1>
       {subtitle !== undefined && (
         <p className="text-heading font-light text-muted">{subtitle}</p>
       )}

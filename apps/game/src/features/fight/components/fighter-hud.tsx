@@ -11,6 +11,8 @@ import type { FighterStatus } from "../types";
 export interface FighterHudProps {
   /** The fighter's hero. */
   heroId: HeroId;
+  /** The name of the planet they fight for. */
+  planet: string;
   /** The fighter's health and rounds. */
   status: FighterStatus;
   /** How many rounds the match has. */
@@ -26,8 +28,8 @@ export interface FighterHudProps {
  * @param props - See {@link FighterHudProps}.
  * @returns The fighter's part of the HUD.
  */
-export function FighterHud({ heroId, status, totalRounds, side }: FighterHudProps) {
-  const { name, planet } = HERO_SUMMARIES[heroId];
+export function FighterHud({ heroId, planet, status, totalRounds, side }: FighterHudProps) {
+  const { name } = HERO_SUMMARIES[heroId];
   const isRight = side === "right";
 
   return (

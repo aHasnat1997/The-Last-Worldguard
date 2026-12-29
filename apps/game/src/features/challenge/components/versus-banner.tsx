@@ -35,7 +35,7 @@ export function VersusBanner({ heroes }: VersusBannerProps) {
   return (
     <div className="relative min-h-45 flex-1 overflow-hidden bg-ink">
       {(["left", "right"] as const).map((side) => {
-        const { name, planet } = HERO_SUMMARIES[heroes[side]];
+        const { name } = HERO_SUMMARIES[heroes[side]];
         return (
           <div
             key={side}
@@ -48,7 +48,7 @@ export function VersusBanner({ heroes }: VersusBannerProps) {
           >
             <HeroImage
               heroId={heroes[side]}
-              alt={`${name} of ${planet}`}
+              alt={name}
               className={cn(
                 "absolute -top-3 w-190 max-w-none -translate-x-1/2 max-md:w-130 short:-top-2 short:w-130",
                 HALVES[side].hero,

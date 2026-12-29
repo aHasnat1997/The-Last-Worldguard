@@ -13,7 +13,10 @@ export const kankal: RigSpec = {
         {
           role: "cloth", x: 0, y: 0, length: 603.2,
           children: [
-            { x: 0, y: 0, width: 261, height: 536, left: -508.1, top: -261.3 },
+            {
+              x: 0, y: 0, width: 261, height: 536, left: -508.1, top: -261.3,
+              soft: { kind: "cloth", pulls: [[-200, -150, -400, 580]] },
+            },
           ],
         },
       ],
@@ -84,7 +87,10 @@ export const kankal: RigSpec = {
     {
       role: "trunk", x: 504.3, y: 644.8,
       children: [
-        { x: 640, y: 0, width: 222, height: 323, left: -227.4, top: -587.1 },
+        {
+          x: 640, y: 0, width: 222, height: 323, left: -227.4, top: -587.1,
+          soft: { kind: "crest", pulls: [[-110, 0, -200, 0]] },
+        },
       ],
     },
     {
@@ -93,7 +99,10 @@ export const kankal: RigSpec = {
         {
           role: "cloth", x: 0, y: 0, length: 454.8,
           children: [
-            { x: 443, y: 0, width: 195, height: 345, left: -164.5, top: -101.6 },
+            {
+              x: 443, y: 0, width: 195, height: 345, left: -164.5, top: -101.6,
+              soft: { kind: "cloth", pulls: [[0, 20, 20, 450]] },
+            },
           ],
         },
       ],

@@ -48,9 +48,12 @@ describe("FightScreen", () => {
     vi.clearAllMocks();
     localStorage.clear();
     useMatchStore.getState().start({
-      player: { heroId: "ronjoy", level: 12, stake },
-      opponent: { heroId: "himani", level: 13, stake },
-      grounds: ["Nivara", "Zarok"],
+      player: { heroId: "ronjoy", planet: "Zarok", level: 12, stake },
+      opponent: { heroId: "himani", planet: "Nivara", level: 13, stake },
+      grounds: [
+        { planet: "Nivara", scenery: "Nivara" },
+        { planet: "Zarok", scenery: "Zarok" },
+      ],
     });
   });
 

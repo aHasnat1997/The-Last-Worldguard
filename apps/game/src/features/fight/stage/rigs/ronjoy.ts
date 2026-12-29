@@ -30,7 +30,10 @@ export const ronjoy: RigSpec = {
         {
           role: "cloth", x: 0, y: 0, length: 438.7,
           children: [
-            { x: 0, y: 0, width: 267, height: 439, left: -233.9, top: -269.4 },
+            {
+              x: 0, y: 0, width: 267, height: 439, left: -233.9, top: -269.4,
+              soft: { kind: "cloth", pulls: [[0, 20, 0, 420]] },
+            },
           ],
         },
       ],
@@ -84,7 +87,10 @@ export const ronjoy: RigSpec = {
     {
       role: "trunk", x: 426.5, y: 764.0,
       children: [
-        { x: 745, y: 0, width: 252, height: 233, left: -221.0, top: -511.3 },
+        {
+          x: 745, y: 0, width: 252, height: 233, left: -221.0, top: -511.3,
+          soft: { kind: "crest", pulls: [[-110, 0, -215, 0]] },
+        },
       ],
     },
     {
@@ -93,7 +99,10 @@ export const ronjoy: RigSpec = {
         {
           role: "cloth", x: 0, y: 0, length: 317.7,
           children: [
-            { x: 269, y: 0, width: 275, height: 331, left: -232.3, top: -216.1 },
+            {
+              x: 269, y: 0, width: 275, height: 331, left: -232.3, top: -216.1,
+              soft: { kind: "cloth", pulls: [[0, -20, 0, 300]] },
+            },
           ],
         },
       ],
@@ -104,7 +113,10 @@ export const ronjoy: RigSpec = {
         {
           role: "head", x: 12.8, y: -439.3,
           children: [
-            { x: 322, y: 441, width: 152, height: 202, left: -162.9, top: -275.8 },
+            {
+              x: 322, y: 441, width: 152, height: 202, left: -162.9, top: -275.8,
+              soft: { kind: "crest", pulls: [[-60, -150, -170, -60]] },
+            },
           ],
         },
       ],

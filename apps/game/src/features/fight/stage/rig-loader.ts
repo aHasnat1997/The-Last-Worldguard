@@ -11,7 +11,7 @@ import timirSheet from "@/assets/rigs/timir.webp";
 import type { HeroId } from "@/types/hero";
 
 import { loadImage } from "./load-image";
-import type { ArtSpec, JointSpec, RigSpec } from "./rig-spec";
+import type { ArtSpec, JointSpec, RigSpec, SoftSpec } from "./rig-spec";
 import { bijoya } from "./rigs/bijoya";
 import { chhaya } from "./rigs/chhaya";
 import { dipti } from "./rigs/dipti";
@@ -39,7 +39,7 @@ const RIGS: Readonly<Record<HeroId, { sheet: string; spec: RigSpec }>> = {
   jyoti: { sheet: jyotiSheet, spec: jyoti },
 };
 
-/** A piece of a hero that never changes shape. */
+/** One picture of a hero. */
 export interface Art {
   /** The finished picture. */
   canvas: HTMLCanvasElement;
@@ -47,6 +47,8 @@ export interface Art {
   left: number;
   /** Where its top edge sits in its joint. */
   top: number;
+  /** Its loose part, if it has one. */
+  soft?: SoftSpec;
 }
 
 /** A joint whose pieces are ready to be drawn. */
@@ -70,12 +72,13 @@ export interface RigArt {
  * @param art - Which piece.
  * @returns The piece.
  */
-function cutOut(sheet: HTMLImageElement, { x, y, width, height, left, top }: ArtSpec): Art {
+function cutOut(sheet: HTMLImageElement, art: ArtSpec): Art {
+  const { x, y, width, height, left, top, soft } = art;
   const canvas = document.createElement("canvas");
   canvas.width = width;
   canvas.height = height;
   canvas.getContext("2d")?.drawImage(sheet, x, y, width, height, 0, 0, width, height);
-  return { canvas, left, top };
+  return { canvas, left, top, ...(soft && { soft }) };
 }
 
 /**

@@ -13,7 +13,10 @@ export const raktima: RigSpec = {
         {
           role: "cloth", x: 0, y: 0, length: 91.9,
           children: [
-            { x: 0, y: 0, width: 264, height: 406, left: -435.5, top: -562.9 },
+            {
+              x: 0, y: 0, width: 264, height: 406, left: -435.5, top: -562.9,
+              soft: { kind: "hair", pulls: [[-90, -480, -420, -180], [-130, -300, -150, 80]] },
+            },
           ],
         },
       ],
@@ -24,7 +27,10 @@ export const raktima: RigSpec = {
         {
           role: "cloth", x: 0, y: 0, length: 637.1,
           children: [
-            { x: 266, y: 0, width: 405, height: 400, left: -487.1, top: -8.1 },
+            {
+              x: 266, y: 0, width: 405, height: 400, left: -487.1, top: -8.1,
+              soft: { kind: "cloth", pulls: [[-130, 80, -300, 600], [60, 60, 60, 590]] },
+            },
           ],
         },
       ],
@@ -87,7 +93,10 @@ export const raktima: RigSpec = {
         {
           role: "cloth", x: 0, y: 0, length: 158.1,
           children: [
-            { x: 452, y: 408, width: 189, height: 182, left: -150.0, top: -135.5 },
+            {
+              x: 452, y: 408, width: 189, height: 182, left: -150.0, top: -135.5,
+              soft: { kind: "cloth", pulls: [[-60, 20, -130, 110]] },
+            },
           ],
         },
       ],
@@ -98,7 +107,10 @@ export const raktima: RigSpec = {
         {
           role: "head", x: -37.7, y: -339.1,
           children: [
-            { x: 643, y: 408, width: 138, height: 166, left: -93.5, top: -219.4 },
+            {
+              x: 643, y: 408, width: 138, height: 166, left: -93.5, top: -219.4,
+              soft: { kind: "hair", pulls: [[70, -60, 125, -40]] },
+            },
           ],
         },
       ],
@@ -116,7 +128,10 @@ export const raktima: RigSpec = {
                 {
                   role: "frontChain", x: 0, y: 255.5,
                   children: [
-                    { x: 771, y: 0, width: 58, height: 259, left: -21.0, top: -21.0 },
+                    {
+                      x: 771, y: 0, width: 58, height: 259, left: -21.0, top: -21.0,
+                      soft: { kind: "chain", pulls: [[0, 0, 0, 380]] },
+                    },
                   ],
                 },
                 { x: 269, y: 408, width: 86, height: 219, left: -59.7, top: -61.3 },
@@ -139,7 +154,10 @@ export const raktima: RigSpec = {
                 {
                   role: "backChain", x: 0, y: 262.3,
                   children: [
-                    { x: 831, y: 0, width: 82, height: 248, left: -96.8, top: -9.7 },
+                    {
+                      x: 831, y: 0, width: 82, height: 248, left: -96.8, top: -9.7,
+                      soft: { kind: "chain", pulls: [[0, 0, 0, 380]] },
+                    },
                   ],
                 },
                 { x: 0, y: 408, width: 112, height: 248, left: -98.4, top: -75.8 },

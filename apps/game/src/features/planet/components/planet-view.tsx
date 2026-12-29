@@ -1,6 +1,6 @@
 import { useNavigate } from "react-router";
 
-import zarok from "@/assets/planets/zarok.webp";
+import { PlanetImage } from "@/components/game/planet-image";
 import { PurchaseDialog } from "@/components/game/purchase-dialog";
 import { ResourceList } from "@/components/game/resource-list";
 import { ScreenHeader } from "@/components/game/screen-header";
@@ -8,6 +8,7 @@ import { KeyHint } from "@/components/ui/key-hint";
 import { SlantedButton } from "@/components/ui/slanted-button";
 import { useMenuNavigation } from "@/hooks/use-menu-navigation";
 import { HERO_SUMMARIES } from "@/lib/data/heroes";
+import { PLANET_LOOKS } from "@/lib/data/planet-looks";
 import { usePlayerStore } from "@/stores/player-store";
 
 import { usePlanetActions } from "../hooks/use-planet-actions";
@@ -15,8 +16,6 @@ import type { Planet } from "../types";
 import { NeedRow } from "./need-row";
 import { UpgradeRow } from "./upgrade-row";
 
-/** The picture's own size. Reserves the right space before it loads. */
-const PICTURE = { width: 800, height: 780 } as const;
 const SECTION_TITLE = "text-heading font-light text-muted uppercase";
 
 /** Props for {@link PlanetView}. */
@@ -36,6 +35,7 @@ export interface PlanetViewProps {
 export function PlanetView({ planet, onChange }: PlanetViewProps) {
   const { needs, upgrades } = planet;
   const navigate = useNavigate();
+  const look = usePlayerStore((state) => state.planetLook);
   const balance = usePlayerStore((state) => state.balance);
   const { purchase, meetNeed, buyUpgrade } = usePlanetActions(onChange);
   const { getItemProps } = useMenuNavigation({
@@ -52,10 +52,9 @@ export function PlanetView({ planet, onChange }: PlanetViewProps) {
             title={planet.name}
             subtitle={`Home of ${HERO_SUMMARIES[planet.heroId].name}, level ${planet.level}`}
           />
-          <img
-            src={zarok}
-            alt={`Planet ${planet.name}, with its city and red ring`}
-            {...PICTURE}
+          <PlanetImage
+            look={look}
+            alt={`Planet ${planet.name}, ${PLANET_LOOKS[look].details}`}
             className="-mt-5 -mb-25 -ml-10 h-auto w-147.5 max-w-[calc(100%+2.5rem)] max-md:hidden"
           />
         </div>

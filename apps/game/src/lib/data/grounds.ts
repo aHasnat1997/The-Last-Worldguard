@@ -28,6 +28,11 @@ interface GroundEntry {
   shadow: number;
 }
 
+const PREVIEWS = import.meta.glob<string>("@/assets/grounds/previews/*.webp", {
+  eager: true,
+  query: "?url",
+  import: "default",
+});
 const FILES = import.meta.glob<string>("@/assets/grounds/*.webp", {
   eager: true,
   query: "?url",
@@ -47,6 +52,23 @@ const GROUNDS: Readonly<Partial<Record<string, GroundEntry>>> = {
   Nox: { file: "nox", shadow: 0x0f0b12 },
   Elyra: { file: "elyra", shadow: 0x1e2020 },
 };
+
+/** The planets whose battlegrounds the player can choose from. */
+export const GROUND_NAMES: readonly string[] = Object.keys(GROUNDS);
+
+/**
+ * Finds the small picture of a battleground, for lists that show many at once.
+ *
+ * @param planet - One of {@link GROUND_NAMES}.
+ * @returns The picture's address.
+ */
+export function getGroundPreview(planet: string): string {
+  const file = GROUNDS[planet]?.file;
+  const [, source] =
+    Object.entries(PREVIEWS).find(([path]) => path.endsWith(`/${String(file)}.webp`)) ?? [];
+  if (source === undefined) throw new Error(`The preview of ${planet} is missing.`);
+  return source;
+}
 
 /**
  * Finds a planet's battleground. Fights and hero pages show the same pictures.

@@ -22,7 +22,7 @@ export interface ComingSoonProps {
  * @param props - See {@link ComingSoonProps}.
  * @returns The screen.
  * @example
- * <ComingSoon title="Settings" description="Sound and controls will be here." />
+ * <ComingSoon title="Collectibles" description="Everything you collect will be shown here." />
  */
 export function ComingSoon({ title, description }: ComingSoonProps) {
   const navigate = useNavigate();

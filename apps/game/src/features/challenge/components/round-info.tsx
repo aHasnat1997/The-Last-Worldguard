@@ -1,7 +1,9 @@
+import type { Battleground } from "@/types/match";
+
 /** Props for {@link RoundInfo}. */
 export interface RoundInfoProps {
-  /** The planet each round is fought on, in order. */
-  grounds: readonly string[];
+  /** The place of each round, in order. */
+  grounds: readonly Battleground[];
 }
 
 /**
@@ -14,9 +16,10 @@ export function RoundInfo({ grounds }: RoundInfoProps) {
   return (
     <div className="pt-3.5 text-center font-medium">
       <ol>
-        {grounds.map((ground, index) => (
-          <li key={ground}>
-            Round {index + 1}: {ground} ground
+        {grounds.map(({ planet }, index) => (
+          // The player may give their planet the name of the challenger's.
+          <li key={index}>
+            Round {index + 1}: {planet} ground
           </li>
         ))}
       </ol>

@@ -7,7 +7,8 @@ import { KeyHint } from "@/components/ui/key-hint";
 import { StatusMessage } from "@/components/ui/status-message";
 import { Tabs } from "@/components/ui/tabs";
 import { useMenuNavigation } from "@/hooks/use-menu-navigation";
-import { getHeroPath, HERO_SUMMARIES } from "@/lib/data/heroes";
+import { getHeroPath } from "@/lib/data/heroes";
+import { selectPlanetName, usePlayerStore } from "@/stores/player-store";
 
 import { useAvatarActions } from "../hooks/use-avatar-actions";
 import type { Avatar } from "../types";
@@ -33,6 +34,7 @@ export interface AvatarViewProps {
 export function AvatarView({ avatar, onChange }: AvatarViewProps) {
   const { heroId, level, powers } = avatar;
   const heroPath = getHeroPath(heroId);
+  const planetName = usePlayerStore(selectPlanetName);
   const navigate = useNavigate();
   const [tab, setTab] = useState(POWERS_TAB);
   const [powerIndex, setPowerIndex] = useState(0);
@@ -51,7 +53,7 @@ export function AvatarView({ avatar, onChange }: AvatarViewProps) {
     <div className="grid flex-1 sm:grid-cols-[35fr_45fr]">
       <HeroShowcase
         heroId={heroId}
-        caption={`Worldguard of ${HERO_SUMMARIES[heroId].planet}, level ${level}`}
+        caption={`Worldguard of ${planetName}, level ${level}`}
       >
         <KeyHint keyName="I" to={heroPath}>
           Story

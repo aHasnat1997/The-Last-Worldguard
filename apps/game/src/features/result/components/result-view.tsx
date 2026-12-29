@@ -31,9 +31,8 @@ export interface ResultViewProps {
  */
 export function ResultView({ challenge, outcome }: ResultViewProps) {
   const hasWon = outcome === "won";
-  const home = HERO_SUMMARIES[challenge.player.heroId];
-  const rival = HERO_SUMMARIES[challenge.opponent.heroId];
-  const winner = hasWon ? home : rival;
+  const { player, opponent } = challenge;
+  const winner = HERO_SUMMARIES[hasWon ? player.heroId : opponent.heroId];
   const navigate = useNavigate();
   const progress = useAsyncData(useCallback(() => fetchProgress(outcome), [outcome]));
   const { getItemProps } = useMenuNavigation({
@@ -47,7 +46,7 @@ export function ResultView({ challenge, outcome }: ResultViewProps) {
       <div className="flex flex-col px-15 pt-11 pb-8.5 max-md:px-6 short:pt-2 short:pb-2">
         <ScreenHeader
           title={hasWon ? "Victory" : "Defeat"}
-          subtitle={`${home.planet} against ${rival.planet}`}
+          subtitle={`${player.planet} against ${opponent.planet}`}
         />
         <div className="mt-9 flex max-w-140 flex-col gap-8.5 short:mt-2 short:gap-2">
           <StakeTable challenge={challenge} outcome={outcome} />
@@ -57,7 +56,7 @@ export function ResultView({ challenge, outcome }: ResultViewProps) {
         </div>
         <footer className="mt-auto flex flex-wrap items-center gap-6.5 pt-6 short:gap-2 short:pt-2">
           <SlantedButton {...getItemProps(0)} size="lg" to="/planet">
-            Return to {home.planet}
+            Return to {player.planet}
           </SlantedButton>
           <KeyHint keyName="R" to="/challenge">
             Rematch
@@ -68,7 +67,7 @@ export function ResultView({ challenge, outcome }: ResultViewProps) {
         heroId={winner.id}
         title={`${winner.name} wins`}
         titleAs="p"
-        caption={hasWon ? `${home.planet} will eat tonight` : `${rival.planet} takes both stakes`}
+        caption={hasWon ? `${player.planet} will eat tonight` : `${opponent.planet} takes both stakes`}
         closeUp
       />
     </div>

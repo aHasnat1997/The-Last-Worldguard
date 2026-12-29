@@ -7,7 +7,7 @@ import { SlantedButton } from "@/components/ui/slanted-button";
 import { StatusMessage } from "@/components/ui/status-message";
 import { useAsyncData } from "@/hooks/use-async-data";
 import { useMatchStore } from "@/stores/match-store";
-import { usePlayerStore } from "@/stores/player-store";
+import { selectGround, selectPlanetName, usePlayerStore } from "@/stores/player-store";
 
 import { fetchChallenge } from "../data/challenge-api";
 import { ChallengeView } from "./challenge-view";
@@ -20,7 +20,11 @@ import { ChallengeView } from "./challenge-view";
  */
 export function ChallengeScreen() {
   const heroId = usePlayerStore((player) => player.heroId);
-  const state = useAsyncData(useCallback(() => fetchChallenge(heroId), [heroId]));
+  const planet = usePlayerStore(selectPlanetName);
+  const ground = usePlayerStore(selectGround);
+  const state = useAsyncData(
+    useCallback(() => fetchChallenge({ heroId, planet, ground }), [heroId, planet, ground]),
+  );
   const isFighting = useMatchStore((match) => match.challenge !== null && match.outcome === null);
 
   if (isFighting) return <Navigate to="/fight" replace />;

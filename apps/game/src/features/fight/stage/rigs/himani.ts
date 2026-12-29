@@ -31,7 +31,10 @@ export const himani: RigSpec = {
         {
           role: "frontThigh", x: 0, y: 0,
           children: [
-            { x: 0, y: 0, width: 407, height: 497, left: -466.1, top: -121.0 },
+            {
+              x: 0, y: 0, width: 407, height: 497, left: -466.1, top: -121.0,
+              soft: { kind: "cloth", pulls: [[0, 200, 0, 660]] },
+            },
           ],
         },
       ],
@@ -48,7 +51,10 @@ export const himani: RigSpec = {
         {
           role: "head", x: -61.8, y: -376.9,
           children: [
-            { x: 833, y: 0, width: 182, height: 226, left: -188.7, top: -269.4 },
+            {
+              x: 833, y: 0, width: 182, height: 226, left: -188.7, top: -269.4,
+              soft: { kind: "hair", pulls: [[-60, -200, -180, -240], [60, 0, 100, 90]] },
+            },
           ],
         },
       ],

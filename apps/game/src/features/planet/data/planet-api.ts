@@ -1,4 +1,3 @@
-import { HERO_SUMMARIES } from "@/lib/data/heroes";
 import type { HeroId } from "@/types/hero";
 
 import type { Need, Planet, Upgrade } from "../types";
@@ -57,10 +56,11 @@ function raiseLevel(upgrade: Upgrade): Upgrade {
  * chooses another hero.
  *
  * @param heroId - The hero who protects it.
+ * @param name - What the player calls it.
  * @returns The planet.
  */
-export function fetchPlanet(heroId: HeroId): Promise<Planet> {
-  planet = { ...planet, heroId, name: HERO_SUMMARIES[heroId].planet };
+export function fetchPlanet(heroId: HeroId, name: string): Promise<Planet> {
+  planet = { ...planet, heroId, name };
   return Promise.resolve(planet);
 }
 

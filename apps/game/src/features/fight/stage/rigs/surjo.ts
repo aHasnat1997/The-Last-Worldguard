@@ -65,7 +65,10 @@ export const surjo: RigSpec = {
         {
           role: "cloth", x: 0, y: 0, length: 469.4,
           children: [
-            { x: 136, y: 0, width: 197, height: 354, left: -158.1, top: -101.6 },
+            {
+              x: 136, y: 0, width: 197, height: 354, left: -158.1, top: -101.6,
+              soft: { kind: "cloth", pulls: [[30, 20, 30, 460]] },
+            },
           ],
         },
       ],
@@ -76,7 +79,19 @@ export const surjo: RigSpec = {
         {
           role: "head", x: -18.8, y: -376.1,
           children: [
-            { x: 335, y: 0, width: 271, height: 293, left: -333.9, top: -329.0 },
+            {
+              x: 335, y: 0, width: 271, height: 293, left: -333.9, top: -329.0,
+              soft: {
+                kind: "crest",
+                pulls: [
+                  [-10, -120, -130, -310],
+                  [-50, -90, -310, -130],
+                  [-70, -20, -270, 40],
+                  [0, 60, 20, 140],
+                  [70, 30, 100, 120],
+                ],
+              },
+            },
           ],
         },
       ],

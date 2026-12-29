@@ -19,6 +19,20 @@ export type Role =
   | "backShin"
   | "backFoot";
 
+/** What a loose part is made of. Decides its weight and stiffness. */
+export type SoftKind = "cloth" | "hair" | "wing" | "crest" | "chain" | "smoke";
+
+/** The part of a picture that swings by itself, like a cape or a braid. */
+export interface SoftSpec {
+  /** What it is made of. */
+  kind: SoftKind;
+  /**
+   * Lines along which it gets looser, in the joint: `[fromX, fromY, toX, toY]`.
+   * It is sewn to the body where a line starts and free where it ends.
+   */
+  pulls: readonly (readonly [number, number, number, number])[];
+}
+
 /** A piece of a hero's picture, and where it sits in its joint. */
 export interface ArtSpec {
   /** Position on the hero's sheet, in pixels. */
@@ -33,6 +47,8 @@ export interface ArtSpec {
   left: number;
   /** Where the top edge sits in the joint, in units of the hero. */
   top: number;
+  /** Its loose part, if it has one. Everything else is firm. */
+  soft?: SoftSpec;
 }
 
 /** A group of pieces that turns around its own origin. Limbs point down at rest. */

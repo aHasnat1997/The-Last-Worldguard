@@ -23,8 +23,8 @@ export interface ContenderCardProps {
  * @returns The card.
  */
 export function ContenderCard({ contender, side }: ContenderCardProps) {
-  const { heroId, level, stake } = contender;
-  const { name, planet } = HERO_SUMMARIES[heroId];
+  const { heroId, planet, level, stake } = contender;
+  const { name } = HERO_SUMMARIES[heroId];
 
   return (
     <section

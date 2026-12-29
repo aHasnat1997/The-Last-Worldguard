@@ -5,7 +5,6 @@ import { KeyHint } from "@/components/ui/key-hint";
 import { SlantedButton } from "@/components/ui/slanted-button";
 import { useMenuNavigation } from "@/hooks/use-menu-navigation";
 import { useShortfall } from "@/hooks/use-shortfall";
-import { HERO_SUMMARIES } from "@/lib/data/heroes";
 import type { Challenge } from "@/types/match";
 
 import { useChallengeActions } from "../hooks/use-challenge-actions";
@@ -44,7 +43,7 @@ export function ChallengeView({ challenge }: ChallengeViewProps) {
           Back
         </KeyHint>
         <h1 className="text-center text-banner font-extrabold uppercase max-sm:text-title">
-          {HERO_SUMMARIES[opponent.heroId].planet} challenges you
+          {opponent.planet} challenges you
         </h1>
       </header>
       <VersusBanner heroes={{ left: player.heroId, right: opponent.heroId }} />

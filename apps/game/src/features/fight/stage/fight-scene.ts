@@ -1,6 +1,6 @@
 import * as Phaser from "phaser";
 
-import type { Controls, Fighter, FightEvent } from "../engine/types";
+import type { Controls, Fighter, FightEvent, Weight } from "../engine/types";
 import { stepMatch, type Match } from "../engine/match";
 import { STEPS_PER_SECOND } from "../engine/constants";
 import type { Side } from "@/types/hero";
@@ -53,7 +53,12 @@ const SLOW = { until: 42, speed: 0.32 } as const;
 const LINGER_STEPS = 55;
 /** Falling faster than this breaks the ground. */
 const CRASH_SPEED = 25;
-const LANDING_HEIGHT = 0.8;
+/** How hard blows push a body. */
+const BLOW_FORCE: Readonly<Record<Weight, number>> = { light: 1, heavy: 1.7, power: 1.9, super: 2.2 };
+/** What is left of a blow behind a guard. */
+const GUARDED_FORCE = 0.5;
+/** Height of a standing hero in the arena. */
+const HERO_HEIGHT = 330;
 const SIDES = ["left", "right"] as const;
 
 /** Draws the fight. All rules are in the engine; this only shows them. */
@@ -247,6 +252,10 @@ export class FightScene extends Phaser.Scene {
     switch (event.type) {
       case "guard":
         showGuard(sprites, { x: event.x, y: WORLD.ground - event.y });
+        this.actors[event.by === "left" ? "right" : "left"].brace({
+          force: BLOW_FORCE[event.weight] * GUARDED_FORCE,
+          height: 1,
+        });
         this.view.shake("light");
         break;
       case "hit": {
@@ -256,7 +265,8 @@ export class FightScene extends Phaser.Scene {
         const direction = fighters[target].x >= fighters[by].x ? 1 : -1;
         showImpact(sprites, { heroId, point, weight, direction });
         this.view.shake(weight);
-        this.actors[target].flash();
+        const height = (event.y - fighters[target].y) / HERO_HEIGHT;
+        this.actors[target].hit({ force: BLOW_FORCE[weight], height });
         const isLauncher = fighters[by].moveId === "uppercut";
         const isPower = weight === "power" || weight === "super";
         if (isPower || isLauncher) this.cut.strike();
@@ -284,7 +294,7 @@ export class FightScene extends Phaser.Scene {
         break;
       case "jump":
       case "land":
-        if (event.type === "land") this.actors[event.side].squash(LANDING_HEIGHT);
+        if (event.type === "land") this.actors[event.side].land(1);
         showDust(sprites, { x: fighters[event.side].x, y: WORLD.ground }, 0.2, 0);
         break;
       case "dash": {
@@ -296,7 +306,7 @@ export class FightScene extends Phaser.Scene {
       }
       case "floor": {
         const point = { x: fighters[event.side].x, y: WORLD.ground };
-        this.actors[event.side].squash(LANDING_HEIGHT);
+        this.actors[event.side].land(event.speed / CRASH_SPEED);
         if (event.speed > CRASH_SPEED) {
           showCrash(sprites, point);
           this.view.shake("super");

@@ -4,7 +4,7 @@ import { Link } from "react-router";
 
 type NativeProps = Pick<
   HTMLAttributes<HTMLElement>,
-  "aria-label" | "children" | "className" | "onClick" | "onFocus" | "onPointerEnter" | "tabIndex"
+  "aria-label" | "aria-pressed" | "children" | "className" | "onClick" | "onFocus" | "onPointerEnter" | "tabIndex"
 >;
 
 /** Props for {@link Action}. */

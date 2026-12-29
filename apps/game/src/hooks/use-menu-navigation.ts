@@ -20,6 +20,11 @@ export interface MenuNavigationOptions {
   initialIndex?: number;
   /** Which arrow keys move the selection. */
   orientation?: keyof typeof STEPS;
+  /**
+   * How many items are in a row, for a grid. Up and down then move by a whole
+   * row. Fill every row, so that wrapping around stays in the same column.
+   */
+  columns?: number;
   /** Called when the player presses Esc. */
   onBack?: () => void;
   /** Extra single-key actions, keyed by lowercase letter. */
@@ -65,6 +70,7 @@ export function useMenuNavigation({
   count,
   initialIndex = 0,
   orientation = "vertical",
+  columns,
   onBack,
   shortcuts,
 }: MenuNavigationOptions): MenuNavigation {
@@ -81,7 +87,10 @@ export function useMenuNavigation({
     const dialog = target?.closest(DIALOG_SELECTOR);
     if (dialog && !dialog.contains(elements.current.get(selectedIndex) ?? null)) return;
 
-    const steps: Partial<Record<string, number>> = STEPS[orientation];
+    const steps: Partial<Record<string, number>> =
+      columns === undefined
+        ? STEPS[orientation]
+        : { ...STEPS.horizontal, ArrowUp: -columns, ArrowDown: columns };
     const step = target?.closest(OWN_ARROWS_SELECTOR) ? undefined : steps[event.key];
     const shortcut = event.repeat ? undefined : shortcuts?.[event.key.toLowerCase()];
 

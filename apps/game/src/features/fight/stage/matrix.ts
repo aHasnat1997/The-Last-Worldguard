@@ -95,3 +95,25 @@ export function aim(parent: Matrix, direction: Point): number {
   const y = (parent.a * direction.y - parent.b * direction.x) / determinant;
   return Math.atan2(-x, y);
 }
+
+/**
+ * Finds how far a matrix turns.
+ *
+ * @param matrix - The matrix.
+ * @returns The angle in radians.
+ */
+export function getTurn({ a, b }: Matrix): number {
+  return Math.atan2(b, a);
+}
+
+/**
+ * Finds the turn between two matrices, the short way around.
+ *
+ * @param from - The first.
+ * @param to - The second.
+ * @returns The angle in radians.
+ */
+export function getTurnBetween(from: Matrix, to: Matrix): number {
+  const turn = getTurn(to) - getTurn(from);
+  return Math.atan2(Math.sin(turn), Math.cos(turn));
+}

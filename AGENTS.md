@@ -16,7 +16,9 @@ This file provides context about the project for AI assistants.
 - Framework: react-vite
 - Game engine: Phaser, loaded only for `/fight`. In `src/features/fight`, `engine/` has the rules (no Phaser, 60 fixed steps per second, unit-tested), `stage/` draws them, and `components/` is the React HUD, menus and touch controls
 - Heroes: names in `src/lib/data/heroes.ts`, fighting style and strength in `engine/hero-kits.ts`, effect colors in `stage/themes.ts`. Each hero is a sheet of cut-out pieces (`src/assets/rigs`) with its joints in `stage/rigs`; the original pictures are in `resources/characters`
+- Animation: poses (`stage/poses.ts`, `attack-poses.ts`) are only goals. `springs.ts` moves the body towards them with weight, `gaits.ts` has standing and walking, `shapes.ts` and `bends.ts` bend the pictures at the joints, and `soft.ts` lets capes, hair, chains and wings swing. A loose part is declared with `soft` on its picture in `stage/rigs`
 - Battlegrounds: one per planet in `src/assets/grounds`, each four pictures (`sky`, `far`, `near`, `front`) that `stage/backdrop.ts` moves at different speeds. Hero pages show the same pictures. `src/lib/data/grounds.ts` says which planet uses which files. They are inked like the heroes: dark outlines, flat shadows, muted colors. The concept pictures are in `resources/background`
+- Settings (`/settings`): the player's hero, ground, planet name and planet look. They live in `src/stores/player-store.ts`, are saved in the browser and checked by `player-choices.ts`. Read the name and ground with `selectPlanetName` and `selectGround`, not from the hero. Planet looks are in `src/lib/data/planet-looks.ts`; a new ground also needs a small picture in `src/assets/grounds/previews`
 - Lint: ESLint with typescript-eslint and eslint-plugin-jsdoc (needs TypeScript 6 in `apps/game`)
 - CSS: tailwind
 - UI Library: Base UI components in `src/components/ui`, styled with the tokens in `src/styles/tokens.css`

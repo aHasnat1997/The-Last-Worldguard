@@ -1,0 +1,62 @@
+import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { MemoryRouter } from "react-router";
+import { beforeEach, describe, expect, it } from "vitest";
+
+import { selectGround, selectPlanetName, usePlayerStore } from "@/stores/player-store";
+
+import { SettingsScreen } from "./settings-screen";
+
+const player = () => usePlayerStore.getState();
+
+describe("SettingsScreen", () => {
+  beforeEach(() => {
+    usePlayerStore.setState(usePlayerStore.getInitialState());
+    render(<SettingsScreen />, { wrapper: MemoryRouter });
+  });
+
+  it("chooses a character with the arrow keys, but only on Enter", async () => {
+    const user = userEvent.setup();
+    await user.keyboard("{ArrowRight}{ArrowDown}");
+    expect(player().heroId).toBe("ronjoy");
+    await user.keyboard("{Enter}");
+    // One to the right and one row of five down.
+    expect(player().heroId).toBe("raktima");
+    expect(screen.getByRole("button", { name: /Raktima/, pressed: true })).toBeVisible();
+    expect(screen.getByRole("button", { name: /Ronjoy/ })).toHaveAttribute("aria-pressed", "false");
+  });
+
+  it("chooses a ground and a planet look", async () => {
+    const user = userEvent.setup();
+    await user.click(screen.getByRole("tab", { name: "Ground" }));
+    expect(screen.getByRole("button", { name: /Zarok/, pressed: true })).toBeVisible();
+    await user.click(screen.getByRole("button", { name: /Nox/ }));
+    expect(selectGround(player())).toBe("Nox");
+
+    await user.click(screen.getByRole("tab", { name: "Planet look" }));
+    await user.click(screen.getByRole("button", { name: /Frozen/ }));
+    expect(player().planetLook).toBe("frozen");
+  });
+
+  it("renames the planet, refuses an empty name, and can undo it", async () => {
+    const user = userEvent.setup();
+    await user.click(screen.getByRole("tab", { name: "Planet name" }));
+    const field = screen.getByRole("textbox", { name: "Planet name" });
+
+    await user.clear(field);
+    expect(screen.getByRole("button", { name: "Save name" })).toHaveAttribute(
+      "aria-disabled",
+      "true",
+    );
+    await user.type(field, "{Enter}");
+    expect(selectPlanetName(player())).toBe("Zarok");
+
+    await user.type(field, "  New   Dhaka {Enter}");
+    expect(selectPlanetName(player())).toBe("New Dhaka");
+    expect(screen.getByRole("status")).toHaveTextContent("Your planet is now called New Dhaka.");
+
+    await user.click(screen.getByRole("button", { name: "Back to Zarok" }));
+    expect(field).toHaveValue("Zarok");
+    expect(player().planetName).toBeNull();
+  });
+});
