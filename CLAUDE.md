@@ -15,8 +15,9 @@ This file provides context about the project for AI assistants.
 
 - Framework: react-vite
 - Game engine: Phaser (installed, no scenes yet)
+- Lint: ESLint with typescript-eslint and eslint-plugin-jsdoc (needs TypeScript 6 in `apps/game`)
 - CSS: tailwind
-- UI Library: shadcn-ui
+- UI Library: Base UI components in `src/components/ui`, styled with the tokens in `src/styles/tokens.css`
 - State: zustand
 
 ### Server
@@ -52,12 +53,13 @@ The-Last-Worldguard/
 - `bun run dev` - Start the game app and server
 - `bun run build` - Build for production
 - `bun run check-types` - Type check
+- `bun run lint` - Lint the frontend
 - `bun run test` - Run frontend tests
 - `bun run test:server` - Run Go tests
 
 ## Better Fullstack project context
 
-`bts.jsonc` and `bts.lock.json` are out of date: they still list the removed mobile app, gRPC and Casbin, and `bts.lock.json` still uses `apps/web`. The list below reflects the code.
+`bts.jsonc` and `bts.lock.json` are out of date: they still list the removed mobile app, gRPC, Casbin, PostHog, React Hook Form and shadcn/ui, and `bts.lock.json` still uses `apps/web`. The list below reflects the code.
 
 `bts.jsonc` is the authority for the Better Fullstack Stack Graph. Its `stackParts` array owns role selection and `ownerPartId` bindings. Top-level option fields are a compatibility projection and must not become a second mutation path.
 
@@ -71,12 +73,9 @@ The-Last-Worldguard/
 - `continuousIntegration:universal:github-actions`. Evidence is `listed` with `unverified` freshness. Verification maintainer: @Marve10s.
 - `database:universal:postgres`. Its generated target is `packages/db`. Evidence is `listed` with `unverified` freshness. Verification maintainer: @Marve10s.
 - `developerEnvironment:universal:devcontainer`. Evidence is `listed` with `unverified` freshness. Verification maintainer: @Marve10s.
-- `frontend.analytics:typescript:posthog`. It belongs to `frontend:typescript:react-vite`. Evidence is `listed` with `unverified` freshness. Verification maintainer: @Marve10s.
 - `frontend.appPlatform:typescript:pwa`. It belongs to `frontend:typescript:react-vite`. Evidence is `listed` with `unverified` freshness. Verification maintainer: @Marve10s.
 - `frontend.css:typescript:tailwind`. It belongs to `frontend:typescript:react-vite`. Evidence is `listed` with `unverified` freshness. Verification maintainer: @Marve10s.
-- `frontend.forms:typescript:react-hook-form`. It belongs to `frontend:typescript:react-vite`. Evidence is `listed` with `unverified` freshness. Verification maintainer: @Marve10s.
 - `frontend.stateManagement:typescript:zustand`. It belongs to `frontend:typescript:react-vite`. Evidence is `listed` with `unverified` freshness. Verification maintainer: @Marve10s.
-- `frontend.ui:typescript:shadcn-ui`. It belongs to `frontend:typescript:react-vite`. Evidence is `listed` with `unverified` freshness. Verification maintainer: @Marve10s.
 - `frontend:typescript:react-vite`. Its generated target is `apps/game`. Evidence is `listed` with `unverified` freshness. Verification maintainer: @Marve10s.
 - `workspaceRunner:universal:nx`. Evidence is `listed` with `unverified` freshness. Verification maintainer: @Marve10s.
 

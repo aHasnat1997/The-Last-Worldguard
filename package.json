@@ -22,6 +22,7 @@
     "dev": "concurrently --kill-others \"nx run game:dev\" \"bash scripts/native/task-1.sh\"",
     "build": "nx run-many -t build",
     "check-types": "nx run-many -t check-types",
+    "lint": "nx run-many -t lint",
     "dev:game": "nx run game:dev",
     "dev:server": "bash scripts/native/task-1.sh",
     "setup:server": "bash scripts/native/task-2.sh",

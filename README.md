@@ -4,7 +4,7 @@ Bun + Nx monorepo for a browser game and its Go server. Originally created with 
 
 ## Layout
 
-- `apps/game`: React + Vite frontend (Tailwind, shadcn/ui, Zustand), with Phaser installed
+- `apps/game`: React + Vite frontend (Tailwind, Base UI, Zustand), with Phaser installed
 - `apps/server`: Go server (Gin, GORM, gorilla/websocket, JWT)
 - `packages/env`: typed environment variables
 - `packages/config`: shared TypeScript config
@@ -33,6 +33,7 @@ This starts the game app on `http://localhost:5173` and the server on `http://lo
 | Command | What it does |
 |---|---|
 | `bun run check-types` | Type check |
+| `bun run lint` | Lint the game app |
 | `bun run build` | Build the game app |
 | `bun run test` | Frontend tests |
 | `bun run test:server` | `go mod tidy` and `go test ./...` |
