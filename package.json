@@ -1,0 +1,50 @@
+{
+  "name": "The-Last-Worldguard",
+  "private": true,
+  "workspaces": {
+    "packages": [
+      "apps/*",
+      "packages/*"
+    ],
+    "catalog": {
+      "dotenv": "^17.4.2",
+      "zod": "^4.6.5",
+      "tailwind-merge": "^3.7.0",
+      "zustand": "^5.0.15",
+      "@types/node": "^26.6.4",
+      "@types/react": "~19.2.18",
+      "tailwindcss": "^4.3.3",
+      "@types/bun": "^1.5.0"
+    }
+  },
+  "type": "module",
+  "scripts": {
+    "dev": "concurrently --kill-others \"nx run native --target=dev\" \"nx run game --target=dev\" \"bash scripts/native/task-1.sh\"",
+    "build": "nx run-many -t build",
+    "check-types": "nx run-many -t check-types",
+    "dev:game": "nx run game --target=dev",
+    "dev:native": "nx run native --target=dev",
+    "dev:server": "bash scripts/native/task-1.sh",
+    "setup:server": "bash scripts/native/task-2.sh",
+    "check:server": "bash scripts/native/task-3.sh",
+    "test:server": "bash scripts/native/task-3.sh",
+    "setup:part:backend:go:gin": "bash scripts/native/task-2.sh",
+    "dev:part:backend:go:gin": "bash scripts/native/task-1.sh",
+    "check:part:backend:go:gin": "bash scripts/native/task-3.sh",
+    "test:part:backend:go:gin": "bash scripts/native/task-3.sh",
+    "test": "bun run --filter game test"
+  },
+  "dependencies": {
+    "@The-Last-Worldguard/env": "workspace:*",
+    "dotenv": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@The-Last-Worldguard/config": "workspace:*",
+    "@types/bun": "catalog:",
+    "concurrently": "^9.2.1",
+    "nx": "^24.3.0-beta.0",
+    "typescript": "^7.1.0-beta"
+  },
+  "packageManager": "bun@1.4.4"
+}

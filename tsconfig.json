@@ -1,0 +1,3 @@
+{
+  "extends": "@The-Last-Worldguard/config/tsconfig.base.json"
+}
