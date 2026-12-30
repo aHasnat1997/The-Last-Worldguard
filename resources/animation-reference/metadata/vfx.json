@@ -1,0 +1,182 @@
+{
+  "punch_burst": {
+    "file": "vfx/punch_burst.png",
+    "frameWidth": 342,
+    "frameHeight": 342,
+    "columns": 5,
+    "rows": 1,
+    "frameCount": 5,
+    "fps": 24,
+    "loop": false,
+    "durationMs": 208,
+    "originX": 220,
+    "originY": 171,
+    "suggestedScale": 1,
+    "spawn": {
+      "attach": "suggestedHitPoint",
+      "trigger": "attack_light, attack_combo_02, attack_combo_03: impact"
+    }
+  },
+  "charge_aura": {
+    "file": "vfx/charge_aura.png",
+    "frameWidth": 256,
+    "frameHeight": 256,
+    "columns": 5,
+    "rows": 2,
+    "frameCount": 8,
+    "fps": 16,
+    "loop": true,
+    "durationMs": 500,
+    "originX": 128,
+    "originY": 128,
+    "suggestedScale": 1,
+    "spawn": {
+      "attach": "rear hand",
+      "trigger": "special_attack: charge_start, remove at attack_start"
+    }
+  },
+  "meteor_projectile": {
+    "file": "vfx/meteor_projectile.png",
+    "frameWidth": 342,
+    "frameHeight": 342,
+    "columns": 5,
+    "rows": 2,
+    "frameCount": 8,
+    "fps": 18,
+    "loop": true,
+    "durationMs": 444,
+    "originX": 240,
+    "originY": 171,
+    "suggestedScale": 1,
+    "spawn": {
+      "attach": "front hands",
+      "trigger": "special_attack: projectile_spawn"
+    }
+  },
+  "trail_uppercut": {
+    "file": "vfx/trail_uppercut.png",
+    "frameWidth": 512,
+    "frameHeight": 512,
+    "columns": 4,
+    "rows": 1,
+    "frameCount": 4,
+    "fps": 24,
+    "loop": false,
+    "durationMs": 167,
+    "originX": 220,
+    "originY": 467,
+    "suggestedScale": 1,
+    "spawn": {
+      "attach": "character_origin",
+      "trigger": "uppercut: attack_start"
+    }
+  },
+  "trail_heavy": {
+    "file": "vfx/trail_heavy.png",
+    "frameWidth": 512,
+    "frameHeight": 512,
+    "columns": 5,
+    "rows": 1,
+    "frameCount": 5,
+    "fps": 20,
+    "loop": false,
+    "durationMs": 250,
+    "originX": 220,
+    "originY": 467,
+    "suggestedScale": 1,
+    "spawn": {
+      "attach": "character_origin",
+      "trigger": "attack_heavy, ultimate_attack: attack_start"
+    }
+  },
+  "impact_small": {
+    "file": "vfx/impact_small.png",
+    "frameWidth": 256,
+    "frameHeight": 256,
+    "columns": 5,
+    "rows": 1,
+    "frameCount": 5,
+    "fps": 24,
+    "loop": false,
+    "durationMs": 208,
+    "originX": 128,
+    "originY": 128,
+    "suggestedScale": 1,
+    "spawn": {
+      "attach": "hit point",
+      "trigger": "confirmed light hit"
+    }
+  },
+  "dust": {
+    "file": "vfx/dust.png",
+    "frameWidth": 342,
+    "frameHeight": 342,
+    "columns": 5,
+    "rows": 2,
+    "frameCount": 8,
+    "fps": 16,
+    "loop": false,
+    "durationMs": 500,
+    "originX": 171,
+    "originY": 293,
+    "suggestedScale": 1,
+    "spawn": {
+      "attach": "ground",
+      "trigger": "landing, knockdown, death: ground_contact"
+    }
+  },
+  "impact_heavy": {
+    "file": "vfx/impact_heavy.png",
+    "frameWidth": 428,
+    "frameHeight": 428,
+    "columns": 5,
+    "rows": 2,
+    "frameCount": 6,
+    "fps": 20,
+    "loop": false,
+    "durationMs": 300,
+    "originX": 213,
+    "originY": 213,
+    "suggestedScale": 1,
+    "spawn": {
+      "attach": "hit point",
+      "trigger": "confirmed heavy hit; ultimate_attack: roar and impact"
+    }
+  },
+  "ground_burst": {
+    "file": "vfx/ground_burst.png",
+    "frameWidth": 512,
+    "frameHeight": 512,
+    "columns": 5,
+    "rows": 2,
+    "frameCount": 9,
+    "fps": 18,
+    "loop": false,
+    "durationMs": 500,
+    "originX": 256,
+    "originY": 427,
+    "suggestedScale": 1,
+    "spawn": {
+      "attach": "ground at suggestedHitPoint.x",
+      "trigger": "attack_heavy: impact; ultimate_attack: impact at scale 1.5"
+    }
+  },
+  "block_sparks": {
+    "file": "vfx/block_sparks.png",
+    "frameWidth": 256,
+    "frameHeight": 256,
+    "columns": 4,
+    "rows": 1,
+    "frameCount": 4,
+    "fps": 24,
+    "loop": false,
+    "durationMs": 167,
+    "originX": 128,
+    "originY": 128,
+    "suggestedScale": 1,
+    "spawn": {
+      "attach": "guard",
+      "trigger": "block_reaction: impact"
+    }
+  }
+}

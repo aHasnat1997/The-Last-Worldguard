@@ -1,9 +1,11 @@
+import type { Arm, Pose } from "@The-Last-Worldguard/characters";
+
 import { HERO_KITS, type FightStyle } from "../engine/hero-kits";
 import type { MoveId } from "../engine/types";
 import type { HeroId } from "@/types/hero";
 
 import { GLIDE_ATTACKS } from "./glide-poses";
-import { LOW, POSES, TUCKED, pose, type Arm, type Pose } from "./poses";
+import { LOW, POSES, TUCKED, pose } from "./poses";
 
 /** The two important poses of an attack. */
 export interface AttackPoses {

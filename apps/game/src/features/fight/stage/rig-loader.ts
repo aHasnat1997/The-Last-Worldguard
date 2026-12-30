@@ -1,42 +1,37 @@
-import bijoyaSheet from "@/assets/rigs/bijoya.webp";
+import {
+  CHARACTERS,
+  findCharacter,
+  type AnimationDefinition,
+  type AnimationName,
+  type ArtSpec,
+  type JointSpec,
+  type RigSpec,
+  type SoftSpec,
+} from "@The-Last-Worldguard/characters";
+
 import chhayaSheet from "@/assets/rigs/chhaya.webp";
-import diptiSheet from "@/assets/rigs/dipti.webp";
-import himaniSheet from "@/assets/rigs/himani.webp";
-import jyotiSheet from "@/assets/rigs/jyoti.webp";
 import kankalSheet from "@/assets/rigs/kankal.webp";
 import raktimaSheet from "@/assets/rigs/raktima.webp";
-import ronjoySheet from "@/assets/rigs/ronjoy.webp";
-import surjoSheet from "@/assets/rigs/surjo.webp";
 import timirSheet from "@/assets/rigs/timir.webp";
 import type { HeroId } from "@/types/hero";
 
 import { loadImage } from "./load-image";
-import type { ArtSpec, JointSpec, RigSpec, SoftSpec } from "./rig-spec";
-import { bijoya } from "./rigs/bijoya";
 import { chhaya } from "./rigs/chhaya";
-import { dipti } from "./rigs/dipti";
-import { himani } from "./rigs/himani";
-import { jyoti } from "./rigs/jyoti";
 import { kankal } from "./rigs/kankal";
 import { raktima } from "./rigs/raktima";
-import { ronjoy } from "./rigs/ronjoy";
-import { surjo } from "./rigs/surjo";
 import { timir } from "./rigs/timir";
 
-/** Pixels on a sheet per unit of the hero. Sharp on large screens too. */
-export const TEXTURE_SCALE = 0.62;
-
 const RIGS: Readonly<Record<HeroId, { sheet: string; spec: RigSpec }>> = {
-  ronjoy: { sheet: ronjoySheet, spec: ronjoy },
-  himani: { sheet: himaniSheet, spec: himani },
-  bijoya: { sheet: bijoyaSheet, spec: bijoya },
+  ronjoy: CHARACTERS.ronjoy.rig,
+  himani: CHARACTERS.himani.rig,
+  bijoya: CHARACTERS.bijoya.rig,
   kankal: { sheet: kankalSheet, spec: kankal },
-  surjo: { sheet: surjoSheet, spec: surjo },
-  dipti: { sheet: diptiSheet, spec: dipti },
+  surjo: CHARACTERS.surjo.rig,
+  dipti: CHARACTERS.dipti.rig,
   raktima: { sheet: raktimaSheet, spec: raktima },
   timir: { sheet: timirSheet, spec: timir },
   chhaya: { sheet: chhayaSheet, spec: chhaya },
-  jyoti: { sheet: jyotiSheet, spec: jyoti },
+  jyoti: CHARACTERS.jyoti.rig,
 };
 
 /** One picture of a hero. */
@@ -49,6 +44,8 @@ export interface Art {
   top: number;
   /** Its loose part, if it has one. */
   soft?: SoftSpec;
+  /** Whether it keeps its shape at the elbow. */
+  isRigid?: true;
 }
 
 /** A joint whose pieces are ready to be drawn. */
@@ -63,6 +60,8 @@ export interface RigArt {
   spec: RigSpec;
   /** The outermost groups, from back to front. */
   joints: Joint[];
+  /** The hero's animations, or null while the hero still moves with springs only. */
+  animations: Readonly<Record<AnimationName, AnimationDefinition>> | null;
 }
 
 /**
@@ -73,12 +72,12 @@ export interface RigArt {
  * @returns The piece.
  */
 function cutOut(sheet: HTMLImageElement, art: ArtSpec): Art {
-  const { x, y, width, height, left, top, soft } = art;
+  const { x, y, width, height, left, top, soft, isRigid } = art;
   const canvas = document.createElement("canvas");
   canvas.width = width;
   canvas.height = height;
   canvas.getContext("2d")?.drawImage(sheet, x, y, width, height, 0, 0, width, height);
-  return { canvas, left, top, ...(soft && { soft }) };
+  return { canvas, left, top, ...(soft && { soft }), ...(isRigid && { isRigid }) };
 }
 
 /**
@@ -104,5 +103,9 @@ function cutOutJoint(sheet: HTMLImageElement, joint: JointSpec): Joint {
 export async function loadRig(heroId: HeroId): Promise<RigArt> {
   const { sheet, spec } = RIGS[heroId];
   const image = await loadImage(sheet);
-  return { spec, joints: spec.joints.map((joint) => cutOutJoint(image, joint)) };
+  return {
+    spec,
+    joints: spec.joints.map((joint) => cutOutJoint(image, joint)),
+    animations: findCharacter(heroId)?.animations ?? null,
+  };
 }

@@ -1,28 +1,24 @@
-import bijoya from "@/assets/portraits/bijoya.webp";
+import { CHARACTERS } from "@The-Last-Worldguard/characters";
+
 import chhaya from "@/assets/portraits/chhaya.webp";
-import dipti from "@/assets/portraits/dipti.webp";
-import himani from "@/assets/portraits/himani.webp";
-import jyoti from "@/assets/portraits/jyoti.webp";
 import kankal from "@/assets/portraits/kankal.webp";
 import raktima from "@/assets/portraits/raktima.webp";
-import ronjoy from "@/assets/portraits/ronjoy.webp";
-import surjo from "@/assets/portraits/surjo.webp";
 import timir from "@/assets/portraits/timir.webp";
 import { HERO_COLORS } from "@/lib/hero-colors";
 import { cn } from "@/lib/utils";
 import type { HeroId } from "@/types/hero";
 
 const SOURCES: Readonly<Record<HeroId, string>> = {
-  ronjoy,
-  himani,
-  bijoya,
+  ronjoy: CHARACTERS.ronjoy.pictures.portrait,
+  himani: CHARACTERS.himani.pictures.portrait,
+  bijoya: CHARACTERS.bijoya.pictures.portrait,
   kankal,
-  surjo,
-  dipti,
+  surjo: CHARACTERS.surjo.pictures.portrait,
+  dipti: CHARACTERS.dipti.pictures.portrait,
   raktima,
   timir,
   chhaya,
-  jyoti,
+  jyoti: CHARACTERS.jyoti.pictures.portrait,
 };
 
 /** The pictures' own size, in both directions. */

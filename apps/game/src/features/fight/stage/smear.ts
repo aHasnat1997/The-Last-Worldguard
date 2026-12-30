@@ -1,10 +1,8 @@
 import type * as Phaser from "phaser";
 
 import type { Weight } from "../engine/types";
-import type { HeroId } from "@/types/hero";
 
 import type { Point } from "./matrix";
-import { STAGE_COLORS, THEMES } from "./themes";
 
 /** How long a part of the smear stays, in steps. */
 const LIFE = 7;
@@ -13,6 +11,8 @@ const STEPS_BETWEEN = 12;
 /** The smear reaches a little beyond the fist, like a blade. */
 const REACH = 1.14;
 const OUTLINE = 7;
+/** Shorter movements would only make its end blunt. */
+const MIN_MOVE = 10;
 const WIDTH: Readonly<Record<Weight, number>> = { light: 38, heavy: 84, power: 96, super: 110 };
 const HALF_TURN = Math.PI;
 
@@ -31,8 +31,12 @@ export interface Smear {
    * @param steps - Steps since the last picture.
    */
   update: (tip: Point | null, pivot: Point, steps: number) => void;
-  /** Draws it. */
-  draw: (graphics: Phaser.GameObjects.Graphics, heroId: HeroId, weight: Weight) => void;
+  /** Draws it. The colors go from its edge to its middle. */
+  draw: (
+    graphics: Phaser.GameObjects.Graphics,
+    colors: readonly [number, number, number],
+    weight: Weight,
+  ) => void;
 }
 
 /**
@@ -114,10 +118,11 @@ export function createSmear(): Smear {
         y: pivot.y + (tip.y - pivot.y) * REACH,
       };
       const last = points.at(-1);
+      if (last && Math.hypot(end.x - last.x, end.y - last.y) < MIN_MOVE) return;
       const path = last ? bend(last, end, pivot) : [end];
       points.push(...path.map((point) => ({ ...point, age: 0 })));
     },
-    draw: (graphics, heroId, weight) => {
+    draw: (graphics, [edge, belly, core], weight) => {
       const [first, last] = [points[0], points.at(-1)];
       if (!first || !last || points.length < STEPS_BETWEEN) return;
       const width = Math.min(
@@ -125,9 +130,9 @@ export function createSmear(): Smear {
         // A short path would become a blob.
         Math.hypot(last.x - first.x, last.y - first.y) * 0.55,
       );
-      fill(graphics, STAGE_COLORS.ink, getOutline(width, OUTLINE));
-      fill(graphics, THEMES[heroId].smear, getOutline(width, 0));
-      fill(graphics, STAGE_COLORS.white, getOutline(width * 0.72, 0));
+      fill(graphics, edge, getOutline(width, OUTLINE));
+      fill(graphics, belly, getOutline(width, 0));
+      fill(graphics, core, getOutline(width * 0.72, 0));
     },
   };
 }

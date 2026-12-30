@@ -1,6 +1,6 @@
 import type { Grid } from "./grid";
 import { clamp } from "./numbers";
-import type { SoftKind, SoftSpec } from "./rig-spec";
+import type { SoftKind, SoftSpec } from "@The-Last-Worldguard/characters";
 
 /** How a material moves. Lengths are in units of the hero, times in steps. */
 interface Material {
@@ -16,13 +16,22 @@ interface Material {
   fold: number;
   /** How far the free end strays from its place, as a share of the length of the loose part. */
   reach: number;
+  /**
+   * What spreads on the ground when a body lies on it: the loose ends, or everything.
+   * Hems were drawn on the ground and stay.
+   */
+  spreads?: "ends" | "all";
 }
 
+const CLOTH: Material = { hold: 0.03, weight: 0.9, air: 0.93, flutter: 0.5, fold: 0.6, reach: 0.8 };
+
 const MATERIALS: Readonly<Record<SoftKind, Material>> = {
-  cloth: { hold: 0.03, weight: 0.9, air: 0.93, flutter: 0.5, fold: 0.6, reach: 0.8 },
+  cloth: CLOTH,
+  // Long enough to fold a lot when the hero kneels.
+  cape: { ...CLOTH, fold: 0.4, spreads: "ends" },
   hair: { hold: 0.06, weight: 0.5, air: 0.92, flutter: 0.5, fold: 0.8, reach: 0.55 },
-  wing: { hold: 0.09, weight: 0.1, air: 0.88, flutter: 0.8, fold: 0.85, reach: 0.6 },
-  crest: { hold: 0.3, weight: 0, air: 0.82, flutter: 0.3, fold: 0.85, reach: 0.3 },
+  wing: { hold: 0.09, weight: 0.1, air: 0.88, flutter: 0.8, fold: 0.3, reach: 0.45, spreads: "all" },
+  crest: { hold: 0.3, weight: 0, air: 0.82, flutter: 0.3, fold: 0.85, reach: 0.3, spreads: "ends" },
   chain: { hold: 0.1, weight: 1.3, air: 0.94, flutter: 0, fold: 0.96, reach: 1.2 },
   smoke: { hold: 0.05, weight: 0, air: 0.93, flutter: 1.8, fold: 0.7, reach: 0.7 },
 };
@@ -131,7 +140,7 @@ function weave({ columns, rest, cells }: Grid, holds: Float64Array): Thread[] {
  * @returns The soft part.
  */
 export function createSoft(grid: Grid, spec: SoftSpec): Soft {
-  const { hold, weight, air: drag, flutter, fold, reach } = MATERIALS[spec.kind];
+  const { hold, weight, air: drag, flutter, fold, reach, spreads } = MATERIALS[spec.kind];
   const { rest } = grid;
   const count = rest.length / 2;
   const holds = new Float64Array(count);
@@ -195,10 +204,13 @@ export function createSoft(grid: Grid, spec: SoftSpec): Soft {
       const [x, y] = [point * 2, point * 2 + 1];
       const [wantedX, wantedY] = [points[x] ?? 0, points[y] ?? 0];
       const [awayX, awayY] = [(now[x] ?? 0) - wantedX, (now[y] ?? 0) - wantedY];
-      const share = Math.min(1, ((looseness[point] ?? 0) * span) / (Math.hypot(awayX, awayY) || 1));
+      const loose = looseness[point] ?? 0;
+      const share = Math.min(1, (loose * span) / (Math.hypot(awayX, awayY) || 1));
       now[x] = wantedX + awayX * share;
-      // Cloth that was drawn below the ground may stay there.
-      now[y] = Math.min(wantedY + awayY * share, Math.max(air.floor, wantedY));
+      // What was drawn below the ground may stay there, except what spreads.
+      const firm = spreads === "ends" ? 1 - loose : Number(!spreads);
+      const below = Math.max(0, wantedY - air.floor) * firm;
+      now[y] = Math.min(wantedY + awayY * share, air.floor + below);
     }
   };
 

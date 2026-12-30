@@ -1,26 +1,22 @@
-import bijoya from "@/assets/heroes/bijoya.webp";
+import { CHARACTERS } from "@The-Last-Worldguard/characters";
+
 import chhaya from "@/assets/heroes/chhaya.webp";
-import dipti from "@/assets/heroes/dipti.webp";
-import himani from "@/assets/heroes/himani.webp";
-import jyoti from "@/assets/heroes/jyoti.webp";
 import kankal from "@/assets/heroes/kankal.webp";
 import raktima from "@/assets/heroes/raktima.webp";
-import ronjoy from "@/assets/heroes/ronjoy.webp";
-import surjo from "@/assets/heroes/surjo.webp";
 import timir from "@/assets/heroes/timir.webp";
 import type { HeroId } from "@/types/hero";
 
 const SOURCES: Readonly<Record<HeroId, string>> = {
-  ronjoy,
-  himani,
-  bijoya,
+  ronjoy: CHARACTERS.ronjoy.pictures.figure,
+  himani: CHARACTERS.himani.pictures.figure,
+  bijoya: CHARACTERS.bijoya.pictures.figure,
   kankal,
-  surjo,
-  dipti,
+  surjo: CHARACTERS.surjo.pictures.figure,
+  dipti: CHARACTERS.dipti.pictures.figure,
   raktima,
   timir,
   chhaya,
-  jyoti,
+  jyoti: CHARACTERS.jyoti.pictures.figure,
 };
 
 /** The pictures' own size. Reserves the right space before they load. */

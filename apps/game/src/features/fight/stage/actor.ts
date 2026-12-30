@@ -1,3 +1,9 @@
+import {
+  findCharacter,
+  FIRE,
+  type AnimationEvent,
+  type AnimationName,
+} from "@The-Last-Worldguard/characters";
 import type * as Phaser from "phaser";
 
 import { HERO_KITS } from "../engine/hero-kits";
@@ -5,22 +11,24 @@ import { getMove } from "../engine/moves";
 import type { Fighter, MoveId, Weight } from "../engine/types";
 import type { Side } from "@/types/hero";
 
-import { createAnimator, type Blow } from "./animator";
+import { createAnimator, FROZEN_SPEED, type Blow } from "./animator";
 import { createFlesh, type Flesh } from "./flesh";
 import type { Point } from "./matrix";
+import type { Moment } from "./moment";
 import { createPuppet, type Figure, type Tip } from "./puppet";
 import { createCastShadow } from "./shadow";
 import { createSmear } from "./smear";
 import type { Art, Joint, RigArt } from "./rig-loader";
 import { WORLD } from "./camera";
+import { STAGE_COLORS, THEMES } from "./themes";
 
+/** A strike leaves a crescent until this many steps after its impact. */
+const STRIKE_END = 2;
 /** Pixels on the stage per unit of the drawing. */
-const FIGURE_SCALE = 0.28;
+export const FIGURE_SCALE = 0.28;
 const FILL_TINT = 1;
 const NORMAL_TINT = 0;
 const FLASH_STEPS = 3;
-/** While a hit freezes a fighter, the body still moves this fast. */
-const FROZEN_SPEED = 0.25;
 /** Share of a turn to the other side made in each step. */
 const TURN_PACE = 0.3;
 /** A body seen from the front is narrower than from the side, but never flat like paper. */
@@ -42,14 +50,12 @@ const KICKS: ReadonlySet<MoveId> = new Set([
   "airKick",
 ]);
 
-/** What the stage knows about the moment. */
-export interface Moment {
-  /** Steps since the fight started. */
-  clock: number;
-  /** Steps since the last picture. May be a fraction. */
-  steps: number;
-  /** Share of the next step that has already passed, for smooth movement. */
-  ahead: number;
+/** What one picture of a fighter shows. */
+export interface ActorView extends Figure {
+  /** The animation that is playing, or null when the body only follows springs. */
+  animation: AnimationName | null;
+  /** Moments of the animation that were reached since the last picture. */
+  events: readonly AnimationEvent[];
 }
 
 /** A fighter on the stage. */
@@ -65,7 +71,9 @@ export interface Actor {
   /** Gives in to a blow that was guarded. */
   brace: (blow: Blow) => void;
   /** Shows the fighter as they are now. */
-  update: (fighter: Fighter, moment: Moment) => Figure;
+  update: (fighter: Fighter, moment: Moment) => ActorView;
+  /** Holds an animation still for some seconds. The fight goes on. */
+  hold: (seconds: number) => void;
   /** Gives in at the knees. 1 is the landing of a normal jump. */
   land: (force: number) => void;
   /** Draws the crescent behind a fast hand or foot. */
@@ -123,7 +131,7 @@ export function createActor(scene: Phaser.Scene, rig: RigArt, side: Side, shadow
     shadowBody.add(part.dark);
   }
   const puppet = createPuppet(rig);
-  const animator = createAnimator();
+  const animator = createAnimator(rig.animations);
   const smear = createSmear();
   let before: Point = { x: 0, y: 0 };
   /** Where the hero was in the last picture. */
@@ -132,6 +140,9 @@ export function createActor(scene: Phaser.Scene, rig: RigArt, side: Side, shadow
   let flashLeft = 0;
   let height = 1;
   let lastWeight: Weight = "light";
+  /** Steps in which an animated strike still leaves a crescent. */
+  let strikeLeft = 0;
+  let smearColors = FIRE;
 
   return {
     shadow,
@@ -144,11 +155,13 @@ export function createActor(scene: Phaser.Scene, rig: RigArt, side: Side, shadow
       animator.hit(blow);
     },
     brace: animator.hit,
+    hold: animator.hold,
     land: (force) => {
       height = LANDING_HEIGHT;
       animator.land(force);
     },
-    update: (fighter, { clock, steps, ahead }) => {
+    update: (fighter, moment) => {
+      const { clock, steps, ahead } = moment;
       const { facing, mode, freeze } = fighter;
       flashLeft = Math.max(0, flashLeft - steps);
       turn += (facing - turn) * (1 - (1 - TURN_PACE) ** steps);
@@ -170,14 +183,14 @@ export function createActor(scene: Phaser.Scene, rig: RigArt, side: Side, shadow
         y: (from.y - place.y) / FIGURE_SCALE,
       };
       const passed = isFrozen ? steps * FROZEN_SPEED : steps;
-      const pose = animator.update(fighter, clock, passed, moved.x);
+      const { pose, animation, events } = animator.update(fighter, moment, moved.x);
       // Halfway through a turn the hero looks at the viewer.
       const sideways = Math.abs(turn);
       pose.turn.chest -= (1 - sideways) * TURN_TWIST;
       pose.turn.hips -= (1 - sideways) * TURN_TWIST;
 
-      const { pieces, tips } = puppet(pose);
       const floor = ground + place.y / FIGURE_SCALE;
+      const { pieces, tips } = puppet(pose, floor);
       const isFlashing = flashLeft > 0;
       const dark = shadowColor();
       for (const piece of pieces) {
@@ -203,18 +216,35 @@ export function createActor(scene: Phaser.Scene, rig: RigArt, side: Side, shadow
       });
       const stageTips = {
         frontHand: toStage(tips.frontHand),
+        frontFist: toStage(tips.frontFist),
         backHand: toStage(tips.backHand),
         frontFoot: toStage(tips.frontFoot),
         backFoot: toStage(tips.backFoot),
         chest: toStage(tips.chest),
       };
-      const tip = getTrailTip(fighter);
-      if (!isFrozen) smear.update(tip ? stageTips[tip] : null, stageTips.chest, steps);
-      return { tips: stageTips };
+      for (const { type } of events) {
+        if (type === "attack_start") strikeLeft = Infinity;
+        // Whatever moves after the impact is only the weight of the body.
+        if (type === "impact") strikeLeft = STRIKE_END;
+      }
+      const character = findCharacter(fighter.heroId);
+      if (!animation || !character?.trails.has(animation)) strikeLeft = 0;
+      const animatedTip = strikeLeft > 0 ? "frontHand" : null;
+      strikeLeft -= steps;
+      const tip = animation ? animatedTip : getTrailTip(fighter);
+      // An animated crescent fades while a hit freezes the fighter, so it never hides them.
+      if (!isFrozen || animation) {
+        smear.update(tip && stageTips[tip], stageTips.chest, steps);
+      }
+      if (tip) {
+        const { smear: belly } = THEMES[fighter.heroId];
+        smearColors = character?.colors ?? [STAGE_COLORS.ink, belly, STAGE_COLORS.white];
+      }
+      return { tips: stageTips, animation, events };
     },
     drawSmear: (graphics, { heroId, moveId }) => {
       if (moveId) lastWeight = getMove(heroId, moveId).weight;
-      smear.draw(graphics, heroId, lastWeight);
+      smear.draw(graphics, smearColors, lastWeight);
     },
   };
 }

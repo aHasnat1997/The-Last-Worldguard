@@ -1,7 +1,7 @@
 import type { Point } from "./matrix";
 import { clamp } from "./numbers";
 import type { Art, Joint, RigArt } from "./rig-loader";
-import type { Role } from "./rig-spec";
+import type { Role } from "@The-Last-Worldguard/characters";
 
 /** The two legs. "Front" is the side nearer the opponent. */
 export type LegName = "front" | "back";

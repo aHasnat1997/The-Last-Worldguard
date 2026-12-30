@@ -1,3 +1,5 @@
+import type { Point } from "@The-Last-Worldguard/characters";
+
 /** A 2D transform: `x' = a*x + c*y + e` and `y' = b*x + d*y + f`. */
 export interface Matrix {
   /** How far x moves x. */
@@ -14,13 +16,7 @@ export interface Matrix {
   f: number;
 }
 
-/** A position. */
-export interface Point {
-  /** Position across. */
-  x: number;
-  /** Position down. */
-  y: number;
-}
+export type { Point };
 
 /** Changes nothing. */
 export const IDENTITY: Matrix = { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 };

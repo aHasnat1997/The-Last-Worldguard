@@ -15,8 +15,9 @@ This file provides context about the project for AI assistants.
 
 - Framework: react-vite
 - Game engine: Phaser, loaded only for `/fight`. In `src/features/fight`, `engine/` has the rules (no Phaser, 60 fixed steps per second, unit-tested), `stage/` draws them, and `components/` is the React HUD, menus and touch controls
-- Heroes: names in `src/lib/data/heroes.ts`, fighting style and strength in `engine/hero-kits.ts`, effect colors in `stage/themes.ts`. Each hero is a sheet of cut-out pieces (`src/assets/rigs`) with its joints in `stage/rigs`; the original pictures are in `resources/characters`
+- Heroes: names in `src/lib/data/heroes.ts`, fighting style and strength in `engine/hero-kits.ts`, effect colors in `stage/themes.ts`. Each hero is a sheet of cut-out pieces with its joints; the original pictures are in `resources/characters`. Heroes are moving one by one into `packages/characters` (see its README). Ronjoy, Surjo, Bijoya, Dipti, Jyoti and Himani are there; the others are still in `src/assets/rigs` and `stage/rigs`
 - Animation: poses (`stage/poses.ts`, `attack-poses.ts`) are only goals. `springs.ts` moves the body towards them with weight, `gaits.ts` has standing and walking, `shapes.ts` and `bends.ts` bend the pictures at the joints, and `soft.ts` lets capes, hair, chains and wings swing. A loose part is declared with `soft` on its picture in `stage/rigs`
+- Drawn animations: heroes in `packages/characters` also have animations made from `resources/animation-reference`. `stage/clip-table.ts` says which state plays which one, `clip-player.ts` and `clip-timing.ts` line them up with the rules (the impact picture is shown in the step that hits, a fall follows the speed upwards), and `drawn-effects.ts` shows the effects each character lists in `cues`, with `sheet-effects.ts` playing the sheets. `STYLE_CLIPS` in the same table gives a fighting style its own powers. The super of the ice style is a wave along the ground, which `power-effects.ts` draws (`isWave`). `recolor.ts` paints the orange sheets in the `colors` of a character when a fight loads. A hero without legs (`straightLeg` in the rig, like Jyoti and Himani) hovers: `shared/motion/hover.ts` in that package hangs the gown and `glide-clips.ts` replaces steps and kicks. For these heroes every state is drawn and springs only lead from one to the next; the others still use the springs for everything. `puppet.ts` turns a weapon in the hand before it would enter the ground. Hit-stop here only holds the picture; the rules have their own `FREEZE`
 - Battlegrounds: one per planet in `src/assets/grounds`, each four pictures (`sky`, `far`, `near`, `front`) that `stage/backdrop.ts` moves at different speeds. Hero pages show the same pictures. `src/lib/data/grounds.ts` says which planet uses which files. They are inked like the heroes: dark outlines, flat shadows, muted colors. The concept pictures are in `resources/background`
 - Settings (`/settings`): the player's hero, ground, planet name and planet look. They live in `src/stores/player-store.ts`, are saved in the browser and checked by `player-choices.ts`. Read the name and ground with `selectPlanetName` and `selectGround`, not from the hero. Planet looks are in `src/lib/data/planet-looks.ts`; a new ground also needs a small picture in `src/assets/grounds/previews`
 - Lint: ESLint with typescript-eslint and eslint-plugin-jsdoc (needs TypeScript 6 in `apps/game`)
@@ -46,7 +47,8 @@ The-Last-Worldguard/
 │   ├── game/        # Frontend application
 │   └── server/      # Go server
 ├── packages/
-│   ├── config/      # Shared TypeScript config
+│   ├── characters/  # Heroes: pictures, joints, animations, hit effects (data only)
+│   ├── config/      # Shared TypeScript config and lint rules
 │   ├── db/          # Database package (placeholder)
 │   └── env/         # Typed environment variables
 ```

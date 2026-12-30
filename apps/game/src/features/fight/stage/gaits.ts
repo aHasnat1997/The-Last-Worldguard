@@ -1,8 +1,10 @@
+import type { Foot, Pose } from "@The-Last-Worldguard/characters";
+
 import { HERO_KITS } from "../engine/hero-kits";
 import type { HeroId } from "@/types/hero";
 
 import { clamp, smoothstep } from "./numbers";
-import { READY, type Foot, type Pose } from "./poses";
+import { READY } from "./poses";
 
 const CIRCLE = Math.PI * 2;
 /** How far a foot reaches in front of and behind the hips, in units of the hero. */

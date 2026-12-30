@@ -1,8 +1,9 @@
+import type { Pose } from "@The-Last-Worldguard/characters";
+
 import type { Bend, Shape } from "./bends";
 import type { LegName } from "./legs";
 import { toRadians, type Matrix } from "./matrix";
 import { clamp, mix } from "./numbers";
-import type { Pose } from "./poses";
 import type { Art, Joint } from "./rig-loader";
 
 /** Half the length over which a joint bends, in units of the hero. */
@@ -87,7 +88,7 @@ export function getShape(placed: PlacedJoint, art: Art, { pose, thighs }: Bearin
       break;
     case "frontHand":
     case "backHand":
-      bendTop(BEND.elbow);
+      if (!art.isRigid) bendTop(BEND.elbow);
       break;
     case "frontThigh":
     case "backThigh":

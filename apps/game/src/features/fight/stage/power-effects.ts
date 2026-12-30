@@ -235,18 +235,28 @@ export function showPowerStart({ sprites, ground }: PowerScene, fighter: Fighter
 }
 
 /**
+ * Tells whether a shot runs along the ground as a wave instead of flying.
+ *
+ * @param shot - The shot.
+ * @returns Whether it is a wave.
+ */
+export function isWave({ heroId, moveId }: Shot): boolean {
+  return moveId === "super" && HERO_KITS[heroId].style === "ice";
+}
+
+/**
  * Shows a shot on its way.
  *
  * @param scene - The scene.
  * @param shot - The shot.
  */
 export function showShot(scene: PowerScene, shot: Shot): void {
-  const { heroId, moveId, x, facing, data } = shot;
+  const { heroId, x, facing, data } = shot;
   const { style } = HERO_KITS[heroId];
   const { sprites, graphics, ground, clock } = scene;
   const center = { x, y: ground - data.altitude };
   const behind = facing === 1 ? HALF_TURN : 0;
-  if (moveId === "super") {
+  if (isWave(shot)) {
     if (isTime(scene, 4)) {
       const place = { x: x + facing * between(-20, 40), y: ground };
       raiseSpike(sprites, heroId, place, between(1, 1.35), 0);

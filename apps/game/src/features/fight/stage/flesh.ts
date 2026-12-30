@@ -1,10 +1,11 @@
+import { TEXTURE_SCALE } from "@The-Last-Worldguard/characters";
 import type * as Phaser from "phaser";
 
 import { shapePoints } from "./bends";
 import { createGrid, type HasInk } from "./grid";
 import { getTurn } from "./matrix";
 import type { PlacedArt } from "./puppet";
-import { TEXTURE_SCALE, type Art } from "./rig-loader";
+import type { Art } from "./rig-loader";
 import { createSoft, type Air } from "./soft";
 
 /** Size of the cells a picture is divided into. Small cells bend more smoothly. */

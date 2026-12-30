@@ -1,13 +1,26 @@
+import type { AnimationEvent, AnimationName, Pose } from "@The-Last-Worldguard/characters";
+
 import { MOTION } from "../engine/constants";
 import { HERO_KITS } from "../engine/hero-kits";
 import { getMove } from "../engine/moves";
-import type { Fighter, MoveId } from "../engine/types";
+import type { Fighter, MoveId, Weight } from "../engine/types";
 
 import { getAttackPoses } from "./attack-poses";
+import { createClipPlayer } from "./clip-player";
+import { BLENDS, QUICK_BLEND } from "./clip-table";
 import { glide, stand, STRIDE, walk } from "./gaits";
+import type { Moment } from "./moment";
 import { clamp, mix } from "./numbers";
-import { POSES, READY, type Pose } from "./poses";
-import { createSprings, toChannels, toPose, type Channels, type Feel } from "./springs";
+import { POSES, READY } from "./poses";
+import type { RigArt } from "./rig-loader";
+import {
+  CHANNELS,
+  createSprings,
+  toChannels,
+  toPose,
+  type Channels,
+  type Feel,
+} from "./springs";
 
 const FULL_TURN = 360;
 /** Share of the startup spent drawing back. The rest is the snap forwards. */
@@ -26,6 +39,8 @@ const APEX_SPEED = 7;
 const INERTIA = 0.32;
 /** A foot that has to move over the ground is lifted instead of dragged. */
 const STEP_LIFT = { perSpeed: 3.2, max: 62 };
+/** While a hit freezes a fighter, the body still moves this fast. */
+export const FROZEN_SPEED = 0.25;
 const KICKS: ReadonlySet<MoveId> = new Set(["lightKick", "heavyKick", "lowKick", "sweep", "airKick"]);
 
 /** Where a fighter's pose is heading. */
@@ -38,6 +53,8 @@ interface Target {
 
 /** A blow to a fighter. */
 export interface Blow {
+  /** How strong the attack was. */
+  weight: Weight;
   /** 1 is a light hit. */
   force: number;
   /** Where it lands, as a share of the body: 0 at the feet, 1 at the top. */
@@ -74,7 +91,7 @@ function twist(pose: Pose, moveId: MoveId, isStrike: boolean): Pose {
 function between(from: Pose, to: Pose, share: number): Pose {
   const values = toChannels(from);
   const goal = toChannels(to);
-  for (const name of Object.keys(values) as (keyof Channels)[]) {
+  for (const name of CHANNELS) {
     values[name] = mix(values[name], goal[name], share);
   }
   return toPose(values);
@@ -108,16 +125,27 @@ function attack(fighter: Fighter): Target {
 }
 
 /**
+ * Finds how far a somersault has turned the body.
+ *
+ * @param fighter - The fighter.
+ * @returns The turn in degrees, or null for everyone who jumps without one.
+ */
+function getSomersault({ mode, vx, facing, heroId, age }: Fighter): number | null {
+  // Only the lightest hero turns over in the air.
+  if (mode !== "jump" || heroId !== "bijoya" || vx * facing <= 0) return null;
+  return Math.min(1, age / FLIP_STEPS) * FULL_TURN;
+}
+
+/**
  * Finds the pose of a moment in the air.
  *
  * @param fighter - The fighter.
  * @returns The target.
  */
-function jump({ vx, vy, facing, heroId, age }: Fighter): Target {
-  // Only the lightest hero turns over in the air.
-  const flips = heroId === "bijoya" && vx * facing > 0;
-  if (flips) {
-    const spin = Math.min(1, age / FLIP_STEPS) * FULL_TURN;
+function jump(fighter: Fighter): Target {
+  const { vy } = fighter;
+  const spin = getSomersault(fighter);
+  if (spin !== null) {
     const pose = vy > -APEX_SPEED ? POSES.tuck : POSES.fall;
     return { pose: { ...pose, spin }, feel: { speed: 0.6, firmness: 0.8 } };
   }
@@ -201,59 +229,130 @@ function getTarget(fighter: Fighter, clock: number, memory: Memory): Target {
   }
 }
 
+/** What a fighter's body does in one picture. */
+export interface Motion {
+  /** The pose. */
+  pose: Pose;
+  /** The animation that leads the body, or null when only springs do. */
+  animation: AnimationName | null;
+  /** Moments of the animation that were reached since the last picture. */
+  events: readonly AnimationEvent[];
+}
+
 /** Keeps a fighter's body moving with weight. */
 export interface Animator {
   /**
    * Moves the pose on.
    *
    * @param fighter - The fighter.
-   * @param clock - Steps since the fight started.
-   * @param steps - Steps since the last picture. May be a fraction.
+   * @param moment - The moment.
    * @param distance - Units of the hero traveled forwards since the last picture.
-   * @returns The new pose.
+   * @returns The new pose and what happened on the way.
    */
-  update: (fighter: Fighter, clock: number, steps: number, distance: number) => Pose;
+  update: (fighter: Fighter, moment: Moment, distance: number) => Motion;
   /** Reacts to a blow. */
   hit: (blow: Blow) => void;
   /** Gives in at the knees, as when landing. 1 is a normal jump. */
   land: (force: number) => void;
+  /** Holds an animation still for some seconds. The fight goes on. */
+  hold: (seconds: number) => void;
+}
+
+/**
+ * Lifts feet that have to move over the ground.
+ *
+ * @param pose - The pose. It is changed.
+ * @param speeds - How fast the feet move.
+ */
+function liftFeet(pose: Pose, { frontX, backX }: Channels): void {
+  const getLift = (speed: number) =>
+    Math.min(STEP_LIFT.max, Math.abs(speed) * STEP_LIFT.perSpeed);
+  pose.frontFoot.lift += getLift(frontX);
+  pose.backFoot.lift += getLift(backX);
 }
 
 /**
  * Creates the animation of one fighter. Poses are only goals: the body moves
- * towards them like a real one, with weight, swing and settling.
+ * towards them like a real one, with weight, swing and settling. Heroes with
+ * animations follow these exactly, and springs only lead from one to the next.
  *
+ * @param animations - The animations of the fighter's character, if there are any.
  * @returns The animator.
  */
-export function createAnimator(): Animator {
+export function createAnimator(animations: RigArt["animations"]): Animator {
   const body = createSprings(READY);
   const { values, speeds } = body;
+  const player = animations && createClipPlayer(animations);
+  const still = toChannels(READY);
+  for (const name of CHANNELS) still[name] = 0;
+  /** What is left of the last pose while an animation starts. */
+  const rest = createSprings(toPose(still));
   const memory: Memory = { stride: 0, isFaceHit: true };
   let lastSpeed = 0;
 
+  const push = (extra: Partial<Channels>) => {
+    (player ? rest : body).push(extra);
+  };
+  const animate = (fighter: Fighter, moment: Moment, distance: number): Motion | null => {
+    if (!player) return null;
+    const clip = player.update(fighter, moment, distance, values);
+    const { steps } = moment;
+    clip.pose.spin += getSomersault(fighter) ?? 0;
+    if (clip.isNew) {
+      for (const name of CHANNELS) {
+        rest.values[name] = values[name] - clip.pose[name];
+        // A strike or a blow does not wait for the last movement to end.
+        rest.speeds[name] = clip.isLoop ? speeds[name] : 0;
+      }
+      // A somersault that is cut short ends the shorter way.
+      if (rest.values.spin > FULL_TURN / 2) rest.values.spin -= FULL_TURN;
+    }
+    rest.update(still, BLENDS[clip.name] ?? QUICK_BLEND, steps);
+    for (const name of CHANNELS) {
+      const value = clip.pose[name] + rest.values[name];
+      if (steps > 0) speeds[name] = clip.isHeld ? 0 : (value - values[name]) / steps;
+      values[name] = value;
+    }
+    const pose = toPose(values);
+    liftFeet(pose, rest.speeds);
+    return { pose, animation: clip.name, events: clip.events };
+  };
+
   return {
-    hit: ({ force, height }) => {
+    hold: (seconds) => player?.hold(seconds),
+    hit: ({ weight, force, height }) => {
+      player?.hit(weight);
       memory.isFaceHit = height > FACE;
       const kick = memory.isFaceHit
         ? { head: -9, lean: -4.5, chest: -0.13, hipX: -5 }
         : { head: 5, lean: 5, chest: -0.06, hipX: -16, hipY: 6 };
       for (const name of Object.keys(kick) as (keyof typeof kick)[]) kick[name] *= force;
-      body.push({ ...kick, frontUpper: 8 * force, backUpper: -10 * force });
+      push({ ...kick, frontUpper: 8 * force, backUpper: -10 * force });
     },
     land: (force) => {
-      body.push({ hipY: 34 * force, lean: 2.5 * force, frontUpper: -7 * force, backUpper: 6 * force });
+      if (player) {
+        player.land();
+        return;
+      }
+      push({ hipY: 34 * force, lean: 2.5 * force, frontUpper: -7 * force, backUpper: 6 * force });
     },
-    update: (fighter, clock, steps, distance) => {
-      const { mode, vx, facing } = fighter;
+    update: (fighter, moment, distance) => {
+      const { mode, vx, facing, freeze } = fighter;
+      const { clock } = moment;
+      const steps = freeze > 0 ? moment.steps * FROZEN_SPEED : moment.steps;
+      const speed = vx * facing;
+      const inertia = { lean: clamp((lastSpeed - speed) * INERTIA, -4, 4) };
+      if (steps > 0) lastSpeed = speed;
+      const motion = animate(fighter, moment, distance);
+      if (motion) return motion;
+
       const isWalking = mode === "walk" || mode === "retreat";
       memory.stride = isWalking ? memory.stride + distance / STRIDE : 0;
       const { pose, feel } = getTarget(fighter, clock, memory);
       // After a somersault the body is where it started, so forget full turns.
       if (values.spin - pose.spin > FULL_TURN / 2) values.spin -= FULL_TURN;
       if (steps > 0) {
-        const speed = vx * facing;
-        body.push({ lean: clamp((lastSpeed - speed) * INERTIA, -4, 4) });
-        lastSpeed = speed;
+        body.push(inertia);
         const target = toChannels(pose);
         // Whatever hangs at the end of a limb arrives late.
         target.grip = clamp(-speeds.frontFore * 1.1, -30, 30);
@@ -261,12 +360,8 @@ export function createAnimator(): Animator {
         body.update(target, feel, steps);
       }
       const current = toPose(values);
-      if (isWalking || current.planted < 0.5) return current;
-      const getLift = (footSpeed: number) =>
-        Math.min(STEP_LIFT.max, Math.abs(footSpeed) * STEP_LIFT.perSpeed);
-      current.frontFoot.lift += getLift(speeds.frontX);
-      current.backFoot.lift += getLift(speeds.backX);
-      return current;
+      if (!isWalking && current.planted >= 0.5) liftFeet(current, speeds);
+      return { pose: current, animation: null, events: [] };
     },
   };
 }

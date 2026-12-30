@@ -11,6 +11,7 @@ import { FightScene, type StageAssets } from "./fight-scene";
 import { loadGround } from "./grounds";
 import { createPlayerControls } from "./keyboard";
 import { loadRig } from "./rig-loader";
+import { loadEffectSheets } from "./sheet-effects";
 import { createSounds } from "./sounds";
 
 /** More than two pixels per point costs speed and nobody sees it. */
@@ -50,14 +51,15 @@ export type StartStage = (options: StageOptions) => Stage;
  * @returns The pictures.
  */
 async function loadAssets({ player, opponent, grounds: places }: Challenge): Promise<StageAssets> {
-  const [left, right, effects, ...grounds] = await Promise.all([
+  const [left, right, effects, sheets, ...grounds] = await Promise.all([
     loadRig(player.heroId),
     loadRig(opponent.heroId),
     drawEffects([player.heroId, opponent.heroId]),
+    loadEffectSheets([player.heroId, opponent.heroId]),
     ...places.map(({ scenery }) => loadGround(scenery)),
     loadGround(),
   ]);
-  return { rigs: { left, right }, effects, grounds };
+  return { rigs: { left, right }, effects, sheets, grounds };
 }
 
 /**

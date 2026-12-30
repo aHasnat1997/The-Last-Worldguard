@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { createGrid } from "./grid";
 import { createSoft, getLooseness, type Air } from "./soft";
-import type { SoftSpec } from "./rig-spec";
+import type { SoftSpec } from "@The-Last-Worldguard/characters";
 
 const CAPE: SoftSpec = { kind: "cloth", pulls: [[0, 0, 0, 400]] };
 const GRID = createGrid({ left: -100, top: 0, width: 200, height: 400 }, 50, () => true);
@@ -15,10 +15,11 @@ const HEM = GRID.rest.length - 2;
  *
  * @param steps - How long.
  * @param air - What moves it.
+ * @param spec - What it is made of.
  * @returns Where its points are.
  */
-function run(steps: number, air: Partial<Air>): Float64Array {
-  const soft = createSoft(GRID, CAPE);
+function run(steps: number, air: Partial<Air>, spec = CAPE): Float64Array {
+  const soft = createSoft(GRID, spec);
   let points = GRID.rest.slice();
   for (let step = 0; step <= steps; step += 1) {
     points = GRID.rest.slice();
@@ -55,5 +56,11 @@ describe("createSoft", () => {
     for (let index = 1; index < points.length; index += 2) {
       expect(points[index]).toBeLessThanOrEqual(420);
     }
+  });
+
+  it("spreads a cape on the ground, but leaves a hem where it was drawn", () => {
+    const cape: SoftSpec = { ...CAPE, kind: "cape" };
+    expect(run(5, { floor: 300 }, cape)[HEM + 1]).toBeLessThanOrEqual(300);
+    expect(run(5, { floor: 300 })[HEM + 1]).toBeGreaterThan(300);
   });
 });

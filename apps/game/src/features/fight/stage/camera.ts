@@ -8,6 +8,8 @@ export const WORLD = { width: ARENA.width, height: 900, ground: 812 } as const;
 /** The part of the world the design shows. */
 const VIEW = { height: 720, minWidth: 1020 } as const;
 const SHAKE: Readonly<Record<Weight, number>> = { light: 2.5, heavy: 8, power: 11, super: 20 };
+/** Height of the stage for which the characters' shakes are measured. */
+const SHAKE_VIEW = 640;
 const CLOSE = 260;
 /** Strong hits pull the picture closer for a moment. */
 const KICK = 0.09;
@@ -19,6 +21,8 @@ const SUPER_ZOOM = 1.32;
 export interface FightCamera {
   /** Shakes the picture. */
   shake: (weight: Weight) => void;
+  /** Shakes the picture over a whole range of pixels, measured on a low stage. Strong hits also pull it closer. */
+  shakeBy: (range: number, isStrong: boolean) => void;
   /**
    * Follows the fighters.
    *
@@ -64,6 +68,11 @@ export function createFightCamera(
       if (isCalm) return;
       strength = Math.max(strength, SHAKE[weight]);
       if (weight !== "light") kick = KICK;
+    },
+    shakeBy: (range, isStrong) => {
+      if (isCalm) return;
+      if (isStrong) kick = KICK;
+      strength = Math.max(strength, ((range / 2) * VIEW.height) / SHAKE_VIEW);
     },
     update: ([left, right], star, steps) => {
       const { width, height } = camera;

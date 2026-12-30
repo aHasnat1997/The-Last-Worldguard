@@ -1,4 +1,4 @@
-import type { RigSpec } from "../rig-spec";
+import type { RigSpec } from "@The-Last-Worldguard/characters";
 
 /** The pieces of Kankal's picture and how they hang together. */
 export const kankal: RigSpec = {

@@ -1,3 +1,12 @@
+import {
+  GOWN_TUCK,
+  TEXTURE_SCALE,
+  type Arm,
+  type Pose,
+  type RigSpec,
+  type Role,
+} from "@The-Last-Worldguard/characters";
+
 import type { Shape } from "./bends";
 import { bendLeg, findJoint, measureLeg, type LegName } from "./legs";
 import {
@@ -12,9 +21,7 @@ import {
   type Point,
 } from "./matrix";
 import { clamp, mix, smoothstep } from "./numbers";
-import type { Arm, Pose } from "./poses";
 import type { Art, Joint, RigArt } from "./rig-loader";
-import type { RigSpec, Role } from "./rig-spec";
 import { BREATH, DRIFT, getShape, getWidth, type PlacedJoint } from "./shapes";
 
 /** A picture, how it bends and where it belongs. */
@@ -27,8 +34,8 @@ export interface PlacedArt {
   matrix: Matrix;
 }
 
-/** The parts effects can stick to. */
-export type Tip = "frontHand" | "backHand" | "frontFoot" | "backFoot" | "chest";
+/** The parts effects can stick to. A hand means the end of its weapon, the fist never does. */
+export type Tip = "frontHand" | "frontFist" | "backHand" | "frontFoot" | "backFoot" | "chest";
 
 /** A hero in one pose, as effects see them. */
 export interface Figure {
@@ -42,14 +49,19 @@ export interface PosedFigure extends Figure {
   pieces: PlacedArt[];
 }
 
-/** Turns a drawing into poses. */
-export type Puppet = (pose: Pose) => PosedFigure;
+/**
+ * Turns a drawing into poses.
+ *
+ * @param pose - The pose.
+ * @param floor - Where the ground is, in units of the hero. Lower than the feet during a jump.
+ */
+export type Puppet = (pose: Pose, floor: number) => PosedFigure;
 
 const TOE: Point = { x: 60, y: 120 };
 /** The middle of the body, measured from the hips. */
 const CHEST: Point = { x: 0, y: -270 };
-/** Share of the lift of a foot that a gown follows. */
-const GOWN_TUCK = 0.3;
+/** Transparent edge around pictures, in units of the drawing. */
+const ART_EDGE = 10;
 /** Cloth never folds to less than this. */
 const MIN_CLOTH_SHARE = 0.5;
 /** From this turn on, in degrees, a body no longer counts as upright. */
@@ -96,6 +108,64 @@ function getFold({ ground }: RigSpec, top: number, length: number, spin: number)
 }
 
 /**
+ * Finds the weapon in the front hand.
+ *
+ * @param joints - The hero.
+ * @returns The weapon, or undefined for empty hands.
+ */
+function findWeapon(joints: readonly Joint[]): Joint | undefined {
+  return findJoint(joints, "frontHand")?.children.find(
+    (child): child is Joint => "children" in child && child.role === null,
+  );
+}
+
+/**
+ * Finds the part of a weapon that strikes, seen from the hand that holds it.
+ *
+ * @param weapon - The weapon.
+ * @param point - The same part, seen from the elbow.
+ * @returns Its place.
+ */
+function getStrikePoint({ x, y, angle = 0 }: Joint, point: Point): Point {
+  return apply(transform(0, 0, toRadians(-angle)), { x: point.x - x, y: point.y - y });
+}
+
+/**
+ * Finds both ends of a weapon, seen from the hand. Weapons point down at rest,
+ * and a staff also reaches up.
+ *
+ * @param weapon - The weapon.
+ * @returns The distances.
+ */
+function getEnds({ children }: Joint): number[] {
+  const pictures = children.filter((child): child is Art => "canvas" in child);
+  const bottoms = pictures.map(({ top, canvas }) => top + canvas.height / TEXTURE_SCALE - ART_EDGE);
+  const tops = pictures.map(({ top }) => top + ART_EDGE);
+  return [Math.max(0, ...bottoms), Math.min(0, ...tops)];
+}
+
+/**
+ * Turns a weapon in the hand, so that it lies on the ground instead of in it.
+ *
+ * @param weapon - Where the weapon is.
+ * @param length - How far the end reaches, as in {@link getEnds}.
+ * @param floor - Where the ground is.
+ * @param world - The turn of the whole body.
+ * @returns Where it can be.
+ */
+function keepAbove(weapon: Matrix, length: number, floor: number, world: Matrix): Matrix {
+  const hand = apply(world, { x: weapon.e, y: weapon.f });
+  const end = apply(multiply(world, weapon), { x: 0, y: length });
+  if (end.y <= floor) return weapon;
+  const across = end.x - hand.x;
+  const reach = Math.hypot(across, end.y - hand.y);
+  const down = Math.min(reach, Math.max(0, floor - hand.y));
+  const side = Math.sqrt(reach ** 2 - down ** 2) * (across < 0 ? -1 : 1);
+  const turn = Math.atan2(down, side) - Math.atan2(end.y - hand.y, across);
+  return multiply(weapon, transform(0, 0, turn));
+}
+
+/**
  * Finds the middle between two joints of a pair.
  *
  * @param joints - The hero.
@@ -119,14 +189,17 @@ export function createPuppet(rig: RigArt): Puppet {
   const legs = { front: measureLeg(rig, "front"), back: measureLeg(rig, "back") };
   const shoulders = getMiddle(joints, "frontArm", "backArm");
   const hips = getMiddle(joints, "frontThigh", "backThigh");
+  const weapon = findWeapon(joints);
+  const strike = weapon && getStrikePoint(weapon, spec.hands.front);
   // A gown cannot pull up its knees.
   const tuck = spec.straightLeg ? GOWN_TUCK : 1;
 
-  return (pose) => {
+  return (pose, floor) => {
     const pieces: PlacedArt[] = [];
     const origin = { x: 0, y: 0 };
     const tips = {
       frontHand: origin,
+      frontFist: origin,
       backHand: origin,
       frontFoot: origin,
       backFoot: origin,
@@ -184,9 +257,9 @@ export function createPuppet(rig: RigArt): Puppet {
           });
         }
         case "frontHand":
-          return point(toDirection(pose.frontArm.fore));
+          return point(toDirection(pose.frontArm.fore), pose.stretch.frontArm);
         case "backHand":
-          return point(toDirection(pose.backArm.fore));
+          return point(toDirection(pose.backArm.fore), pose.stretch.backArm);
         case "frontThigh":
         case "backThigh": {
           const name = role === "frontThigh" ? "front" : "back";
@@ -213,15 +286,24 @@ export function createPuppet(rig: RigArt): Puppet {
         case "backFoot":
           return point(toDirection(pose.backFoot.pitch));
         case null: {
-          const grip = holder === "frontHand" ? pose.grip : 0;
-          return multiply(parent, transform(x, y, toRadians((joint.angle ?? 0) + grip)));
+          const isFront = holder === "frontHand";
+          const grip = isFront ? pose.grip : 0;
+          // Arms stretch in a punch, weapons do not.
+          const stretch = isFront ? pose.stretch.frontArm : 1;
+          const hand = multiply(parent, transform(x, y, 0, 1, 1 / stretch));
+          const matrix = multiply(hand, transform(0, 0, toRadians((joint.angle ?? 0) + grip)));
+          if (!isFront) return matrix;
+          return getEnds(joint).reduce((held, end) => keepAbove(held, end, floor, world), matrix);
         }
       }
     };
 
     const markTips = (role: Role | null, matrix: Matrix) => {
       if (role === "frontHand" || role === "backHand") {
-        mark(role, matrix, spec.hands[role === "frontHand" ? "front" : "back"]);
+        // A weapon marks its own end, because it can turn in the hand.
+        if (role === "backHand") mark(role, matrix, spec.hands.back);
+        else if (!weapon) mark(role, matrix, spec.hands.front);
+        if (role === "frontHand") mark("frontFist", matrix, weapon ?? spec.hands.front);
       } else if (role === "frontFoot" || role === "backFoot") {
         mark(role, matrix, TOE);
       } else if (spec.straightLeg && role === "frontThigh") {
@@ -236,10 +318,20 @@ export function createPuppet(rig: RigArt): Puppet {
     const placeAll = (joint: Joint, parent: Matrix, holder: Role | null): PlacedJoint => {
       const matrix = placeJoint(joint, parent, holder);
       markTips(joint.role, matrix);
+      if (joint === weapon && strike) mark("frontHand", matrix, strike);
+      // A stretched chest moves head and arms along without changing their size.
+      const height = joint.role === "trunk" ? pose.stretch.body : 1;
       const children = joint.children.map((child) =>
-        "canvas" in child ? child : placeAll(child, matrix, joint.role),
+        "canvas" in child
+          ? child
+          : placeAll(height === 1 ? child : { ...child, y: child.y * height }, matrix, joint.role),
       );
-      return { joint, matrix, turned: getTurnBetween(parent, matrix), children };
+      return {
+        joint,
+        matrix: height === 1 ? matrix : multiply(matrix, transform(0, 0, 0, 1, height)),
+        turned: getTurnBetween(parent, matrix),
+        children,
+      };
     };
 
     const collect = (placed: PlacedJoint) => {

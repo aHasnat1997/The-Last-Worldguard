@@ -1,4 +1,4 @@
-import type { Pose } from "./poses";
+import type { Pose } from "@The-Last-Worldguard/characters";
 
 /** One number of a pose. */
 export type Channel =
@@ -20,6 +20,9 @@ export type Channel =
   | "backPitch"
   | "chest"
   | "hips"
+  | "frontStretch"
+  | "backStretch"
+  | "bodyStretch"
   | "breath"
   | "grip"
   | "gather";
@@ -66,11 +69,15 @@ const NATURES: Readonly<Record<Channel, Nature>> = {
   backPitch: FOOT,
   chest: { speed: 1.15, firmness: 0.55 },
   hips: { speed: 1.35, firmness: 0.6 },
+  frontStretch: { speed: 1.2, firmness: 0.8 },
+  backStretch: { speed: 1.2, firmness: 0.8 },
+  bodyStretch: { speed: 1, firmness: 0.7 },
   breath: { speed: 0.8, firmness: 0.7 },
   grip: { speed: 0.9, firmness: 0.35 },
   gather: SWITCH,
 };
-const NAMES = Object.keys(NATURES) as Channel[];
+/** Every channel. */
+export const CHANNELS = Object.keys(NATURES) as Channel[];
 /** Long steps are cut into parts of this size, so quick springs stay stable. */
 const PART = 0.25;
 
@@ -81,7 +88,7 @@ const PART = 0.25;
  * @returns Its numbers.
  */
 export function toChannels(pose: Pose): Channels {
-  const { hip, frontArm, backArm, frontFoot, backFoot, turn } = pose;
+  const { hip, frontArm, backArm, frontFoot, backFoot, turn, stretch } = pose;
   return {
     hipX: hip.x,
     hipY: hip.y,
@@ -101,6 +108,9 @@ export function toChannels(pose: Pose): Channels {
     backPitch: backFoot.pitch,
     chest: turn.chest,
     hips: turn.hips,
+    frontStretch: stretch.frontArm,
+    backStretch: stretch.backArm,
+    bodyStretch: stretch.body,
     breath: pose.breath,
     grip: pose.grip,
     gather: pose.gather,
@@ -125,6 +135,11 @@ export function toPose(values: Channels): Pose {
     frontFoot: { x: values.frontX, lift: values.frontLift, pitch: values.frontPitch },
     backFoot: { x: values.backX, lift: values.backLift, pitch: values.backPitch },
     turn: { chest: values.chest, hips: values.hips },
+    stretch: {
+      frontArm: values.frontStretch,
+      backArm: values.backStretch,
+      body: values.bodyStretch,
+    },
     breath: values.breath,
     grip: values.grip,
     gather: values.gather,
@@ -159,14 +174,14 @@ export interface Springs {
 export function createSprings(pose: Pose): Springs {
   const values = toChannels(pose);
   const speeds = { ...values };
-  for (const name of NAMES) speeds[name] = 0;
+  for (const name of CHANNELS) speeds[name] = 0;
   return {
     values,
     speeds,
     update: (target, feel, steps) => {
       const parts = Math.ceil(steps / PART);
       const time = steps / parts;
-      for (const name of NAMES) {
+      for (const name of CHANNELS) {
         const nature = NATURES[name];
         const pull = feel.speed * nature.speed;
         const firmness = Math.max(feel.firmness, nature.firmness);
@@ -178,7 +193,7 @@ export function createSprings(pose: Pose): Springs {
       }
     },
     push: (extra) => {
-      for (const name of NAMES) speeds[name] += extra[name] ?? 0;
+      for (const name of CHANNELS) speeds[name] += extra[name] ?? 0;
     },
   };
 }

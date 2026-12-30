@@ -1,9 +1,13 @@
+import {
+  CODE_RULES,
+  MAX_FILE_LINES,
+  MEMBER_DOCS,
+} from "@The-Last-Worldguard/config/eslint-rules.js";
 import jsdoc from "eslint-plugin-jsdoc";
 import reactHooks from "eslint-plugin-react-hooks";
 import { defineConfig, globalIgnores } from "eslint/config";
 import tseslint from "typescript-eslint";
 
-const MAX_FILE_LINES = 500;
 const TEST_FILES = ["src/**/*.test.{ts,tsx}", "src/test/**"];
 
 const featureInternals = {
@@ -38,29 +42,8 @@ export default defineConfig(
       parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname },
     },
     rules: {
-      "@typescript-eslint/ban-ts-comment": "error",
-      "@typescript-eslint/no-confusing-void-expression": ["error", { ignoreArrowShorthand: true }],
-      "@typescript-eslint/restrict-template-expressions": ["error", { allowNumber: true }],
+      ...CODE_RULES,
       "no-restricted-imports": ["error", { patterns: [featureInternals] }],
-      "jsdoc/require-jsdoc": [
-        "error",
-        {
-          publicOnly: true,
-          require: { ArrowFunctionExpression: true, ClassDeclaration: true, FunctionDeclaration: true },
-          contexts: [
-            "TSInterfaceDeclaration",
-            "TSTypeAliasDeclaration",
-            "ExportNamedDeclaration > VariableDeclaration",
-          ],
-        },
-      ],
-      "jsdoc/require-description": "error",
-      "jsdoc/require-param-description": "error",
-      "jsdoc/require-returns-description": "error",
-      // Destructured props are documented once, on their interface.
-      "jsdoc/require-param": ["error", { checkDestructured: false }],
-      "jsdoc/check-param-names": ["error", { checkDestructured: false }],
-      "jsdoc/tag-lines": ["error", "any", { startLines: 1 }],
     },
   },
   {
@@ -68,15 +51,7 @@ export default defineConfig(
     files: ["src/**/*.{ts,tsx}"],
     ignores: TEST_FILES,
     plugins: { props: { rules: { "require-jsdoc": jsdoc.rules["require-jsdoc"] } } },
-    rules: {
-      "props/require-jsdoc": [
-        "error",
-        {
-          require: { FunctionDeclaration: false },
-          contexts: ["TSInterfaceBody > TSPropertySignature", "TSInterfaceBody > TSMethodSignature"],
-        },
-      ],
-    },
+    rules: { "props/require-jsdoc": ["error", MEMBER_DOCS] },
   },
   {
     files: ["src/components/**/*.tsx", "src/hooks/**/*.ts"],

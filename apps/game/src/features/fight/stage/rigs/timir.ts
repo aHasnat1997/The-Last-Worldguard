@@ -1,4 +1,4 @@
-import type { RigSpec } from "../rig-spec";
+import type { RigSpec } from "@The-Last-Worldguard/characters";
 
 /** The pieces of Timir's picture and how they hang together. */
 export const timir: RigSpec = {
