@@ -8,7 +8,6 @@ import { useMatchStore } from "@/stores/match-store";
 import type { Challenge } from "@/types/match";
 
 import { usePause } from "../hooks/use-pause";
-import { useSound } from "../hooks/use-sound";
 import { useStage } from "../hooks/use-stage";
 import type { StartStage } from "../stage/create-stage";
 import { Announcement } from "./announcement";
@@ -46,11 +45,9 @@ export function FightView({ challenge, start }: FightViewProps) {
   const names = { left: HERO_SUMMARIES[heroes.left].name, right: HERO_SUMMARIES[heroes.right].name };
   const finish = useMatchStore((state) => state.finish);
   const controls = usePause();
-  const sound = useSound();
   const { parentRef, status, press } = useStage({
     start,
     isPaused: controls.step !== "running",
-    isMuted: sound.isMuted,
   });
   useMenuNavigation({ count: 0, onBack: controls.pause });
 
@@ -120,7 +117,6 @@ export function FightView({ challenge, start }: FightViewProps) {
       <TouchControls onPress={press} />
       <PauseMenu
         controls={controls}
-        sound={sound}
         heroId={heroes.left}
         onLeave={() => finish("lost")}
       />

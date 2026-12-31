@@ -12,8 +12,6 @@ export interface UseStageOptions {
   start: StartStage;
   /** Whether a menu is open. */
   isPaused: boolean;
-  /** Whether the sound is off. */
-  isMuted: boolean;
 }
 
 /** What {@link useStage} returns. */
@@ -32,10 +30,10 @@ export interface StageView {
  * @param options - See {@link UseStageOptions}.
  * @returns The element to fill and the state to show.
  * @example
- * const { parentRef, status } = useStage({ start, isPaused: false, isMuted: false });
+ * const { parentRef, status } = useStage({ start, isPaused: false });
  * return <div ref={parentRef}>{status?.message}</div>;
  */
-export function useStage({ start, isPaused, isMuted }: UseStageOptions): StageView {
+export function useStage({ start, isPaused }: UseStageOptions): StageView {
   const finish = useMatchStore((state) => state.finish);
   const parentRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<Stage | null>(null);
@@ -51,9 +49,8 @@ export function useStage({ start, isPaused, isMuted }: UseStageOptions): StageVi
     };
   }, [start, finish]);
 
-  // After the effect above, so a new stage also learns these.
+  // After the effect above, so a new stage also learns this.
   useEffect(() => stageRef.current?.setPaused(isPaused), [start, isPaused]);
-  useEffect(() => stageRef.current?.setMuted(isMuted), [start, isMuted]);
 
   const press = useCallback(
     (control: Control, isHeld: boolean) => stageRef.current?.press(control, isHeld),

@@ -9,6 +9,12 @@ import { selectPlanetName, usePlayerStore } from "@/stores/player-store";
 import { MENU_ENTRIES, PLAY_ENTRY } from "../data/menu-entries";
 import { HeroPoster } from "./hero-poster";
 import { MenuLink } from "./menu-link";
+import { SoundSwitches } from "./sound-switches";
+
+/** The sound buttons come last for the keyboard, so that one step back from Play reaches them. */
+const SWITCHES_AT = MENU_ENTRIES.length + 1;
+/** How many of them there are. */
+const SWITCH_COUNT = 2;
 
 /** The picture's own size. Reserves the right space before it loads. */
 // const LOGO = { width: 900, height: 752 } as const;
@@ -23,7 +29,7 @@ export function MainMenu() {
     HERO_SUMMARIES[usePlayerStore((state) => state.heroId)];
   const planetName = usePlayerStore(selectPlanetName);
   const { getItemProps } = useMenuNavigation({
-    count: MENU_ENTRIES.length + 1,
+    count: SWITCHES_AT + SWITCH_COUNT,
     orientation: "both",
   });
 
@@ -62,6 +68,10 @@ export function MainMenu() {
             <KeyHint keyName="Enter" className="max-md:hidden short:hidden">
               Select
             </KeyHint>
+            <SoundSwitches
+              musicItem={getItemProps(SWITCHES_AT)}
+              effectsItem={getItemProps(SWITCHES_AT + 1)}
+            />
             <SlantedButton
               {...getItemProps(0)}
               size="xl"

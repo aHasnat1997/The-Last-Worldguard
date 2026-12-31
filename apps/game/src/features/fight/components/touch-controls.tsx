@@ -27,7 +27,11 @@ export interface TouchControlsProps {
  */
 export function TouchControls({ onPress }: TouchControlsProps) {
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-0 hidden touch-none items-end justify-between px-8 pb-6 select-none pointer-coarse:flex">
+    <div
+      // Attacks have their own sounds, so these buttons make none.
+      data-silent
+      className="pointer-events-none fixed inset-x-0 bottom-0 hidden touch-none items-end justify-between px-8 pb-6 select-none pointer-coarse:flex"
+    >
       <TouchPad onPress={onPress} />
       <div className="pointer-events-auto grid grid-cols-3 gap-2.5">
         {BUTTONS.map(({ control, label, text, color }) => (

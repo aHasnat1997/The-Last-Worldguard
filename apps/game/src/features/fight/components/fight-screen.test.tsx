@@ -4,13 +4,14 @@ import { MemoryRouter } from "react-router";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { useMatchStore } from "@/stores/match-store";
+import { selectIsMuted, useSoundStore } from "@/stores/sound-store";
 
 import type { Stage, StageOptions } from "../stage/create-stage";
 import type { FightStatus } from "../types";
 import { FightScreen } from "./fight-screen";
 
 const { stage, start } = vi.hoisted(() => {
-  const stage = { setPaused: vi.fn(), setMuted: vi.fn(), press: vi.fn(), destroy: vi.fn() };
+  const stage = { setPaused: vi.fn(), press: vi.fn(), destroy: vi.fn() };
   return { stage, start: vi.fn<(options: StageOptions) => Stage>(() => stage) };
 });
 // jsdom cannot draw, so the real stage is only tested in a browser.
@@ -47,6 +48,7 @@ describe("FightScreen", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     localStorage.clear();
+    useSoundStore.setState(useSoundStore.getInitialState());
     useMatchStore.getState().start({
       player: { heroId: "orun", planet: "Verdara", level: 12, stake },
       opponent: { heroId: "himani", planet: "Himara", level: 13, stake },
@@ -92,9 +94,9 @@ describe("FightScreen", () => {
     await user.keyboard("{Escape}");
     await pauseTitle();
     await user.click(screen.getByRole("button", { name: "Turn sound off" }));
-    expect(stage.setMuted).toHaveBeenLastCalledWith(true);
+    expect(selectIsMuted(useSoundStore.getState())).toBe(true);
     expect(screen.getByRole("button", { name: "Turn sound on" })).toHaveFocus();
-    expect(localStorage.getItem("fight-sound")).toBe("off");
+    expect(localStorage.getItem("sound")).toContain('"isMusicOn":false,"areEffectsOn":false');
   });
 
   it("lists the hero's own powers", async () => {

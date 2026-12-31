@@ -1,17 +1,15 @@
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Dialog } from "@/components/ui/dialog";
+import { selectIsMuted, useSoundStore } from "@/stores/sound-store";
 import type { HeroId } from "@/types/hero";
 
 import type { PauseControls } from "../hooks/use-pause";
-import type { SoundSetting } from "../hooks/use-sound";
 import { MoveList } from "./move-list";
 
 /** Props for {@link PauseMenu}. */
 export interface PauseMenuProps {
   /** The result of `usePause`. */
   controls: PauseControls;
-  /** The result of `useSound`. */
-  sound: SoundSetting;
   /** The player's hero, for the list of moves. */
   heroId: HeroId;
   /** Called when the player gives up. */
@@ -24,8 +22,10 @@ export interface PauseMenuProps {
  * @param props - See {@link PauseMenuProps}.
  * @returns The dialogs.
  */
-export function PauseMenu({ controls, sound, heroId, onLeave }: PauseMenuProps) {
+export function PauseMenu({ controls, heroId, onLeave }: PauseMenuProps) {
   const { step, pause, resume, showMoves, askToLeave } = controls;
+  const isMuted = useSoundStore(selectIsMuted);
+  const toggleMute = useSoundStore((state) => state.toggleMute);
 
   return (
     <>
@@ -36,7 +36,7 @@ export function PauseMenu({ controls, sound, heroId, onLeave }: PauseMenuProps) 
         actions={[
           { label: "Resume", onSelect: resume },
           { label: "Moves", onSelect: showMoves },
-          { label: sound.isMuted ? "Turn sound on" : "Turn sound off", onSelect: sound.toggle },
+          { label: isMuted ? "Turn sound on" : "Turn sound off", onSelect: toggleMute },
           { label: "Leave fight", onSelect: askToLeave },
         ]}
       />

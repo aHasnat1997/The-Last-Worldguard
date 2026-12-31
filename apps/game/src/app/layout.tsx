@@ -1,6 +1,7 @@
 import { useLayoutEffect } from "react";
 import { Outlet } from "react-router";
 
+import { GameSound } from "@/app/game-sound";
 import { RouteAnnouncer } from "@/app/route-announcer";
 import { AsyncView } from "@/components/ui/async-view";
 import { useAsyncData } from "@/hooks/use-async-data";
@@ -27,6 +28,7 @@ export function Layout() {
         Turn your phone sideways for the best view.
       </p>
       <RouteAnnouncer />
+      <GameSound />
       <AsyncView state={balance}>{() => <Outlet />}</AsyncView>
     </div>
   );

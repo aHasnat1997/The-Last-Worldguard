@@ -1,9 +1,10 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router";
 import { beforeEach, describe, expect, it } from "vitest";
 
 import { selectGround, selectPlanetName, usePlayerStore } from "@/stores/player-store";
+import { selectIsMuted, useSoundStore } from "@/stores/sound-store";
 
 import { SettingsScreen } from "./settings-screen";
 
@@ -33,7 +34,7 @@ describe("SettingsScreen", () => {
     await user.click(screen.getByRole("button", { name: /Noctis/ }));
     expect(selectGround(player())).toBe("Noctis");
 
-    await user.click(screen.getByRole("tab", { name: "Planet look" }));
+    await user.click(screen.getByRole("tab", { name: "Look" }));
     await user.click(screen.getByRole("button", { name: /Frozen/ }));
     expect(player().planetLook).toBe("Himara");
   });
@@ -58,5 +59,14 @@ describe("SettingsScreen", () => {
     await user.click(screen.getByRole("button", { name: "Back to Verdara" }));
     expect(field).toHaveValue("Verdara");
     expect(player().planetName).toBeNull();
+  });
+
+  it("changes the volume and turns the sound off", async () => {
+    const user = userEvent.setup();
+    await user.click(screen.getByRole("tab", { name: "Sound" }));
+    fireEvent.change(screen.getByRole("slider", { name: "Music" }), { target: { value: "25" } });
+    expect(useSoundStore.getState().musicVolume).toBe(0.25);
+    await user.click(screen.getByRole("button", { name: "Turn sound off" }));
+    expect(selectIsMuted(useSoundStore.getState())).toBe(true);
   });
 });

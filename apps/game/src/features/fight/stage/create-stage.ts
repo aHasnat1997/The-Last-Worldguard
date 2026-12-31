@@ -4,6 +4,7 @@ import { getStatus } from "../engine/status";
 import { createMatch } from "../engine/match";
 import type { Control } from "../engine/types";
 import type { FightStatus } from "../types";
+import { calmMusic } from "@/lib/audio/mixer";
 import { LAST_GROUND } from "@/lib/data/grounds";
 import { wantsLessMotion } from "@/lib/motion";
 import type { Challenge, Outcome } from "@/types/match";
@@ -13,7 +14,7 @@ import { FightScene, type StageAssets } from "./fight-scene";
 import { loadGround } from "./grounds";
 import { createPlayerControls } from "./keyboard";
 import { loadFrameArt } from "../frames/frame-loader";
-import { createSounds } from "./sounds";
+import { createFightSounds, prepareFightSounds } from "./fight-sounds";
 
 /** More than two pixels per point costs speed and nobody sees it. */
 const MAX_DENSITY = 2;
@@ -34,8 +35,6 @@ export interface StageOptions {
 export interface Stage {
   /** Stops or continues the fight. */
   setPaused: (isPaused: boolean) => void;
-  /** Turns the sound off or on. */
-  setMuted: (isMuted: boolean) => void;
   /** Presses or releases a control, for buttons on the screen. */
   press: (control: Control, isHeld: boolean) => void;
   /** Ends everything and removes the picture. */
@@ -69,7 +68,7 @@ async function loadAssets({ player, opponent, grounds: places }: Challenge): Pro
  * @returns A function that starts the fight. Each call starts a new one.
  */
 export async function prepareStage(challenge: Challenge): Promise<StartStage> {
-  const assets = await loadAssets(challenge);
+  const [assets] = await Promise.all([loadAssets(challenge), prepareFightSounds(challenge)]);
   return (options) => startStage(challenge, assets, options);
 }
 
@@ -82,10 +81,11 @@ export async function prepareStage(challenge: Challenge): Promise<StartStage> {
  * @returns The running fight.
  */
 function startStage(
-  { player, opponent }: Challenge,
+  challenge: Challenge,
   assets: StageAssets,
   { parent, onStatus, onFinish }: StageOptions,
 ): Stage {
+  const { player, opponent } = challenge;
   const skill = SKILL.base + (opponent.level - player.level) * SKILL.perLevel;
   const match = createMatch({
     heroes: { left: player.heroId, right: opponent.heroId },
@@ -95,7 +95,7 @@ function startStage(
 
   let isPaused = false;
   let shown = "";
-  const sounds = createSounds();
+  const playSounds = createFightSounds(match, challenge);
   const controls = createPlayerControls(() => !isPaused);
   const scene = new FightScene({
     match,
@@ -103,7 +103,7 @@ function startStage(
     readControls: controls.read,
     isCalm: wantsLessMotion(),
     onStep: (events) => {
-      events.forEach(sounds.play);
+      playSounds(events);
       const status = getStatus(match);
       const text = JSON.stringify(status);
       if (text !== shown) {
@@ -140,13 +140,13 @@ function startStage(
       isPaused = value;
       controls.release();
       scene.setPaused(value);
+      calmMusic(value);
     },
-    setMuted: sounds.setMuted,
     press: controls.set,
     destroy: () => {
       observer.disconnect();
       controls.destroy();
-      sounds.destroy();
+      calmMusic(false);
       game.destroy(true);
     },
   };

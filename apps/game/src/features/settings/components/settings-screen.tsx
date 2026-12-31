@@ -13,6 +13,7 @@ import { selectGround, selectPlanetLook, usePlayerStore } from "@/stores/player-
 
 import { OptionGrid } from "./option-grid";
 import { PlanetNameForm } from "./planet-name-form";
+import { SoundPanel } from "./sound-panel";
 import { WorldPreview } from "./world-preview";
 
 const HEROES = HERO_IDS.map((id) => ({
@@ -98,7 +99,7 @@ export function SettingsScreen() {
               },
               {
                 id: "look",
-                label: "Planet look",
+                label: "Look",
                 content: (
                   <Panel text="This is how your planet looks from space.">
                     <OptionGrid
@@ -111,6 +112,7 @@ export function SettingsScreen() {
                   </Panel>
                 ),
               },
+              { id: "sound", label: "Sound", content: <SoundPanel onBack={goBack} /> },
             ]}
           />
           <footer className="mt-auto flex pt-4 short:sticky short:bottom-0 short:z-10 short:-mx-4 short:bg-panel short:px-4 short:py-1">

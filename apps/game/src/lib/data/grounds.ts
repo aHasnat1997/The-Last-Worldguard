@@ -1,3 +1,5 @@
+import type { SongName } from "@/lib/audio/sound-files";
+
 /** What floats in the air of a place. The fight decides how each one looks and moves. */
 export type AirName =
   | "fireflies"
@@ -23,8 +25,8 @@ export interface GroundSource {
 
 /** What tells one place from another. */
 interface GroundEntry extends Omit<GroundSource, "source"> {
-  /** The name of its pictures. */
-  file: string;
+  /** The name of its pictures and its music. */
+  file: Exclude<SongName, "theme">;
 }
 
 const PREVIEWS = import.meta.glob<string>("@/assets/grounds/previews/*.webp", {
@@ -104,6 +106,16 @@ export function getGroundPreview(planet: string): string {
  */
 export function getGroundTitle(planet: string): string {
   return findPicture(TITLES, getEntry(planet).file);
+}
+
+/**
+ * Finds the music of a planet's battleground.
+ *
+ * @param planet - The planet's name.
+ * @returns The song.
+ */
+export function getGroundMusic(planet: string): SongName {
+  return getEntry(planet).file;
 }
 
 /**
