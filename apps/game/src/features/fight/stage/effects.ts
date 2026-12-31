@@ -3,7 +3,7 @@ import type * as Phaser from "phaser";
 import { HERO_KITS } from "../engine/hero-kits";
 import type { HeroId } from "@/types/hero";
 
-import type { Point } from "./matrix";
+import type { Point } from "./point";
 import type { Sprites } from "./sprites";
 import { PARTICLES, STAGE_COLORS, THEMES } from "./themes";
 

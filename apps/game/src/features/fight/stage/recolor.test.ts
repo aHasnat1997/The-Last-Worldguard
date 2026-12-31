@@ -1,9 +1,9 @@
-import { CHARACTERS, FIRE } from "@The-Last-Worldguard/characters";
+import { DRAWN_HEROES, FIRE } from "@The-Last-Worldguard/characters";
 import { describe, expect, it } from "vitest";
 
 import { repaint } from "./recolor";
 
-const { colors } = CHARACTERS.surjo;
+const { colors } = DRAWN_HEROES.orun;
 const toPixel = (color: number, opacity = 255) =>
   new Uint8ClampedArray([color >> 16, (color >> 8) & 0xff, color & 0xff, opacity]);
 

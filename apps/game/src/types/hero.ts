@@ -1,15 +1,15 @@
 /** Identifies a playable avatar. Also used in the `/heroes/:heroId` route. */
 export type HeroId =
-  | "ronjoy"
-  | "himani"
-  | "bijoya"
-  | "kankal"
-  | "surjo"
-  | "dipti"
-  | "raktima"
-  | "timir"
+  | "orun"
+  | "gorath"
   | "chhaya"
-  | "jyoti";
+  | "kankal"
+  | "raktima"
+  | "himani"
+  | "timir"
+  | "aurelia"
+  | "kallista"
+  | "vesper";
 
 /** Which half of the screen a fighter occupies. Player 1 is on the left. */
 export type Side = "left" | "right";

@@ -1,0 +1,10 @@
+{
+  "projectile": {"x": 774, "y": 329, "width": 401, "height": 231, "scale": 1, "left": -200.5, "top": -115.5},
+  "impact": {"x": 1503, "y": 0, "width": 305, "height": 308, "scale": 1, "left": -152.5, "top": -154.0},
+  "trail": {"x": 1113, "y": 0, "width": 388, "height": 313, "scale": 1, "left": -194.0, "top": -156.5},
+  "aura": {"x": 415, "y": 0, "width": 329, "height": 314, "scale": 1, "left": -164.5, "top": -157.0},
+  "eruption": {"x": 746, "y": 0, "width": 365, "height": 314, "scale": 1, "left": -182.5, "top": -314},
+  "spirit": {"x": 0, "y": 329, "width": 380, "height": 242, "scale": 1, "left": -190.0, "top": -121.0},
+  "ring": {"x": 382, "y": 329, "width": 390, "height": 234, "scale": 1, "left": -195.0, "top": -117.0},
+  "ultimate": {"x": 0, "y": 0, "width": 413, "height": 327, "scale": 1, "left": -206.5, "top": -327}
+}

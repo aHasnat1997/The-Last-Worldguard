@@ -16,7 +16,7 @@ export interface ScreenHeaderProps {
  * @param props - See {@link ScreenHeaderProps}.
  * @returns The header.
  * @example
- * <ScreenHeader title="Zarok" subtitle="Home of Ronjoy, level 12" />
+ * <ScreenHeader title="Verdara" subtitle="Home of Orun, level 12" />
  */
 export function ScreenHeader({ title, subtitle, className }: ScreenHeaderProps) {
   return (

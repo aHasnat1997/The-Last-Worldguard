@@ -1,0 +1,34 @@
+Name: Shaman (final name TBD by Nexus)
+Replaces this hero, or is new: new — Character 01, first vertical slice
+Planet and element: TBD — suggested: spirit/earth planet, staff-orb power
+Who is this? (two sentences: strong, quick, proud, sad ...)
+  A heavy, patient Worldguard who fights with a spirit staff. Slow to
+  start, brutal once the orb lights up: launchers and ground slams.
+
+Ground line (y): 1490
+Joints (x, y):
+  neck: 475, 420
+  waist: 500, 750
+  front shoulder: 605, 500        back shoulder: 325, 500
+  front elbow: 625, 650           back elbow: 270, 665
+  front hip: 610, 885             back hip: 405, 875
+  front knee: 605, 1175           back knee: 375, 1155
+  front ankle: 575, 1420          back ankle: 355, 1420
+  hand on the weapon: 800, 655 (grip pivot 815, 655)
+  end of the weapon that strikes: 850, 195 (orb centre)
+
+Weapon: staff, held in the front hand. Handle painted complete under fist.
+Loose parts, and what they are made of:
+  headdress-back-feathers / headdress-front-feathers (stiff feather, spring lag)
+  mask-tassel-back / mask-tassel-front (cloth straps, spring lag)
+  loincloth-upper / loincloth-mid / loincloth-lower (cloth chain, 3 segments)
+  side-skirt-back / side-skirt-front (cloth)
+  belt-sash + belt-plate (cloth + stone ornament)
+  back-armband, forearm wraps, ankle wraps (cloth/ornament overlays)
+  staff-orb-glow, eye-glow (additive glow, pulse)
+Effect colors: dark edge #1E2B22, main #7FA88F, bright middle #FFF0B8
+Artist, and the license of the art: Nexus-supplied reference, redrawn
+  neutral pose with AI image tool 30 Dec 2026, parts cut and rigged by
+  Goku. Confirm commercial rights before release.
+Rig detail: 33 parts, see rig.json (hierarchy, pivots, limits, springs, IK).
+Animation: see animations.json and preview.html (playable rig test).

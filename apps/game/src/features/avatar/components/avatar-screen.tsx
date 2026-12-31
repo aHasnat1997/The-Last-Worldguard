@@ -18,7 +18,7 @@ export function AvatarScreen() {
   const state = useAsyncData(useCallback(() => fetchAvatar(heroId), [heroId]));
 
   return (
-    <GameScreen title="My avatar" backdrop="space" dimmed>
+    <GameScreen title="My avatar" backdrop="home" dimmed>
       <AsyncView state={state}>
         {(avatar, replace) => <AvatarView avatar={avatar} onChange={replace} />}
       </AsyncView>

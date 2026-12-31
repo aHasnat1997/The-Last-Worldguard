@@ -1,7 +1,7 @@
 import { PLANET_LOOKS, type PlanetLookId } from "@/lib/data/planet-looks";
 
 /** The pictures' own size. Reserves the right space before they load. */
-const PICTURE = { width: 800, height: 780 } as const;
+const PICTURE = { width: 800, height: 640 } as const;
 
 /** Props for {@link PlanetImage}. */
 export interface PlanetImageProps {
@@ -19,7 +19,7 @@ export interface PlanetImageProps {
  * @param props - See {@link PlanetImageProps}.
  * @returns The picture.
  * @example
- * <PlanetImage look="frozen" alt="" className="h-auto w-40" />
+ * <PlanetImage look="Himara" alt="" className="h-auto w-40" />
  */
 export function PlanetImage({ look, alt, className }: PlanetImageProps) {
   return (

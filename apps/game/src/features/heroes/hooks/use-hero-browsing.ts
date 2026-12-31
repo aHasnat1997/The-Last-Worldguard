@@ -27,7 +27,7 @@ export interface HeroBrowsing {
  * @param heroId - The hero on screen.
  * @returns The neighbors, the player's choice and the way back.
  * @example
- * const { previous, next, isChosen, choose, goBack } = useHeroBrowsing("ronjoy");
+ * const { previous, next, isChosen, choose, goBack } = useHeroBrowsing("orun");
  */
 export function useHeroBrowsing(heroId: HeroId): HeroBrowsing {
   const navigate = useNavigate();

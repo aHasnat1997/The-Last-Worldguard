@@ -1,29 +1,18 @@
 /**
- * Every character: pictures, joints, movements, and the effects of their hits.
+ * Every hero: pictures, drawings of their movements, and their effects.
  * It has only data, so the game decides how to draw it.
  *
  * @module characters
  */
-export { CHARACTERS, findCharacter, type CharacterId } from "./registry";
-export { EFFECT_HEIGHT, EFFECTS, type EffectId } from "./shared/effects";
+export { DRAWN_HEROES, SHARED_EFFECTS } from "./heroes";
+export { FIRE, type EffectColors } from "./heroes/colors";
 export {
-  PROJECTILE,
-  FIRE,
-  type Anchor,
-  type EffectCue,
-  type EffectColors,
-  type EffectCues,
-} from "./shared/effects/cues";
-export { GUARD_PLACE, IMPACT_HEIGHT, IMPACTS, type ImpactKind } from "./shared/impact";
-export { GOWN_TUCK } from "./shared/motion/hover";
-export { TEXTURE_SCALE } from "./shared/motion/legs";
-export type { Arm, Foot, Pose } from "./pose";
-export type { ArtSpec, JointSpec, Point, RigSpec, Role, SoftKind, SoftSpec } from "./rig-spec";
-export type {
-  AnimationDefinition,
-  AnimationEvent,
-  AnimationEventType,
-  AnimationName,
-  CharacterDefinition,
-  EffectDefinition,
-} from "./types";
+  SMALL_SHEET,
+  type Atlas,
+  type DrawnHero,
+  type Frame,
+  type OwnEffectName,
+  type PoseName,
+  type SharedEffectName,
+  type Spot,
+} from "./heroes/types";

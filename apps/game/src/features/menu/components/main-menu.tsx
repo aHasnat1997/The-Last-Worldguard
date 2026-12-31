@@ -1,60 +1,78 @@
-import logo from "@/assets/brand/logo.webp";
+// import logo from "@/assets/brand/logo.webp";
 import { GameScreen } from "@/components/game/game-screen";
 import { KeyHint } from "@/components/ui/key-hint";
+import { SlantedButton } from "@/components/ui/slanted-button";
 import { useMenuNavigation } from "@/hooks/use-menu-navigation";
+import { HERO_SUMMARIES } from "@/lib/data/heroes";
+import { selectPlanetName, usePlayerStore } from "@/stores/player-store";
 
-import { MAIN_ENTRIES, SUPPORT_ENTRIES } from "../data/menu-entries";
-import { HeroLineup } from "./hero-lineup";
+import { MENU_ENTRIES, PLAY_ENTRY } from "../data/menu-entries";
+import { HeroPoster } from "./hero-poster";
 import { MenuLink } from "./menu-link";
 
-/** The logo file's own size. Reserves the right space before it loads. */
-const LOGO = { width: 1520, height: 421 } as const;
+/** The picture's own size. Reserves the right space before it loads. */
+// const LOGO = { width: 900, height: 752 } as const;
 
 /**
- * The first screen of the game.
+ * The first screen of the game: the player's hero, and the way to everything.
  *
  * @returns The screen.
  */
 export function MainMenu() {
+  const { name, title } =
+    HERO_SUMMARIES[usePlayerStore((state) => state.heroId)];
+  const planetName = usePlayerStore(selectPlanetName);
   const { getItemProps } = useMenuNavigation({
-    count: MAIN_ENTRIES.length + SUPPORT_ENTRIES.length,
+    count: MENU_ENTRIES.length + 1,
+    orientation: "both",
   });
 
   return (
-    <GameScreen title="Main menu" backdrop="space" className="relative isolate flex-row">
-      <HeroLineup />
+    <GameScreen title="Main menu" className="max-w-none">
+      <HeroPoster />
+      <h1 className="sr-only">The Last Worldguard</h1>
+      {/* <h1 className="pointer-events-none absolute top-[14svh] left-12 w-[min(25vw,44svh)] max-md:left-6 max-md:portrait:top-[23svh] max-md:portrait:w-[38vw]">
+        <img src={logo} alt="The Last Worldguard" {...LOGO} draggable={false} className="h-auto w-full drop-shadow-[0_0_0.75rem_var(--color-ink)]" />
+      </h1> */}
       <nav
         aria-label="Main menu"
-        className="relative isolate flex w-85 shrink-0 flex-col pt-29.5 pb-9 pl-16.5 before:absolute before:-inset-y-5 before:right-0 before:left-10 before:-z-10 before:-skew-x-5 before:border-r-6 before:border-blood before:bg-panel max-sm:w-full short:pt-4 short:pb-3"
+        className="flex flex-1 flex-col px-12 pt-6 pb-9 max-md:px-6 short:pt-2 short:pb-4"
       >
-        {/* The fixed height keeps the entries below from jumping when none here is selected. */}
-        <ul className="flex min-h-78.5 flex-col gap-1.5">
-          {MAIN_ENTRIES.map((entry, index) => (
+        <ul className="flex flex-wrap justify-center gap-x-3 max-md:gap-x-0">
+          {MENU_ENTRIES.map((entry, index) => (
+            // The big button comes first for the keyboard, because most players want it.
             <MenuLink
               key={entry.to}
               entry={entry}
-              item={getItemProps(index)}
-              className="text-menu data-selected:mb-2 data-selected:pt-0.5 data-selected:pr-8.5 data-selected:pb-1 data-selected:text-menu-selected"
+              item={getItemProps(index + 1)}
             />
           ))}
         </ul>
-        <ul className="mt-6 -ml-4 flex flex-col gap-0.5 short:mt-0 short:-ml-8 short:flex-row short:gap-0">
-          {SUPPORT_ENTRIES.map((entry, index) => (
-            <MenuLink
-              key={entry.to}
-              entry={entry}
-              item={getItemProps(MAIN_ENTRIES.length + index)}
-              className="text-body text-muted"
-            />
-          ))}
-        </ul>
-        <KeyHint keyName="Enter" className="mt-auto pt-3 short:hidden">
-          Select
-        </KeyHint>
+        <div className="mt-auto flex flex-wrap items-end justify-between gap-6">
+          <section aria-label="Your hero" className="text-lift">
+            <h2 className="origin-bottom-left lettering text-hero text-accent-glow short:text-name">
+              {name}
+            </h2>
+            <p className="mt-1 text-body font-medium">{title}</p>
+            <p className="text-note font-medium text-muted">
+              Worldguard of {planetName}
+            </p>
+          </section>
+          <div className="flex items-center gap-5">
+            <KeyHint keyName="Enter" className="max-md:hidden short:hidden">
+              Select
+            </KeyHint>
+            <SlantedButton
+              {...getItemProps(0)}
+              size="xl"
+              to={PLAY_ENTRY.to}
+              className="px-12 text-menu data-selected:[--surface:var(--color-accent-light)]"
+            >
+              {PLAY_ENTRY.label}
+            </SlantedButton>
+          </div>
+        </div>
       </nav>
-      <h1 className="mt-auto ml-auto w-207 pr-17 pb-9 max-sm:hidden short:w-130 short:pr-6 short:pb-4">
-        <img src={logo} alt="The Last Worldguard" {...LOGO} className="h-auto w-full" />
-      </h1>
     </GameScreen>
   );
 }

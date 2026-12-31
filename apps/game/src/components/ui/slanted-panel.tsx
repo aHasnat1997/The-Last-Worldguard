@@ -7,7 +7,7 @@ const slantedPanel = cva("slant-surface px-6 pt-2 pb-2.5", {
   variants: {
     tone: {
       dark: "text-white [--surface:color-mix(in_srgb,var(--color-panel)_86%,transparent)]",
-      blood: "text-white [--surface:var(--color-blood)]",
+      blood: "text-white [--surface:var(--color-accent)]",
       steel: "text-white [--surface:var(--color-steel)]",
     },
   },

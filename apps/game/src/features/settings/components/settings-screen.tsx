@@ -9,7 +9,7 @@ import { Tabs } from "@/components/ui/tabs";
 import { getGroundPreview, GROUND_NAMES } from "@/lib/data/grounds";
 import { HERO_IDS, HERO_SUMMARIES } from "@/lib/data/heroes";
 import { PLANET_LOOK_IDS, PLANET_LOOKS } from "@/lib/data/planet-looks";
-import { selectGround, usePlayerStore } from "@/stores/player-store";
+import { selectGround, selectPlanetLook, usePlayerStore } from "@/stores/player-store";
 
 import { OptionGrid } from "./option-grid";
 import { PlanetNameForm } from "./planet-name-form";
@@ -30,7 +30,7 @@ const GROUNDS = GROUND_NAMES.map((id) => ({
 const LOOKS = PLANET_LOOK_IDS.map((id) => ({
   id,
   label: PLANET_LOOKS[id].name,
-  picture: <PlanetImage look={id} alt="" className="aspect-3/2 w-full object-contain p-2" />,
+  picture: <PlanetImage look={id} alt="" className="aspect-square w-full object-contain p-1" />,
 }));
 
 /**
@@ -45,13 +45,13 @@ export function SettingsScreen() {
   const [tab, setTab] = useState("hero");
   const heroId = usePlayerStore((player) => player.heroId);
   const ground = usePlayerStore(selectGround);
-  const look = usePlayerStore((player) => player.planetLook);
+  const look = usePlayerStore(selectPlanetLook);
   const chooseHero = usePlayerStore((player) => player.chooseHero);
   const chooseGround = usePlayerStore((player) => player.chooseGround);
   const choosePlanetLook = usePlayerStore((player) => player.choosePlanetLook);
 
   return (
-    <GameScreen title="Settings" backdrop="space" dimmed>
+    <GameScreen title="Settings" backdrop="home" dimmed>
       <div className="grid flex-1 sm:grid-cols-[2fr_3fr]">
         <WorldPreview />
         <div className="flex min-w-0 flex-col pt-7 pr-15 pb-5.5 pl-12.5 max-md:px-6 short:px-6 short:pt-3 short:pb-0">
@@ -69,7 +69,6 @@ export function SettingsScreen() {
                     <OptionGrid
                       label="Characters"
                       options={HEROES}
-                      columns={5}
                       chosenId={heroId}
                       onChoose={chooseHero}
                       onBack={goBack}
@@ -81,11 +80,10 @@ export function SettingsScreen() {
                 id: "ground",
                 label: "Ground",
                 content: (
-                  <Panel text="Round 1 is on the challenger’s ground. Round 2 is on yours.">
+                  <Panel text="Round 1 is on the other planet’s ground. Round 2 is on yours.">
                     <OptionGrid
                       label="Grounds"
                       options={GROUNDS}
-                      columns={5}
                       chosenId={ground}
                       onChoose={chooseGround}
                       onBack={goBack}
@@ -106,7 +104,6 @@ export function SettingsScreen() {
                     <OptionGrid
                       label="Planet looks"
                       options={LOOKS}
-                      columns={3}
                       chosenId={look}
                       onChoose={choosePlanetLook}
                       onBack={goBack}

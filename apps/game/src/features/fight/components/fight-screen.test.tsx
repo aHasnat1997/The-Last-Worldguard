@@ -48,11 +48,11 @@ describe("FightScreen", () => {
     vi.clearAllMocks();
     localStorage.clear();
     useMatchStore.getState().start({
-      player: { heroId: "ronjoy", planet: "Zarok", level: 12, stake },
-      opponent: { heroId: "himani", planet: "Nivara", level: 13, stake },
+      player: { heroId: "orun", planet: "Verdara", level: 12, stake },
+      opponent: { heroId: "himani", planet: "Himara", level: 13, stake },
       grounds: [
-        { planet: "Nivara", scenery: "Nivara" },
-        { planet: "Zarok", scenery: "Zarok" },
+        { planet: "Himara", scenery: "Himara" },
+        { planet: "Verdara", scenery: "Verdara" },
       ],
     });
   });
@@ -60,7 +60,7 @@ describe("FightScreen", () => {
   it("shows what the stage reports", async () => {
     await openFight();
     const getHealth = (name: string) => screen.getByRole("meter", { name: `${name}'s health` });
-    expect(getHealth("Ronjoy")).toHaveAttribute("aria-valuenow", "71");
+    expect(getHealth("Orun")).toHaveAttribute("aria-valuenow", "71");
     expect(getHealth("Himani")).toHaveAttribute("aria-valuenow", "38");
     expect(screen.getByRole("status")).toHaveTextContent("Fight!");
   });
@@ -103,7 +103,7 @@ describe("FightScreen", () => {
     await user.keyboard("{Escape}");
     await pauseTitle();
     await user.click(screen.getByRole("button", { name: "Moves" }));
-    expect(await screen.findByText("Ember shot")).toBeInTheDocument();
+    expect(await screen.findByText("Sunseed")).toBeInTheDocument();
   });
 
   it("ends when the stage decides the fight", async () => {
@@ -116,6 +116,6 @@ describe("FightScreen", () => {
   it("explains itself without a fight", () => {
     useMatchStore.setState({ challenge: null });
     render(<FightScreen />, { wrapper: MemoryRouter });
-    expect(screen.getByRole("link", { name: "See the challenge" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Choose a planet" })).toBeInTheDocument();
   });
 });

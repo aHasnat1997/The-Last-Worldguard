@@ -27,10 +27,10 @@ describe("HowToFightScreen", () => {
 
   it("shows the powers of the chosen hero", async () => {
     const user = open();
-    expect(screen.getByText("Ember shot")).toBeInTheDocument();
-    await user.click(screen.getByRole("tab", { name: "Bijoya" }));
-    expect(screen.getByText("Spark bolt")).toBeInTheDocument();
-    expect(screen.queryByText("Ember shot")).not.toBeInTheDocument();
+    expect(screen.getByText("Sunseed")).toBeInTheDocument();
+    await user.click(screen.getByRole("tab", { name: "Kallista" }));
+    expect(screen.getByText("Thunder spear")).toBeInTheDocument();
+    expect(screen.queryByText("Sunseed")).not.toBeInTheDocument();
   });
 
   it("goes back with Esc", async () => {

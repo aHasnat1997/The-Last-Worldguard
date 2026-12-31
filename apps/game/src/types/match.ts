@@ -21,13 +21,13 @@ export interface Battleground {
   scenery: string;
 }
 
-/** Another planet's request to fight. */
+/** Two planets that are about to fight. */
 export interface Challenge {
   /** The player's side. */
   player: Contender;
-  /** The planet that sent the challenge. */
+  /** The other planet. */
   opponent: Contender;
-  /** The place of each round, starting with the challenger's. */
+  /** The place of each round, starting with the opponent's. */
   grounds: readonly Battleground[];
 }
 

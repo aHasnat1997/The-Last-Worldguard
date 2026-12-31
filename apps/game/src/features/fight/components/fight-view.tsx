@@ -2,6 +2,7 @@ import { useEffect, useEffectEvent } from "react";
 
 import { KeyHint } from "@/components/ui/key-hint";
 import { useMenuNavigation } from "@/hooks/use-menu-navigation";
+import { LAST_GROUND } from "@/lib/data/grounds";
 import { HERO_SUMMARIES } from "@/lib/data/heroes";
 import { useMatchStore } from "@/stores/match-store";
 import type { Challenge } from "@/types/match";
@@ -18,8 +19,6 @@ import { PowerMeter } from "./power-meter";
 import { RoundTimer } from "./round-timer";
 import { TouchControls } from "./touch-controls";
 
-/** Where a third round is fought, when both have won one. */
-const LAST_GROUND = "Broken moon";
 const KEY_HINTS = [
   { keyName: "Q, W", action: "Punch" },
   { keyName: "A, S", action: "Kick" },

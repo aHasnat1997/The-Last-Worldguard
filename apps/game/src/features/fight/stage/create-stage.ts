@@ -4,14 +4,15 @@ import { getStatus } from "../engine/status";
 import { createMatch } from "../engine/match";
 import type { Control } from "../engine/types";
 import type { FightStatus } from "../types";
+import { LAST_GROUND } from "@/lib/data/grounds";
+import { wantsLessMotion } from "@/lib/motion";
 import type { Challenge, Outcome } from "@/types/match";
 
 import { drawEffects } from "./effect-art";
 import { FightScene, type StageAssets } from "./fight-scene";
 import { loadGround } from "./grounds";
 import { createPlayerControls } from "./keyboard";
-import { loadRig } from "./rig-loader";
-import { loadEffectSheets } from "./sheet-effects";
+import { loadFrameArt } from "../frames/frame-loader";
 import { createSounds } from "./sounds";
 
 /** More than two pixels per point costs speed and nobody sees it. */
@@ -51,15 +52,14 @@ export type StartStage = (options: StageOptions) => Stage;
  * @returns The pictures.
  */
 async function loadAssets({ player, opponent, grounds: places }: Challenge): Promise<StageAssets> {
-  const [left, right, effects, sheets, ...grounds] = await Promise.all([
-    loadRig(player.heroId),
-    loadRig(opponent.heroId),
+  const [left, right, effects, ...grounds] = await Promise.all([
+    loadFrameArt(player.heroId),
+    loadFrameArt(opponent.heroId),
     drawEffects([player.heroId, opponent.heroId]),
-    loadEffectSheets([player.heroId, opponent.heroId]),
     ...places.map(({ scenery }) => loadGround(scenery)),
-    loadGround(),
+    loadGround(LAST_GROUND),
   ]);
-  return { rigs: { left, right }, effects, sheets, grounds };
+  return { heroes: { left, right }, effects, grounds };
 }
 
 /**
@@ -101,7 +101,7 @@ function startStage(
     match,
     assets,
     readControls: controls.read,
-    isCalm: window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+    isCalm: wantsLessMotion(),
     onStep: (events) => {
       events.forEach(sounds.play);
       const status = getStatus(match);

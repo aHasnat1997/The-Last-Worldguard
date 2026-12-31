@@ -69,17 +69,16 @@ export function repaint(data: Uint8ClampedArray, colors: EffectColors): void {
  * Copies a sheet in other colors.
  *
  * @param image - The sheet.
- * @param colors - The new colors, or null to keep the old ones.
+ * @param colors - The new colors.
  * @returns The copy.
  */
-export function recolor(image: HTMLImageElement, colors: EffectColors | null): HTMLCanvasElement {
+export function recolor(image: HTMLImageElement, colors: EffectColors): HTMLCanvasElement {
   const canvas = document.createElement("canvas");
   canvas.width = image.width;
   canvas.height = image.height;
   const context = canvas.getContext("2d");
   if (!context) return canvas;
   context.drawImage(image, 0, 0);
-  if (!colors || colors === FIRE) return canvas;
   const picture = context.getImageData(0, 0, canvas.width, canvas.height);
   repaint(picture.data, colors);
   context.putImageData(picture, 0, 0);

@@ -5,7 +5,7 @@ import { createMatch, stepMatch } from "./match";
 import { getStatus } from "./status";
 
 const newMatch = () =>
-  createMatch({ heroes: { left: "ronjoy", right: "himani" }, skill: 0, seed: 1 });
+  createMatch({ heroes: { left: "gorath", right: "himani" }, skill: 0, seed: 1 });
 
 describe("getStatus", () => {
   it("announces the round and then the start", () => {

@@ -28,16 +28,17 @@ export function HowToFightScreen() {
       title="How to fight"
       backdrop="space"
       dimmed
-      className="px-15 pt-7 pb-4 max-md:px-6 short:pt-4 short:pb-2"
+      className="px-15 pt-6 pb-4 max-md:px-6 short:pt-4 short:pb-2"
     >
       <ScreenHeader title="How to fight" subtitle="Win two rounds to win the fight" />
-      <div className="my-4 grid gap-4 sm:grid-cols-[1.35fr_1fr]">
+      <div className="my-2.5 grid gap-4 sm:grid-cols-[1.35fr_1fr]">
         <SlantedPanel className="px-9 py-3 max-md:px-6 sm:col-span-2">
           <ControlsGuide />
         </SlantedPanel>
         <Section title="Powers">
           <Tabs
             label="Hero"
+            isDense
             activeId={heroId}
             onChange={setHeroId}
             items={HERO_IDS.map((id) => ({

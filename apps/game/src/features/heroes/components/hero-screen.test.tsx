@@ -25,32 +25,32 @@ describe("HeroScreen", () => {
     open("/heroes/himani");
     expect(await screen.findByRole("heading", { level: 1, name: "Himani" })).toBeInTheDocument();
     expect(screen.getByText("Long reach, control")).toBeInTheDocument();
-    expect(screen.getByText("Ears that hear snow")).toBeInTheDocument();
+    expect(screen.getByText("The crown of ice")).toBeInTheDocument();
   });
 
   it("goes round the heroes with the arrow keys, then back where the player came from", async () => {
     const { router, user } = open("/avatar");
-    await router.navigate("/heroes/ronjoy");
-    await screen.findByRole("heading", { name: "Ronjoy" });
+    await router.navigate("/heroes/orun");
+    await screen.findByRole("heading", { name: "Orun" });
 
     await user.keyboard("{ArrowRight}");
-    await screen.findByRole("heading", { name: "Himani" });
+    await screen.findByRole("heading", { name: "Gorath" });
     await user.keyboard("{ArrowLeft}{ArrowLeft}");
-    await screen.findByRole("heading", { name: "Jyoti" });
+    await screen.findByRole("heading", { name: "Sister Vesper" });
 
     await user.keyboard("{Escape}");
     expect(await screen.findByText("Avatar")).toBeInTheDocument();
   });
 
   it("keeps the focus on the arrow link while heroes change", async () => {
-    const { user } = open("/heroes/ronjoy");
-    await user.click(await screen.findByRole("link", { name: /Himani/ }));
-    await screen.findByRole("heading", { name: "Himani" });
-    expect(screen.getByRole("link", { name: /Bijoya/ })).toHaveFocus();
+    const { user } = open("/heroes/orun");
+    await user.click(await screen.findByRole("link", { name: /Gorath/ }));
+    await screen.findByRole("heading", { name: "Gorath" });
+    expect(screen.getByRole("link", { name: /Chhaya/ })).toHaveFocus();
   });
 
   it("goes to the main menu when the link was opened directly", async () => {
-    const { user } = open("/heroes/ronjoy");
+    const { user } = open("/heroes/orun");
     await user.keyboard("{ArrowRight}{Escape}");
     expect(await screen.findByText("Main menu")).toBeInTheDocument();
   });

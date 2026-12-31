@@ -3,7 +3,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { Action, type ActionProps } from "@/components/ui/action";
 import { cn } from "@/lib/utils";
 
-/** Gray instead of red while selected: red promises that Enter will work. */
+/** Gray instead of the hero's color while selected: that color promises that Enter will work. */
 const DISABLED = [
   "data-disabled:cursor-not-allowed data-disabled:text-muted data-disabled:[--surface:var(--color-panel)]",
   "data-disabled:data-selected:text-white data-disabled:data-selected:[--surface:var(--color-steel)]",
@@ -19,15 +19,15 @@ const slantedButton = cva(
     variants: {
       variant: {
         primary:
-          "text-white [--surface:var(--color-blood)] hover:[--surface:var(--color-blood-light)] active:[--surface:var(--color-blood-dark)]",
+          "text-white [--surface:var(--color-accent)] hover:[--surface:var(--color-accent-light)] active:[--surface:var(--color-accent-dark)]",
         secondary:
           "text-white [--surface:var(--color-steel)] hover:[--surface:var(--color-ash)] active:[--surface:var(--color-ink)]",
         danger:
           "text-ink [--surface:var(--color-brass)] hover:[--surface:var(--color-brass-light)] active:[--surface:var(--color-white)]",
         panel:
-          "text-white [--surface:color-mix(in_srgb,var(--color-panel)_86%,transparent)] hover:[--surface:var(--color-iron)] active:[--surface:var(--color-ink)] data-selected:[--surface:var(--color-blood)]",
+          "text-white [--surface:color-mix(in_srgb,var(--color-panel)_86%,transparent)] hover:[--surface:var(--color-iron)] active:[--surface:var(--color-ink)] data-selected:[--surface:var(--color-accent)]",
         ghost:
-          "text-white [--surface:transparent] hover:text-brass-light active:text-brass data-selected:text-white data-selected:[--surface:var(--color-blood)]",
+          "text-white [--surface:transparent] hover:text-brass-light active:text-brass data-selected:text-white data-selected:[--surface:var(--color-accent)]",
       },
       size: {
         md: "px-6 py-2.25 text-body font-extrabold uppercase",
@@ -56,7 +56,7 @@ export interface SlantedButtonProps extends ActionProps, VariantProps<typeof sla
  * @param props - See {@link SlantedButtonProps}.
  * @returns The button or link.
  * @example
- * <SlantedButton size="lg" to="/challenge">Challenge a planet</SlantedButton>
+ * <SlantedButton size="lg" to="/battle">Challenge a planet</SlantedButton>
  * <SlantedButton disabledReason="Need 150 more money">Upgrade</SlantedButton>
  */
 export function SlantedButton({

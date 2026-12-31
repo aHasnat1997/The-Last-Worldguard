@@ -4,10 +4,10 @@ import { Layout } from "@/app/layout";
 import { ComingSoon } from "@/components/game/coming-soon";
 import { MessageScreen } from "@/components/game/message-screen";
 import { AvatarScreen } from "@/features/avatar";
-import { ChallengeScreen } from "@/features/challenge";
+import { BattleScreen, VersusScreen } from "@/features/battle";
 import { FightScreen, HowToFightScreen } from "@/features/fight";
 import { HeroScreen } from "@/features/heroes";
-import { MainMenu } from "@/features/menu";
+import { MainMenu, ModeScreen } from "@/features/menu";
 import { PlanetScreen } from "@/features/planet";
 import { ResultScreen } from "@/features/result";
 import { SettingsScreen } from "@/features/settings";
@@ -23,7 +23,9 @@ export const router = createBrowserRouter([
       { index: true, element: <MainMenu /> },
       { path: "planet", element: <PlanetScreen /> },
       { path: "avatar", element: <AvatarScreen /> },
-      { path: "challenge", element: <ChallengeScreen /> },
+      { path: "play", element: <ModeScreen /> },
+      { path: "battle", element: <BattleScreen /> },
+      { path: "battle/:heroId", element: <VersusScreen /> },
       { path: "fight", element: <FightScreen /> },
       { path: "result", element: <ResultScreen /> },
       { path: "heroes/:heroId", element: <HeroScreen /> },

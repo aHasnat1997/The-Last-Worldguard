@@ -33,12 +33,13 @@ export function ResultView({ challenge, outcome }: ResultViewProps) {
   const hasWon = outcome === "won";
   const { player, opponent } = challenge;
   const winner = HERO_SUMMARIES[hasWon ? player.heroId : opponent.heroId];
+  const rematch = `/battle/${opponent.heroId}`;
   const navigate = useNavigate();
   const progress = useAsyncData(useCallback(() => fetchProgress(outcome), [outcome]));
   const { getItemProps } = useMenuNavigation({
     count: 1,
     onBack: () => void navigate("/planet"),
-    shortcuts: { r: () => void navigate("/challenge") },
+    shortcuts: { r: () => void navigate(rematch) },
   });
 
   return (
@@ -58,7 +59,7 @@ export function ResultView({ challenge, outcome }: ResultViewProps) {
           <SlantedButton {...getItemProps(0)} size="lg" to="/planet">
             Return to {player.planet}
           </SlantedButton>
-          <KeyHint keyName="R" to="/challenge">
+          <KeyHint keyName="R" to={rematch}>
             Rematch
           </KeyHint>
         </footer>
@@ -69,7 +70,9 @@ export function ResultView({ challenge, outcome }: ResultViewProps) {
         titleAs="p"
         caption={hasWon ? `${player.planet} will eat tonight` : `${opponent.planet} takes both stakes`}
         closeUp
-      />
+      >
+        <p className="w-full px-4 text-note font-medium text-brass-light short:hidden">“{winner.quote}”</p>
+      </HeroShowcase>
     </div>
   );
 }

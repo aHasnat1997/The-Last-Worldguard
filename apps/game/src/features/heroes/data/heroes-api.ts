@@ -4,183 +4,164 @@ import type { Hero } from "../types";
 
 /** Mock data. */
 const HEROES: Readonly<Record<HeroId, Hero>> = {
-  ronjoy: {
-    id: "ronjoy",
-    artist: "Ev Ganin",
-    tagline: "The last wall of Zarok",
+  orun: {
+    id: "orun",
     story:
-      "He held the gate of Zarok alone for nine nights. The fire he lit to see by has never gone out.",
+      "The jungle was silent until he asked it a question. It has answered him every night since, and it is not always kind.",
     traits: [
-      { label: "Power", value: "Fire" },
-      { label: "Style", value: "Steady, heavy swings" },
-      { label: "Build", value: "Broad and planted" },
-      { label: "Wears", value: "Bronze helm, torn cloak" },
-    ],
-    palette: ["#16110f", "#3b3a35", "#8c6a45", "#8e1f24", "#d9561f", "#f0a93c"],
-    details: [
-      { caption: "Crested helm", crop: { left: -86, top: -7, width: 308 } },
-      { caption: "Glaive of the gate", crop: { left: -155, top: -271, width: 280 } },
-    ],
-  },
-  himani: {
-    id: "himani",
-    artist: "Ev Ganin",
-    tagline: "The silence of Nivara",
-    story:
-      "She walked into the glacier as a queen and came out as its voice. Snow falls where she looks.",
-    traits: [
-      { label: "Power", value: "Ice" },
-      { label: "Style", value: "Long reach, control" },
-      { label: "Build", value: "Tall and gliding" },
-      { label: "Wears", value: "Plate gown, red crosses" },
-    ],
-    palette: ["#101216", "#4b5058", "#a9b2b8", "#e8f3f7", "#b41f28", "#a9ccdb"],
-    details: [
-      { caption: "Ears that hear snow", crop: { left: -165, top: -22, width: 370 } },
-      { caption: "Shield of the old order", crop: { left: -110, top: -69, width: 343 } },
-    ],
-  },
-  bijoya: {
-    id: "bijoya",
-    artist: "Ev Ganin",
-    tagline: "The spear of Tarshan",
-    story:
-      "Tarshan has not seen sunlight in years. She throws the lightning back at the sky until it opens.",
-    traits: [
-      { label: "Power", value: "Storm" },
-      { label: "Style", value: "Fast, many small hits" },
-      { label: "Build", value: "Light and quick" },
-      { label: "Wears", value: "War helm, round shield" },
-    ],
-    palette: ["#1c1a18", "#4a4640", "#a9835a", "#7c2528", "#6d6aa6", "#e2bb52"],
-    details: [
-      { caption: "Red war crest", crop: { left: -70, top: -6, width: 265 } },
-      { caption: "Shield of the plains", crop: { left: -18, top: -148, width: 265 } },
-    ],
-  },
-  kankal: {
-    id: "kankal",
-    artist: "Ev Ganin",
-    tagline: "The reaper of Ossar",
-    story:
-      "On Ossar the dead do not rest, they queue. He keeps the line moving with one very large knife.",
-    traits: [
-      { label: "Power", value: "Bone" },
-      { label: "Style", value: "Slow, heavy hits" },
-      { label: "Build", value: "Huge and hunched" },
-      { label: "Wears", value: "Skulls of old kings" },
-    ],
-    palette: ["#1b1817", "#4d4a49", "#7a332b", "#a5834f", "#d9d6d3", "#f7efdc"],
-    details: [
-      { caption: "The bone mask", crop: { left: -166, top: -24, width: 401 } },
-      { caption: "A knife for harvests", crop: { left: -34, top: -145, width: 196 } },
-    ],
-  },
-  surjo: {
-    id: "surjo",
-    artist: "Ev Ganin",
-    tagline: "The noon of Solkai",
-    story:
-      "He carries a piece of his sun on a pole, because the rest of it is dying. It still answers him.",
-    traits: [
-      { label: "Power", value: "Sun" },
-      { label: "Style", value: "Reach and light" },
+      { label: "Power", value: "Spirit" },
+      { label: "Style", value: "Long staff, calm steps" },
       { label: "Build", value: "Strong and upright" },
-      { label: "Wears", value: "Bird mask, black feathers" },
+      { label: "Wears", value: "Eclipse crown, bone mask" },
     ],
-    palette: ["#17191b", "#4c5a5b", "#a07a4c", "#3f4a30", "#7fb0a4", "#fff3a0"],
+    palette: ["#12140f", "#1f4a2e", "#7a4a22", "#b9975a", "#ffd76a", "#fff3b0"],
     details: [
-      { caption: "Mask of the first bird", crop: { left: -53, top: -12, width: 223 } },
-      { caption: "A sun on a staff", crop: { left: -263, top: -31, width: 426 } },
+      { caption: "The eclipse crown", crop: { left: -66, top: -4, width: 330 } },
+      { caption: "A sun in rings of stone", crop: { left: -332, top: -99, width: 520 } },
     ],
   },
-  dipti: {
-    id: "dipti",
-    artist: "Drakonverse",
-    tagline: "The lamp of Aurel",
+  gorath: {
+    id: "gorath",
     story:
-      "When Aurel went dark she held out her hand and asked for a light. One came, and it has followed her since.",
+      "Agnis judges its kings by fire. Gorath carries out the sentence, and he has never needed a second swing.",
     traits: [
-      { label: "Power", value: "Light" },
-      { label: "Style", value: "Calm, strikes from afar" },
-      { label: "Build", value: "Tall and poised" },
-      { label: "Wears", value: "Green hood, long cloak" },
+      { label: "Power", value: "Magma" },
+      { label: "Style", value: "Heavy, final swings" },
+      { label: "Build", value: "A walking furnace" },
+      { label: "Wears", value: "Obsidian horns, ember cape" },
     ],
-    palette: ["#17130f", "#4d5449", "#6f776a", "#5d3a22", "#d8c7a4", "#fff6cf"],
+    palette: ["#0f0c0b", "#2b2523", "#5a1f16", "#a32a1c", "#ff4d1c", "#ffb14a"],
     details: [
-      { caption: "Hood of the vow", crop: { left: -92, top: -47, width: 334 } },
-      { caption: "Light without a lamp", crop: { left: -183, top: -4, width: 365 } },
-    ],
-  },
-  raktima: {
-    id: "raktima",
-    artist: "Ev Ganin",
-    tagline: "The storm of Karvos",
-    story:
-      "Karvos chained her to its core to keep it turning. She broke free and kept the chains.",
-    traits: [
-      { label: "Power", value: "Blood" },
-      { label: "Style", value: "Whips from far away" },
-      { label: "Build", value: "Lean and spiked" },
-      { label: "Wears", value: "Chains, crimson silk" },
-    ],
-    palette: ["#151313", "#4a4845", "#8d938f", "#7a342c", "#b8402f", "#e6efd8"],
-    details: [
-      { caption: "Eyes like embers", crop: { left: -154, top: -24, width: 362 } },
-      { caption: "Cuffs of Karvos", crop: { left: -69, top: -185, width: 362 } },
-    ],
-  },
-  timir: {
-    id: "timir",
-    artist: "Ev Ganin",
-    tagline: "The curse of Umbra",
-    story:
-      "He made a bargain so that Umbra could keep its night sky. The cape came with the bargain.",
-    traits: [
-      { label: "Power", value: "Hex" },
-      { label: "Style", value: "Rushes and brawls" },
-      { label: "Build", value: "Heavy and spiked" },
-      { label: "Wears", value: "A cape that bites" },
-    ],
-    palette: ["#141313", "#3f3b39", "#7d7a78", "#5f2f2a", "#8e3b33", "#f2a31c"],
-    details: [
-      { caption: "The marked face", crop: { left: -105, top: -19, width: 272 } },
-      { caption: "Belt of the bargain", crop: { left: -194, top: -218, width: 408 } },
+      { caption: "Horns of obsidian", crop: { left: -90, top: 0, width: 360 } },
+      { caption: "The great axe", crop: { left: -10, top: -255, width: 270 } },
     ],
   },
   chhaya: {
     id: "chhaya",
-    tagline: "The hush of Nox",
     story:
-      "Nobody on Nox has seen her arrive. They only notice that the room has become quiet.",
+      "Nobody has ever seen her arrive. They only notice that the stars went out one by one, and that the room has become quiet.",
     traits: [
       { label: "Power", value: "Shadow" },
       { label: "Style", value: "Glides in, cuts, is gone" },
-      { label: "Build", value: "Smoke below the belt" },
-      { label: "Wears", value: "A robe older than Nox" },
+      { label: "Build", value: "Tall, with no feet to hear" },
+      { label: "Wears", value: "A veil, a crown like the moon" },
     ],
-    palette: ["#0c0c0a", "#2f2e2b", "#4a4942", "#6b6a5c", "#5a4a2c", "#e6efc0"],
+    palette: ["#0b0a12", "#1e1730", "#3f2a63", "#6d46b0", "#b18cff", "#e9ddff"],
     details: [
-      { caption: "Two pale lights", crop: { left: -108, top: -12, width: 330 } },
-      { caption: "The long scythe", crop: { left: -100, top: -141, width: 173 } },
+      { caption: "The moon crown", crop: { left: -140, top: 0, width: 345 } },
+      { caption: "Two sickles, one chain", crop: { left: -63, top: -250, width: 345 } },
     ],
   },
-  jyoti: {
-    id: "jyoti",
-    artist: "Ev Ganin",
-    tagline: "The wrath of Elyra",
+  kankal: {
+    id: "kankal",
     story:
-      "Elyra prayed for mercy and was sent her. She has not decided yet whether that is the same thing.",
+      "They buried him with the sun he worshipped. It kept him warm for a thousand years, and then it woke him up.",
     traits: [
-      { label: "Power", value: "Halo" },
+      { label: "Power", value: "Bone" },
+      { label: "Style", value: "Slow, heavy cuts" },
+      { label: "Build", value: "Huge, and hollow" },
+      { label: "Wears", value: "Skulls of old beasts" },
+    ],
+    palette: ["#17110d", "#4a3626", "#7d2f1c", "#b89a6a", "#e6d9ba", "#ff7a1c"],
+    details: [
+      { caption: "Antlers of the first hunt", crop: { left: -118, top: 0, width: 314 } },
+      { caption: "A sun in the blade", crop: { left: -193, top: -207, width: 345 } },
+    ],
+  },
+  raktima: {
+    id: "raktima",
+    story:
+      "Every thorn in her crown was a promise somebody broke. She remembers all of them, and she has room for more.",
+    traits: [
+      { label: "Power", value: "Blood" },
+      { label: "Style", value: "Whips from far away" },
+      { label: "Build", value: "Lean and sharp" },
+      { label: "Wears", value: "Red crystal, dark iron" },
+    ],
+    palette: ["#120b0d", "#3a2227", "#6b1420", "#a8182b", "#ff3355", "#f3d3c7"],
+    details: [
+      { caption: "The crown of thorns", crop: { left: -150, top: 0, width: 345 } },
+      { caption: "A heart of crystal", crop: { left: -177, top: -127, width: 398 } },
+    ],
+  },
+  himani: {
+    id: "himani",
+    story:
+      "She went into the glacier as a queen and came out as its voice. Snow falls wherever she looks.",
+    traits: [
+      { label: "Power", value: "Ice" },
+      { label: "Style", value: "Long reach, control" },
+      { label: "Build", value: "Tall and unhurried" },
+      { label: "Wears", value: "Fur cloak, crown of ice" },
+    ],
+    palette: ["#0f1a33", "#1f3f7a", "#4d8fc4", "#7fe7ff", "#c9d6e6", "#f4f8fc"],
+    details: [
+      { caption: "The crown of ice", crop: { left: -140, top: -22, width: 345 } },
+      { caption: "Cut from a glacier", crop: { left: -213, top: -203, width: 345 } },
+    ],
+  },
+  timir: {
+    id: "timir",
+    story:
+      "He looked into the dark for so long that it took his place. The armor still remembers how to fight.",
+    traits: [
+      { label: "Power", value: "Void" },
+      { label: "Style", value: "Rushes and brawls" },
+      { label: "Build", value: "Heavy, plated, silent" },
+      { label: "Wears", value: "Black plate, a broken ring" },
+    ],
+    palette: ["#08070d", "#17142a", "#2b2160", "#4d2fb0", "#8a55ff", "#d9ccff"],
+    details: [
+      { caption: "One line of light", crop: { left: -130, top: -17, width: 345 } },
+      { caption: "The wheel of void", crop: { left: -207, top: -267, width: 345 } },
+    ],
+  },
+  aurelia: {
+    id: "aurelia",
+    story:
+      "Her people prayed for mercy and were sent her. She has not decided yet whether that is the same thing.",
+    traits: [
+      { label: "Power", value: "Light" },
       { label: "Style", value: "Great reach, great patience" },
       { label: "Build", value: "Winged and weightless" },
-      { label: "Wears", value: "White hood, broken plate" },
+      { label: "Wears", value: "White hood, broken halo" },
     ],
-    palette: ["#1d1c1b", "#5d625f", "#8f8674", "#a9b5b4", "#dfe0c8", "#fbfff4"],
+    palette: ["#5a4a30", "#a88a52", "#d8c08a", "#ffd45c", "#efe6d2", "#fffbe8"],
     details: [
-      { caption: "No face, only light", crop: { left: -90, top: -45, width: 253 } },
-      { caption: "Wings of Elyra", crop: { left: 5, top: -50, width: 190 } },
+      { caption: "No face, only light", crop: { left: -173, top: -34, width: 345 } },
+      { caption: "Four white wings", crop: { left: -45, top: -10, width: 272 } },
+    ],
+  },
+  kallista: {
+    id: "kallista",
+    story:
+      "The sky above her city never clears. She throws the lightning back until it does.",
+    traits: [
+      { label: "Power", value: "Storm" },
+      { label: "Style", value: "Fast, many small hits" },
+      { label: "Build", value: "Light and quick" },
+      { label: "Wears", value: "Bronze, and a bolt for a crest" },
+    ],
+    palette: ["#1d1a22", "#3c3a52", "#6b3f22", "#a9713a", "#ffe14d", "#f4ead2"],
+    details: [
+      { caption: "The bolt she caught", crop: { left: -109, top: -4, width: 323 } },
+      { caption: "Shield of the spiral wind", crop: { left: -39, top: -204, width: 323 } },
+    ],
+  },
+  vesper: {
+    id: "vesper",
+    story:
+      "When the last bell rang, everybody left. She stayed to carry it, in case somebody still needs to hear it.",
+    traits: [
+      { label: "Power", value: "Faith" },
+      { label: "Style", value: "Calm, heavy, certain" },
+      { label: "Build", value: "Upright under a great weight" },
+      { label: "Wears", value: "A dark veil, a ring of bells" },
+    ],
+    palette: ["#15141a", "#34323d", "#6e5a34", "#b8934a", "#e8dcc0", "#fff0b8"],
+    details: [
+      { caption: "A veil and small bells", crop: { left: -123, top: -13, width: 345 } },
+      { caption: "The bell hammer", crop: { left: -200, top: -79, width: 323 } },
     ],
   },
 };

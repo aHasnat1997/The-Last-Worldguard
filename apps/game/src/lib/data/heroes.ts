@@ -1,3 +1,4 @@
+import type { PlanetLookId } from "@/lib/data/planet-looks";
 import type { HeroId, PowerId } from "@/types/hero";
 
 /** What the interface needs to name a hero. */
@@ -6,8 +7,12 @@ export interface HeroSummary {
   id: HeroId;
   /** The hero's display name. */
   name: string;
+  /** What the galaxy calls them, such as "Queen of the Unlit". */
+  title: string;
+  /** What is said when they win. */
+  quote: string;
   /** The planet the hero protects. */
-  planet: string;
+  planet: PlanetLookId;
   /** What the hero fights with, such as "Fire". */
   element: string;
   /** The names of the hero's powers. */
@@ -16,90 +21,110 @@ export interface HeroSummary {
 
 /** Names never change during a session, so they are available without loading. */
 export const HERO_SUMMARIES: Readonly<Record<HeroId, HeroSummary>> = {
-  ronjoy: {
-    id: "ronjoy",
-    name: "Ronjoy",
-    planet: "Zarok",
-    element: "Fire",
-    powers: { shot: "Ember shot", rush: "Comet rush", rising: "Rising flare", super: "Zarok burning" },
+  orun: {
+    id: "orun",
+    name: "Orun",
+    title: "The First Shaman",
+    quote: "The forest remembers every debt.",
+    planet: "Verdara",
+    element: "Spirit",
+    powers: { shot: "Sunseed", rush: "Feather step", rising: "Waking roots", super: "Breath of Verdara" },
   },
-  himani: {
-    id: "himani",
-    name: "Himani",
-    planet: "Nivara",
-    element: "Ice",
-    powers: { shot: "Frost shard", rush: "Avalanche glide", rising: "Glacier fangs", super: "Silence of Nivara" },
-  },
-  bijoya: {
-    id: "bijoya",
-    name: "Bijoya",
-    planet: "Tarshan",
-    element: "Storm",
-    powers: { shot: "Spark bolt", rush: "Flash step", rising: "Thunder rise", super: "Storm of Tarshan" },
-  },
-  kankal: {
-    id: "kankal",
-    name: "Kankal",
-    planet: "Ossar",
-    element: "Bone",
-    powers: { shot: "Bone shard", rush: "Coffin slide", rising: "Grave teeth", super: "Harvest of Ossar" },
-  },
-  surjo: {
-    id: "surjo",
-    name: "Surjo",
-    planet: "Solkai",
-    element: "Sun",
-    powers: { shot: "Sun bolt", rush: "Solar step", rising: "Dawn pillar", super: "Noon of Solkai" },
-  },
-  dipti: {
-    id: "dipti",
-    name: "Dipti",
-    planet: "Aurel",
-    element: "Light",
-    powers: { shot: "Oath bolt", rush: "Pilgrim step", rising: "Vow pillar", super: "Judgement of Aurel" },
-  },
-  raktima: {
-    id: "raktima",
-    name: "Raktima",
-    planet: "Karvos",
-    element: "Blood",
-    powers: { shot: "Blood flare", rush: "Scarlet rush", rising: "Crimson rise", super: "Karvos unchained" },
-  },
-  timir: {
-    id: "timir",
-    name: "Timir",
-    planet: "Umbra",
-    element: "Hex",
-    powers: { shot: "Hex fire", rush: "Cape rush", rising: "Rising hex", super: "Curse of Umbra" },
+  gorath: {
+    id: "gorath",
+    name: "Gorath",
+    title: "The Magma Executioner",
+    quote: "The mountain sends its executioner.",
+    planet: "Agnis",
+    element: "Magma",
+    powers: { shot: "Falling cinder", rush: "Furnace boar", rising: "Vein of Agnis", super: "The last sentence" },
   },
   chhaya: {
     id: "chhaya",
     name: "Chhaya",
-    planet: "Nox",
+    title: "Queen of the Unlit",
+    quote: "Bow to the dark that feeds you.",
+    planet: "Noctis",
     element: "Shadow",
-    powers: { shot: "Shadow shard", rush: "Gloom glide", rising: "Night fangs", super: "Nox descends" },
+    powers: { shot: "Falling moon", rush: "Raven veil", rising: "Night garden", super: "Total eclipse" },
   },
-  jyoti: {
-    id: "jyoti",
-    name: "Jyoti",
-    planet: "Elyra",
-    element: "Halo",
-    powers: { shot: "Halo bolt", rush: "Feather step", rising: "Heaven pillar", super: "Wrath of Elyra" },
+  kankal: {
+    id: "kankal",
+    name: "Kankal",
+    title: "King of the Buried Sun",
+    quote: "Kings do not die. They wait.",
+    planet: "Kharun",
+    element: "Bone",
+    powers: { shot: "Sun disc", rush: "Pyre charge", rising: "Grave teeth", super: "The last sunrise" },
+  },
+  raktima: {
+    id: "raktima",
+    name: "Raktima",
+    title: "Crimson Saint of War",
+    quote: "Pray quickly. Bleed beautifully.",
+    planet: "Raktis",
+    element: "Blood",
+    powers: { shot: "Blood lance", rush: "Scarlet serpent", rising: "Thorn garden", super: "Crown of thorns" },
+  },
+  himani: {
+    id: "himani",
+    name: "Himani",
+    title: "Empress of the Frozen Dawn",
+    quote: "Winter is not cruel. It is honest.",
+    planet: "Himara",
+    element: "Ice",
+    powers: { shot: "Frost arrow", rush: "White wolf", rising: "Glacier fangs", super: "Endless winter" },
+  },
+  timir: {
+    id: "timir",
+    name: "Timir",
+    title: "The Eclipse Warden",
+    quote: "He guards the door nothing returns from.",
+    planet: "Umbra",
+    element: "Void",
+    powers: { shot: "Void comet", rush: "Panther rush", rising: "Black shards", super: "The open void" },
+  },
+  aurelia: {
+    id: "aurelia",
+    name: "Aurelia",
+    title: "The Fallen Dawn",
+    quote: "She fell so the sky could rise.",
+    planet: "Celestia",
+    element: "Light",
+    powers: { shot: "Dawn arrow", rush: "Eagle of light", rising: "Pillar of mercy", super: "Gates of Celestia" },
+  },
+  kallista: {
+    id: "kallista",
+    name: "Kallista",
+    title: "The Storm Spear",
+    quote: "Thunder answers when she calls.",
+    planet: "Vajra",
+    element: "Storm",
+    powers: { shot: "Thunder spear", rush: "Storm hawk", rising: "Lightning root", super: "Wrath of Vajra" },
+  },
+  vesper: {
+    id: "vesper",
+    name: "Sister Vesper",
+    title: "Saint of the Last Bell",
+    quote: "When the bell tolls, kneel or run.",
+    planet: "Sanctum",
+    element: "Faith",
+    powers: { shot: "Bell toll", rush: "White dove", rising: "Bell tower", super: "The last vespers" },
   },
 };
 
 /** Every hero, in the order the interface shows them. */
 export const HERO_IDS: readonly HeroId[] = [
-  "ronjoy",
-  "himani",
-  "bijoya",
-  "kankal",
-  "surjo",
-  "dipti",
-  "raktima",
-  "timir",
+  "orun",
+  "gorath",
   "chhaya",
-  "jyoti",
+  "kankal",
+  "raktima",
+  "himani",
+  "timir",
+  "aurelia",
+  "kallista",
+  "vesper",
 ];
 
 /**

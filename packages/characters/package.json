@@ -8,14 +8,11 @@
     ".": "./src/index.ts"
   },
   "scripts": {
-    "build:motion": "bun scripts/build-motion.ts",
     "check-types": "tsc --noEmit",
     "lint": "eslint ."
   },
   "devDependencies": {
     "@The-Last-Worldguard/config": "workspace:*",
-    "@types/bun": "catalog:",
-    "@types/node": "catalog:",
     "eslint": "^10.17.0",
     "eslint-plugin-jsdoc": "^65.10.4",
     "typescript": "~6.0.3",

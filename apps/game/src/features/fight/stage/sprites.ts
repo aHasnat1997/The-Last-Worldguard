@@ -1,6 +1,7 @@
 import type * as Phaser from "phaser";
 
 import type { EffectKey, EffectPicture } from "./effect-art";
+import { mix } from "./numbers";
 
 /** A picture that moves by itself and disappears. */
 export interface SpriteOptions {
@@ -16,8 +17,6 @@ export interface SpriteOptions {
   size: readonly [number, number];
   /** Height compared with the size, at the start and the end. For flat or thin pictures. */
   thin?: readonly [number, number];
-  /** The picture it turns into halfway through. */
-  dissolvesTo?: EffectKey;
   /** How visible it is at the start and the end. */
   alpha?: readonly [number, number];
   /** Speed to the right. */
@@ -32,16 +31,10 @@ export interface SpriteOptions {
   angle?: number;
   /** Turn in each step. */
   spin?: number;
-  /** Multiplies the picture's colors. */
-  tint?: number;
   /** Lightens what is behind it. */
   glows?: boolean;
   /** Mirrors the picture, for effects that go left. */
   mirrored?: boolean;
-  /** Steps to wait before it appears. */
-  delay?: number;
-  /** Jumps to its full size and settles, like something breaking out. */
-  pops?: boolean;
 }
 
 /** Creates, moves and reuses the small pictures of the effects. */
@@ -69,23 +62,8 @@ interface Live {
 
 /** Enough for the busiest moment. Beyond it, new ones are left out. */
 const MAX_SPRITES = 420;
-const POP_SHARE = 0.18;
 const ADDITIVE = 1;
 const NORMAL = 0;
-
-/**
- * Finds the size of a picture at a moment of its life.
- *
- * @param options - Its options.
- * @param progress - From 0 to 1.
- * @returns The size.
- */
-function getSize({ size: [from, to], pops }: SpriteOptions, progress: number): number {
-  if (!pops) return from + (to - from) * progress;
-  if (progress < POP_SHARE) return from * 1.12 * Math.sin((progress / POP_SHARE) * (Math.PI / 2));
-  const rest = (progress - POP_SHARE) / (1 - POP_SHARE);
-  return from * (1 + 0.12 * (1 - Math.min(1, rest * 4))) + (to - from) * rest ** 3;
-}
 
 /**
  * Prepares the small pictures of the effects.
@@ -119,14 +97,13 @@ export function createSprites(
         .setOrigin(x, y)
         .setPosition(options.x, options.y)
         .setRotation(options.angle ?? 0)
-        .setTint(options.tint ?? 0xffffff)
         .setBlendMode(options.glows ? ADDITIVE : NORMAL)
         .setVisible(false);
       layer.bringToTop(image);
       live.push({
         image,
         options,
-        age: -(options.delay ?? 0),
+        age: 0,
         vx: options.vx ?? 0,
         vy: options.vy ?? 0,
       });
@@ -135,7 +112,6 @@ export function createSprites(
       live = live.filter((sprite) => {
         const { image, options } = sprite;
         sprite.age += steps;
-        if (sprite.age < 0) return true;
         const progress = sprite.age / options.life;
         if (progress >= 1) {
           image.setVisible(false);
@@ -149,14 +125,12 @@ export function createSprites(
         image.y += sprite.vy * steps;
         image.rotation += (options.spin ?? 0) * steps;
         const [from, to] = options.alpha ?? [1, 0];
-        const size = getSize(options, progress);
-        const [thick, thin] = options.thin ?? [1, 1];
-        const height = size * (thick + (thin - thick) * progress);
-        if (options.dissolvesTo && progress > 0.45) image.setTexture(options.dissolvesTo);
+        const size = mix(...options.size, progress);
+        const height = size * mix(...(options.thin ?? [1, 1]), progress);
         image
           .setVisible(true)
           .setScale(options.mirrored ? -size : size, height)
-          .setAlpha(from + (to - from) * progress ** 2);
+          .setAlpha(mix(from, to, progress ** 2));
         return true;
       });
     },

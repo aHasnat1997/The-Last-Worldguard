@@ -1,0 +1,844 @@
+{
+  "character": "ORUN, the First Shaman \u2014 legendary Character 01",
+  "game": "The Last Worldguard",
+  "canvas": {
+    "width": 1024,
+    "height": 1536,
+    "groundY": 1490,
+    "note": "All parts share this canvas; stacking them in z order reproduces design.png."
+  },
+  "root": {
+    "id": "root",
+    "pivot": {
+      "x": 500,
+      "y": 760
+    },
+    "note": "Hips. Root translation/rotation/squash is applied here."
+  },
+  "bones": [
+    {
+      "id": "planet-ring-left",
+      "part": "parts/01-planet-ring-left.png",
+      "z": 1,
+      "pivot": {
+        "x": 175,
+        "y": 615
+      },
+      "parent": "body",
+      "kind": "ring",
+      "rotationLimitsDeg": [
+        -55,
+        55
+      ],
+      "secondaryMotion": {
+        "type": "spring",
+        "stiffness": 14,
+        "damping": 3.4,
+        "lag": 0.9
+      }
+    },
+    {
+      "id": "planet-ring-right",
+      "part": "parts/02-planet-ring-right.png",
+      "z": 2,
+      "pivot": {
+        "x": 655,
+        "y": 515
+      },
+      "parent": "body",
+      "kind": "ring",
+      "rotationLimitsDeg": [
+        -55,
+        55
+      ],
+      "secondaryMotion": {
+        "type": "spring",
+        "stiffness": 14,
+        "damping": 3.4,
+        "lag": 0.9
+      }
+    },
+    {
+      "id": "feather-crown-back",
+      "part": "parts/03-feather-crown-back.png",
+      "z": 3,
+      "pivot": {
+        "x": 430,
+        "y": 330
+      },
+      "parent": "head-mask",
+      "kind": "feather",
+      "rotationLimitsDeg": [
+        -55,
+        55
+      ],
+      "secondaryMotion": {
+        "type": "spring",
+        "stiffness": 24,
+        "damping": 5,
+        "lag": 0.6
+      }
+    },
+    {
+      "id": "back-foot",
+      "part": "parts/04-back-foot.png",
+      "z": 4,
+      "pivot": {
+        "x": 345,
+        "y": 1415
+      },
+      "parent": "back-shin",
+      "kind": "body",
+      "rotationLimitsDeg": [
+        -170,
+        170
+      ],
+      "secondaryMotion": null
+    },
+    {
+      "id": "back-shin",
+      "part": "parts/05-back-shin.png",
+      "z": 5,
+      "pivot": {
+        "x": 345,
+        "y": 1185
+      },
+      "parent": "back-thigh",
+      "kind": "body",
+      "rotationLimitsDeg": [
+        -170,
+        170
+      ],
+      "secondaryMotion": null
+    },
+    {
+      "id": "back-ankle-wrap",
+      "part": "parts/06-back-ankle-wrap.png",
+      "z": 6,
+      "pivot": {
+        "x": 340,
+        "y": 1330
+      },
+      "parent": "back-shin",
+      "kind": "cloth",
+      "rotationLimitsDeg": [
+        -55,
+        55
+      ],
+      "secondaryMotion": {
+        "type": "spring",
+        "stiffness": 60,
+        "damping": 8,
+        "lag": 0.12
+      }
+    },
+    {
+      "id": "back-thigh",
+      "part": "parts/07-back-thigh.png",
+      "z": 7,
+      "pivot": {
+        "x": 370,
+        "y": 960
+      },
+      "parent": "root",
+      "kind": "body",
+      "rotationLimitsDeg": [
+        -170,
+        170
+      ],
+      "secondaryMotion": null
+    },
+    {
+      "id": "feather-skirt-back",
+      "part": "parts/08-feather-skirt-back.png",
+      "z": 8,
+      "pivot": {
+        "x": 300,
+        "y": 800
+      },
+      "parent": "belt-sash",
+      "kind": "cloth",
+      "rotationLimitsDeg": [
+        -55,
+        55
+      ],
+      "secondaryMotion": {
+        "type": "spring",
+        "stiffness": 26,
+        "damping": 4.6,
+        "lag": 0.55
+      }
+    },
+    {
+      "id": "back-upper-arm",
+      "part": "parts/09-back-upper-arm.png",
+      "z": 9,
+      "pivot": {
+        "x": 300,
+        "y": 505
+      },
+      "parent": "body",
+      "kind": "body",
+      "rotationLimitsDeg": [
+        -170,
+        170
+      ],
+      "secondaryMotion": null
+    },
+    {
+      "id": "back-armband",
+      "part": "parts/10-back-armband.png",
+      "z": 10,
+      "pivot": {
+        "x": 280,
+        "y": 570
+      },
+      "parent": "back-upper-arm",
+      "kind": "ornament",
+      "rotationLimitsDeg": [
+        -55,
+        55
+      ],
+      "secondaryMotion": {
+        "type": "spring",
+        "stiffness": 80,
+        "damping": 10,
+        "lag": 0.05
+      }
+    },
+    {
+      "id": "back-armband-charms",
+      "part": "parts/11-back-armband-charms.png",
+      "z": 11,
+      "pivot": {
+        "x": 280,
+        "y": 625
+      },
+      "parent": "back-armband",
+      "kind": "ornament",
+      "rotationLimitsDeg": [
+        -55,
+        55
+      ],
+      "secondaryMotion": {
+        "type": "spring",
+        "stiffness": 30,
+        "damping": 4.6,
+        "lag": 0.6
+      }
+    },
+    {
+      "id": "back-forearm",
+      "part": "parts/12-back-forearm.png",
+      "z": 12,
+      "pivot": {
+        "x": 260,
+        "y": 700
+      },
+      "parent": "back-upper-arm",
+      "kind": "body",
+      "rotationLimitsDeg": [
+        -170,
+        170
+      ],
+      "secondaryMotion": null
+    },
+    {
+      "id": "back-forearm-wrap",
+      "part": "parts/13-back-forearm-wrap.png",
+      "z": 13,
+      "pivot": {
+        "x": 255,
+        "y": 740
+      },
+      "parent": "back-forearm",
+      "kind": "cloth",
+      "rotationLimitsDeg": [
+        -55,
+        55
+      ],
+      "secondaryMotion": {
+        "type": "spring",
+        "stiffness": 70,
+        "damping": 9,
+        "lag": 0.08
+      }
+    },
+    {
+      "id": "back-hand",
+      "part": "parts/14-back-hand.png",
+      "z": 14,
+      "pivot": {
+        "x": 270,
+        "y": 875
+      },
+      "parent": "back-forearm",
+      "kind": "body",
+      "rotationLimitsDeg": [
+        -170,
+        170
+      ],
+      "secondaryMotion": null
+    },
+    {
+      "id": "body",
+      "part": "parts/15-body.png",
+      "z": 15,
+      "pivot": {
+        "x": 500,
+        "y": 745
+      },
+      "parent": "root",
+      "kind": "body",
+      "rotationLimitsDeg": [
+        -170,
+        170
+      ],
+      "secondaryMotion": null
+    },
+    {
+      "id": "tattoo-glow",
+      "part": "parts/16-tattoo-glow.png",
+      "z": 16,
+      "pivot": {
+        "x": 500,
+        "y": 600
+      },
+      "parent": "body",
+      "kind": "glow",
+      "rotationLimitsDeg": [
+        -55,
+        55
+      ],
+      "secondaryMotion": null
+    },
+    {
+      "id": "chest-core",
+      "part": "parts/17-chest-core.png",
+      "z": 17,
+      "pivot": {
+        "x": 545,
+        "y": 545
+      },
+      "parent": "body",
+      "kind": "ornament",
+      "rotationLimitsDeg": [
+        -55,
+        55
+      ],
+      "secondaryMotion": {
+        "type": "spring",
+        "stiffness": 90,
+        "damping": 11,
+        "lag": 0.03
+      }
+    },
+    {
+      "id": "chest-core-glow",
+      "part": "parts/18-chest-core-glow.png",
+      "z": 18,
+      "pivot": {
+        "x": 545,
+        "y": 545
+      },
+      "parent": "chest-core",
+      "kind": "glow",
+      "rotationLimitsDeg": [
+        -55,
+        55
+      ],
+      "secondaryMotion": null
+    },
+    {
+      "id": "belt-sash",
+      "part": "parts/19-belt-sash.png",
+      "z": 19,
+      "pivot": {
+        "x": 505,
+        "y": 735
+      },
+      "parent": "root",
+      "kind": "cloth",
+      "rotationLimitsDeg": [
+        -55,
+        55
+      ],
+      "secondaryMotion": {
+        "type": "spring",
+        "stiffness": 90,
+        "damping": 11,
+        "lag": 0.04
+      }
+    },
+    {
+      "id": "front-thigh",
+      "part": "parts/20-front-thigh.png",
+      "z": 20,
+      "pivot": {
+        "x": 600,
+        "y": 935
+      },
+      "parent": "root",
+      "kind": "body",
+      "rotationLimitsDeg": [
+        -170,
+        170
+      ],
+      "secondaryMotion": null
+    },
+    {
+      "id": "front-shin",
+      "part": "parts/21-front-shin.png",
+      "z": 21,
+      "pivot": {
+        "x": 590,
+        "y": 1170
+      },
+      "parent": "front-thigh",
+      "kind": "body",
+      "rotationLimitsDeg": [
+        -170,
+        170
+      ],
+      "secondaryMotion": null
+    },
+    {
+      "id": "front-ankle-wrap",
+      "part": "parts/22-front-ankle-wrap.png",
+      "z": 22,
+      "pivot": {
+        "x": 580,
+        "y": 1330
+      },
+      "parent": "front-shin",
+      "kind": "cloth",
+      "rotationLimitsDeg": [
+        -55,
+        55
+      ],
+      "secondaryMotion": {
+        "type": "spring",
+        "stiffness": 60,
+        "damping": 8,
+        "lag": 0.12
+      }
+    },
+    {
+      "id": "front-foot",
+      "part": "parts/23-front-foot.png",
+      "z": 23,
+      "pivot": {
+        "x": 580,
+        "y": 1410
+      },
+      "parent": "front-shin",
+      "kind": "body",
+      "rotationLimitsDeg": [
+        -170,
+        170
+      ],
+      "secondaryMotion": null
+    },
+    {
+      "id": "loincloth-upper",
+      "part": "parts/24-loincloth-upper.png",
+      "z": 24,
+      "pivot": {
+        "x": 540,
+        "y": 800
+      },
+      "parent": "belt-sash",
+      "kind": "cloth",
+      "rotationLimitsDeg": [
+        -55,
+        55
+      ],
+      "secondaryMotion": {
+        "type": "spring",
+        "stiffness": 28,
+        "damping": 4.8,
+        "lag": 0.5
+      }
+    },
+    {
+      "id": "loincloth-lower",
+      "part": "parts/25-loincloth-lower.png",
+      "z": 25,
+      "pivot": {
+        "x": 540,
+        "y": 980
+      },
+      "parent": "loincloth-upper",
+      "kind": "cloth",
+      "rotationLimitsDeg": [
+        -55,
+        55
+      ],
+      "secondaryMotion": {
+        "type": "spring",
+        "stiffness": 21,
+        "damping": 4,
+        "lag": 0.7
+      }
+    },
+    {
+      "id": "feather-skirt-front",
+      "part": "parts/26-feather-skirt-front.png",
+      "z": 26,
+      "pivot": {
+        "x": 640,
+        "y": 800
+      },
+      "parent": "belt-sash",
+      "kind": "cloth",
+      "rotationLimitsDeg": [
+        -55,
+        55
+      ],
+      "secondaryMotion": {
+        "type": "spring",
+        "stiffness": 26,
+        "damping": 4.6,
+        "lag": 0.55
+      }
+    },
+    {
+      "id": "belt-beads-fangs",
+      "part": "parts/27-belt-beads-fangs.png",
+      "z": 27,
+      "pivot": {
+        "x": 525,
+        "y": 745
+      },
+      "parent": "belt-sash",
+      "kind": "ornament",
+      "rotationLimitsDeg": [
+        -55,
+        55
+      ],
+      "secondaryMotion": {
+        "type": "spring",
+        "stiffness": 32,
+        "damping": 4.8,
+        "lag": 0.55
+      }
+    },
+    {
+      "id": "bead-tassel",
+      "part": "parts/28-bead-tassel.png",
+      "z": 28,
+      "pivot": {
+        "x": 422,
+        "y": 800
+      },
+      "parent": "belt-sash",
+      "kind": "ornament",
+      "rotationLimitsDeg": [
+        -55,
+        55
+      ],
+      "secondaryMotion": {
+        "type": "spring",
+        "stiffness": 22,
+        "damping": 3.8,
+        "lag": 0.8
+      }
+    },
+    {
+      "id": "front-upper-arm",
+      "part": "parts/29-front-upper-arm.png",
+      "z": 29,
+      "pivot": {
+        "x": 630,
+        "y": 540
+      },
+      "parent": "body",
+      "kind": "body",
+      "rotationLimitsDeg": [
+        -170,
+        170
+      ],
+      "secondaryMotion": null
+    },
+    {
+      "id": "staff",
+      "part": "parts/30-staff.png",
+      "z": 30,
+      "pivot": {
+        "x": 820,
+        "y": 720
+      },
+      "parent": "front-fist",
+      "kind": "weapon",
+      "rotationLimitsDeg": [
+        -170,
+        170
+      ],
+      "secondaryMotion": null
+    },
+    {
+      "id": "staff-rings",
+      "part": "parts/31-staff-rings.png",
+      "z": 31,
+      "pivot": {
+        "x": 855,
+        "y": 285
+      },
+      "parent": "staff",
+      "kind": "ring",
+      "rotationLimitsDeg": [
+        -55,
+        55
+      ],
+      "secondaryMotion": {
+        "type": "spring",
+        "stiffness": 18,
+        "damping": 4,
+        "lag": 0.5
+      }
+    },
+    {
+      "id": "staff-orb-glow",
+      "part": "parts/32-staff-orb-glow.png",
+      "z": 32,
+      "pivot": {
+        "x": 855,
+        "y": 285
+      },
+      "parent": "staff",
+      "kind": "glow",
+      "rotationLimitsDeg": [
+        -55,
+        55
+      ],
+      "secondaryMotion": null
+    },
+    {
+      "id": "front-forearm",
+      "part": "parts/33-front-forearm.png",
+      "z": 33,
+      "pivot": {
+        "x": 645,
+        "y": 685
+      },
+      "parent": "front-upper-arm",
+      "kind": "body",
+      "rotationLimitsDeg": [
+        -170,
+        170
+      ],
+      "secondaryMotion": null
+    },
+    {
+      "id": "front-forearm-wrap",
+      "part": "parts/34-front-forearm-wrap.png",
+      "z": 34,
+      "pivot": {
+        "x": 660,
+        "y": 655
+      },
+      "parent": "front-forearm",
+      "kind": "cloth",
+      "rotationLimitsDeg": [
+        -55,
+        55
+      ],
+      "secondaryMotion": {
+        "type": "spring",
+        "stiffness": 70,
+        "damping": 9,
+        "lag": 0.08
+      }
+    },
+    {
+      "id": "front-fist",
+      "part": "parts/35-front-fist.png",
+      "z": 35,
+      "pivot": {
+        "x": 790,
+        "y": 715
+      },
+      "parent": "front-forearm",
+      "kind": "body",
+      "rotationLimitsDeg": [
+        -170,
+        170
+      ],
+      "secondaryMotion": null
+    },
+    {
+      "id": "mask-tassel",
+      "part": "parts/36-mask-tassel.png",
+      "z": 36,
+      "pivot": {
+        "x": 418,
+        "y": 390
+      },
+      "parent": "head-mask",
+      "kind": "cloth",
+      "rotationLimitsDeg": [
+        -55,
+        55
+      ],
+      "secondaryMotion": {
+        "type": "spring",
+        "stiffness": 28,
+        "damping": 4.6,
+        "lag": 0.65
+      }
+    },
+    {
+      "id": "head-mask",
+      "part": "parts/37-head-mask.png",
+      "z": 37,
+      "pivot": {
+        "x": 490,
+        "y": 425
+      },
+      "parent": "body",
+      "kind": "body",
+      "rotationLimitsDeg": [
+        -170,
+        170
+      ],
+      "secondaryMotion": null
+    },
+    {
+      "id": "mask-crown-ornament",
+      "part": "parts/38-mask-crown-ornament.png",
+      "z": 38,
+      "pivot": {
+        "x": 500,
+        "y": 200
+      },
+      "parent": "head-mask",
+      "kind": "ornament",
+      "rotationLimitsDeg": [
+        -55,
+        55
+      ],
+      "secondaryMotion": {
+        "type": "spring",
+        "stiffness": 70,
+        "damping": 9,
+        "lag": 0.08
+      }
+    },
+    {
+      "id": "feather-crown-front",
+      "part": "parts/39-feather-crown-front.png",
+      "z": 39,
+      "pivot": {
+        "x": 430,
+        "y": 300
+      },
+      "parent": "head-mask",
+      "kind": "feather",
+      "rotationLimitsDeg": [
+        -55,
+        55
+      ],
+      "secondaryMotion": {
+        "type": "spring",
+        "stiffness": 20,
+        "damping": 4.4,
+        "lag": 0.75
+      }
+    },
+    {
+      "id": "floating-stones",
+      "part": "parts/40-floating-stones.png",
+      "z": 40,
+      "pivot": {
+        "x": 615,
+        "y": 345
+      },
+      "parent": "body",
+      "kind": "ring",
+      "rotationLimitsDeg": [
+        -55,
+        55
+      ],
+      "secondaryMotion": {
+        "type": "spring",
+        "stiffness": 16,
+        "damping": 3.6,
+        "lag": 0.85
+      }
+    },
+    {
+      "id": "eye-glow",
+      "part": "parts/41-eye-glow.png",
+      "z": 41,
+      "pivot": {
+        "x": 502,
+        "y": 335
+      },
+      "parent": "head-mask",
+      "kind": "glow",
+      "rotationLimitsDeg": [
+        -55,
+        55
+      ],
+      "secondaryMotion": null
+    }
+  ],
+  "ik": [
+    {
+      "chain": [
+        "back-upper-arm",
+        "back-forearm",
+        "back-hand"
+      ],
+      "type": "two-bone",
+      "pole": "back"
+    },
+    {
+      "chain": [
+        "front-upper-arm",
+        "front-forearm",
+        "front-fist"
+      ],
+      "type": "two-bone",
+      "pole": "down"
+    },
+    {
+      "chain": [
+        "back-thigh",
+        "back-shin",
+        "back-foot"
+      ],
+      "type": "two-bone",
+      "pole": "forward"
+    },
+    {
+      "chain": [
+        "front-thigh",
+        "front-shin",
+        "front-foot"
+      ],
+      "type": "two-bone",
+      "pole": "forward"
+    }
+  ],
+  "weapon": {
+    "bone": "staff",
+    "gripPivot": {
+      "x": 820,
+      "y": 720
+    },
+    "strikingEnd": {
+      "x": 855,
+      "y": 285
+    },
+    "buttEnd": {
+      "x": 750,
+      "y": 1475
+    }
+  },
+  "effectColors": {
+    "darkEdge": "#1E2B22",
+    "main": "#2E7D5B",
+    "brightMiddle": "#FFD76A"
+  }
+}

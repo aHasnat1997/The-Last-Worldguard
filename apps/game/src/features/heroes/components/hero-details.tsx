@@ -1,7 +1,7 @@
 import { HeroImage } from "@/components/game/hero-image";
+import { HERO_COLORS } from "@/lib/hero-colors";
 import { cn } from "@/lib/utils";
 
-import { HERO_THEMES } from "../data/hero-themes";
 import type { Hero, HeroDetail } from "../types";
 
 /** Props for {@link HeroDetails}. */
@@ -24,7 +24,7 @@ export function HeroDetails({ hero }: HeroDetailsProps) {
           <div
             className={cn(
               "relative aspect-19/15 cut-corner overflow-hidden",
-              HERO_THEMES[hero.id].frame,
+              HERO_COLORS[hero.id].frame,
             )}
           >
             <Closeup hero={hero} crop={crop} />

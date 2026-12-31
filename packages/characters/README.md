@@ -1,49 +1,51 @@
 # Characters
 
-Every character of the game: pictures, joints, animations, and the effects of their hits. The package has only data, types and addresses of pictures. `apps/game` reads the data and draws it; this package never imports from `apps/`, React or Phaser.
+The ten heroes of the game: their pictures, the drawings of their movements, and their effects. The package has only data, types and addresses of pictures. `apps/game` reads the data and draws it; this package never imports from `apps/`, React or Phaser.
 
 Import only from `@The-Last-Worldguard/characters`.
 
 | Path | What it has |
 | --- | --- |
-| `src/registry.ts` | Every character by id |
-| `src/characters/<id>/` | One character: `index.ts`, `rig.ts` (parts and joints), `animations.ts` (what they do differently, for example with a weapon), `assets/` |
-| `src/shared/motion/` | The poses all characters share, and the code that fits them to a character. `clips.json` comes from the reference, `own-clips.ts` has the movements the reference lacks, `weapon-moves.ts` the arms of characters who strike with a weapon, `sword-moves.ts` and `pole-moves.ts` everything that differs with a sword or a staff, `legs.ts` places feet, and `hover.ts` and `glide-clips.ts` carry characters without legs |
-| `src/shared/effects/` | Effect sheets and their sizes. `cues.ts` says which animation shows which effect, when and where |
-| `src/shared/impact.ts` | Hit-stop, shake and effects for each kind of hit, and for a guarded one |
-| `scripts/build-motion.ts` | Copies poses from `resources/animation-reference` into `clips.json` |
+| `src/heroes/index.ts` | Every hero by id (`DRAWN_HEROES`), and the effects they share (`SHARED_EFFECTS`) |
+| `src/heroes/<id>/` | One hero: `index.ts` (size, place of the hand, colors), `frames.json` and `effects.json` (where each drawing is on its sheet), `assets/` |
+| `src/heroes/shared/` | The effects all heroes share, drawn in the colors of fire (`FIRE`) and repainted by the game |
+| `src/heroes/types.ts` | What a hero consists of |
+| `scripts/` | The import from the art pack, in Python |
 
-Ronjoy, Surjo, Bijoya, Dipti, Jyoti and Himani have moved here so far. The other heroes are still in `apps/game`.
+## How the heroes work
 
-## How the animation works
+Every movement is a whole drawing, so there are no joints. Each hero has:
 
-Characters are not baked into spritesheets. Each one is a sheet of parts that the game bends and moves in real time, so movement is smooth at any frame rate and loose cloth reacts to it. The shared poses are angles. `retarget.ts` keeps the angles and uses the character's own limb lengths, so proportions never change.
+- a sheet of 81 drawings, with the same names for every hero, so one table of movements in the game fits all of them
+- the same sheet at 70 % of its size, for phones
+- eight effects of their own
+- a figure and a portrait for the menus
+- `life.webp`, which says which parts of the figure hang loose, float and glow on the main page
 
-## Add a character
+## Import the drawings
 
-Characters who float need only `straightLeg`, the length of their gown, in `rig.ts`. They then glide instead of walking and strike with the weapon instead of kicking. Use `GLIDE_CUES` and `GLIDE_TRAILS` for them, as Jyoti and Himani do.
+The files are made from `resources/THE-LAST-WORLDGUARD-MASTER`. Never edit the sheets or their `.json` by hand.
 
-1. Create `src/characters/<id>/` with `rig.ts` and these pictures in `assets/`: `figure.webp`, `portrait.webp` and `rig.webp` (the parts).
-2. Export a `CharacterDefinition` from `index.ts`, as Ronjoy does. `createAnimations(rig, adaptations)` fits the shared animations; `EFFECT_CUES` and `TRAILS` are the shared effects. `colors` are the edge, middle and core of the effects: `FIRE` keeps the orange of the sheets, anything else repaints them. Dust and sparks keep their colors.
-3. For a sword start with `SWORD_MOVES`, as Ronjoy does. For any other weapon in the leading hand, write its direction in every picture with `aim()`, as Surjo does. The game only keeps it out of the ground. For a staff or spear start with `createPoleMoves()`, `POLE_CUES` and `WEAPON_TRAILS`.
-4. What the character does all the time, such as carrying a shield, belongs in a `Posture`, the third argument of `createAnimations`. Bijoya and Dipti have one, made with `createPosture()`. Jyoti and Himani use `lowerHand()` from `sword-moves.ts`, which keeps the sword hand away from the face. Himani also rests on her wide plates when she lies down.
-5. Armor on a forearm gets `isRigid` on its picture in `rig.ts`, so it turns at the elbow in one piece instead of bending like skin.
-6. Add the character to `src/registry.ts`.
+```sh
+python3 packages/characters/scripts/import-hero.py orun gorath --review /tmp
+python3 packages/characters/scripts/import-effects.py
+python3 packages/characters/scripts/make-life.py orun gorath --review /tmp
+```
 
-Ids are saved in players' browsers, so never change one.
+It needs Python with numpy and Pillow. `--review` writes a picture with every drawing on its line, to compare sizes. `make-life.py` reads `scripts/life.json`, which outlines the cloth, the floating pieces, the stiff weapons and the glowing places of each figure.
 
-## Add an animation
+## Add a hero
 
-1. Add its name to `AnimationName` in `src/types.ts`.
-2. If the reference has it, add it to `CLIPS` in `scripts/build-motion.ts` and run `bun run build:motion` in this folder. If not, write its important poses in `src/shared/motion/own-clips.ts`.
-3. In `apps/game`, connect it to a state in `src/features/fight/stage/clip-table.ts`. A power of only one fighting style belongs in `STYLE_CLIPS` there.
+1. Write `scripts/heroes/<id>.json`: the folder in the pack, the place of the face, sizes per sheet, cuts between drawings that touch, scraps to wipe away.
+   - `hasGreen`: false for a hero without green. The import then removes the green that the pink paper leaves in shadows and smoke.
+   - `isViolet`: for violet heroes, who would otherwise get red edges.
+   - `isPale`: for heroes who are almost as light as the paper of their design.
+   - `rim`: the color of a thin edge of light, for heroes darker than the grounds.
+   - `counts`: sheets that do not have eight drawings.
+2. Run the import with `--review` and correct the sizes until all heads match.
+3. Outline the moving parts in `scripts/life.json` and run `make-life.py`.
+4. Copy `src/heroes/orun/index.ts` and set the size, the chest, the place of the hand, how the ring of the super lies, and the colors.
+5. Add the hero to `DRAWN_HEROES` in `src/heroes/index.ts`.
+6. In `apps/game`, add the id to `src/types/hero.ts`. The type check then lists everything else the game needs, such as the name, the fighting style and the colors.
 
-## Animations without a state
-
-The game has no state for these, so they are ready but never shown:
-
-- `run`: the game only dashes.
-- `jump_start`: the rules leave the ground at once. Showing it would delay the jump.
-- `block`: the rules know a guard only from the moment it stops a hit, which shows `block_reaction`.
-- `idle_combat`: there is one way to stand.
-- `attack_heavy`: the game has no slam on the ground that starts from standing.
+Ids are saved in players' browsers. If one ever changes or goes away, add it to `HEIRS` in `apps/game/src/stores/player-choices.ts`.

@@ -1,6 +1,5 @@
 import { SlantedButton } from "@/components/ui/slanted-button";
 import type { MenuItemProps } from "@/hooks/use-menu-navigation";
-import { cn } from "@/lib/utils";
 
 import type { MenuEntry } from "../types";
 
@@ -10,17 +9,15 @@ export interface MenuLinkProps {
   entry: MenuEntry;
   /** Connects the link to the menu's selection. */
   item: MenuItemProps;
-  /** Extra classes, such as text sizes. */
-  className: string;
 }
 
 /**
- * One entry of the main menu. The selected one is yellow and bold.
+ * One entry of the main menu. The selected one has the color of the player's hero.
  *
  * @param props - See {@link MenuLinkProps}.
  * @returns A list item with a link.
  */
-export function MenuLink({ entry, item, className }: MenuLinkProps) {
+export function MenuLink({ entry, item }: MenuLinkProps) {
   return (
     <li>
       <SlantedButton
@@ -28,10 +25,7 @@ export function MenuLink({ entry, item, className }: MenuLinkProps) {
         variant="ghost"
         size="row"
         to={entry.to}
-        className={cn(
-          "w-fit justify-start py-0 font-light whitespace-nowrap uppercase data-selected:font-extrabold",
-          className,
-        )}
+        className="px-5 py-1 text-heading font-medium whitespace-nowrap uppercase max-md:px-3 short:px-3.5 short:text-body"
       >
         {entry.label}
       </SlantedButton>

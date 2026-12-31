@@ -1,9 +1,13 @@
-import burning from "@/assets/planets/burning.webp";
-import forest from "@/assets/planets/forest.webp";
-import frozen from "@/assets/planets/frozen.webp";
-import shattered from "@/assets/planets/shattered.webp";
-import storm from "@/assets/planets/storm.webp";
-import city from "@/assets/planets/zarok.webp";
+import agnis from "@/assets/planets/agnis.webp";
+import celestia from "@/assets/planets/celestia.webp";
+import himara from "@/assets/planets/himara.webp";
+import kharun from "@/assets/planets/kharun.webp";
+import noctis from "@/assets/planets/noctis.webp";
+import raktis from "@/assets/planets/raktis.webp";
+import sanctum from "@/assets/planets/sanctum.webp";
+import umbra from "@/assets/planets/umbra.webp";
+import vajra from "@/assets/planets/vajra.webp";
+import verdara from "@/assets/planets/verdara.webp";
 
 /** One way a planet can look from space. */
 export interface PlanetLook {
@@ -15,14 +19,18 @@ export interface PlanetLook {
   source: string;
 }
 
-/** Every look the player can give their planet. */
+/** Every look the player can give their planet, under the name of the planet that has it by nature. */
 export const PLANET_LOOKS = {
-  city: { name: "Ringed city", details: "with its city and red ring", source: city },
-  frozen: { name: "Frozen", details: "covered in ice, with crystals at the top", source: frozen },
-  burning: { name: "Burning", details: "with volcanoes and rivers of lava", source: burning },
-  forest: { name: "Forest", details: "green, with giant trees and lakes", source: forest },
-  storm: { name: "Storm", details: "wrapped in violet storms, with thin rings", source: storm },
-  shattered: { name: "Shattered", details: "broken open to its glowing core", source: shattered },
+  Verdara: { name: "Jungle", details: "golden forests around green seas", source: verdara },
+  Agnis: { name: "Lava", details: "black rock around a burning sea", source: agnis },
+  Noctis: { name: "Moonlit", details: "dark land under violet mist", source: noctis },
+  Kharun: { name: "Desert", details: "sand and red stone without water", source: kharun },
+  Raktis: { name: "Crystal", details: "covered in blood-red crystal", source: raktis },
+  Himara: { name: "Frozen", details: "blue glaciers and frozen seas", source: himara },
+  Umbra: { name: "Eclipse", details: "black, with violet light breaking through", source: umbra },
+  Celestia: { name: "Cloud", details: "white land between golden clouds", source: celestia },
+  Vajra: { name: "Storm", details: "bronze islands under a dark storm", source: vajra },
+  Sanctum: { name: "Holy", details: "pale, with veins of gold", source: sanctum },
 } as const satisfies Record<string, PlanetLook>;
 
 /** Identifies one of the {@link PLANET_LOOKS}. */

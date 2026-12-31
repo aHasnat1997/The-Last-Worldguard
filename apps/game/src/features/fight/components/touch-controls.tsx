@@ -9,7 +9,7 @@ const BUTTONS: readonly { control: Control; label: string; text: string; color: 
   { control: "super", label: "Super", text: "Super", color: "bg-brass/90 text-ink" },
   { control: "lightKick", label: "Light kick", text: "Kick", color: "bg-steel/75" },
   { control: "heavyKick", label: "Heavy kick", text: "Kick+", color: "bg-iron/85" },
-  { control: "power", label: "Power", text: "Power", color: "bg-blood/85" },
+  { control: "power", label: "Power", text: "Power", color: "bg-accent/85" },
 ];
 
 /** Props for {@link TouchControls}. */

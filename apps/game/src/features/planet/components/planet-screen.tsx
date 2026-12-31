@@ -19,7 +19,7 @@ export function PlanetScreen() {
   const state = useAsyncData(useCallback(() => fetchPlanet(heroId, name), [heroId, name]));
 
   return (
-    <GameScreen title="My planet" backdrop="space" dimmed className="pt-9.5 pr-14 pb-7 pl-15 short:px-8 short:pt-4 short:pb-0">
+    <GameScreen title="My planet" backdrop="home" dimmed className="pt-9.5 pr-14 pb-7 pl-15 short:px-8 short:pt-4 short:pb-0">
       <AsyncView state={state}>
         {(planet, replace) => <PlanetView planet={planet} onChange={replace} />}
       </AsyncView>

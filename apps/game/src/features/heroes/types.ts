@@ -27,10 +27,6 @@ export interface HeroDetail {
 export interface Hero {
   /** Identifies the hero. */
   id: HeroId;
-  /** Who signed the picture. Missing when it carries no signature. */
-  artist?: string;
-  /** A short epithet. */
-  tagline: string;
   /** Who the hero is, in a sentence or two. */
   story: string;
   /** Facts in the order they are shown. */

@@ -15,14 +15,15 @@ export interface HeroProfileProps {
  * @returns The left column of the page.
  */
 export function HeroProfile({ hero }: HeroProfileProps) {
-  const { name } = HERO_SUMMARIES[hero.id];
+  const { name, title, planet, quote } = HERO_SUMMARIES[hero.id];
 
   return (
     <section className="relative col-start-1 row-span-full flex flex-col font-medium max-sm:-order-2">
       <h1 className="text-hero font-extrabold uppercase">{name}</h1>
-      <p className="mt-1 text-body">{hero.tagline}</p>
-      <p className="mt-3.5 text-note max-md:max-w-60 max-sm:max-w-none short:mt-1.5">{hero.story}</p>
-      <p className="mt-2 mb-4 text-caption short:mt-1">{hero.artist && `Art by ${hero.artist}`}</p>
+      <p className="mt-1 text-body text-brass-light">{title}</p>
+      <p className="text-note text-muted">Worldguard of {planet}</p>
+      <p className="mt-3.5 text-note max-md:max-w-60 max-sm:max-w-none short:mt-1.5 short:mb-5">{hero.story}</p>
+      <p className="mt-2.5 mb-6 text-note text-brass-light short:hidden">“{quote}”</p>
       <dl className="mt-auto w-82.5 bg-ink px-4.5 pt-3.5 pb-4 text-note text-white short:py-1.5">
         {hero.traits.map(({ label, value }) => (
           <div key={label} className="flex gap-3.5 leading-8 short:leading-7">

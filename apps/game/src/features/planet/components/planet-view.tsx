@@ -9,7 +9,7 @@ import { SlantedButton } from "@/components/ui/slanted-button";
 import { useMenuNavigation } from "@/hooks/use-menu-navigation";
 import { HERO_SUMMARIES } from "@/lib/data/heroes";
 import { PLANET_LOOKS } from "@/lib/data/planet-looks";
-import { usePlayerStore } from "@/stores/player-store";
+import { selectPlanetLook, usePlayerStore } from "@/stores/player-store";
 
 import { usePlanetActions } from "../hooks/use-planet-actions";
 import type { Planet } from "../types";
@@ -35,7 +35,7 @@ export interface PlanetViewProps {
 export function PlanetView({ planet, onChange }: PlanetViewProps) {
   const { needs, upgrades } = planet;
   const navigate = useNavigate();
-  const look = usePlayerStore((state) => state.planetLook);
+  const look = usePlayerStore(selectPlanetLook);
   const balance = usePlayerStore((state) => state.balance);
   const { purchase, meetNeed, buyUpgrade } = usePlanetActions(onChange);
   const { getItemProps } = useMenuNavigation({
@@ -99,7 +99,7 @@ export function PlanetView({ planet, onChange }: PlanetViewProps) {
         <SlantedButton
           {...getItemProps(needs.length + upgrades.length)}
           size="lg"
-          to="/challenge"
+          to="/battle"
           className="ml-auto"
         >
           Challenge a planet

@@ -1,0 +1,438 @@
+{
+  "character": "Sister Vesper, Saint of the Last Bell",
+  "game": "The Last Worldguard",
+  "frame_size": [
+    768,
+    640
+  ],
+  "anchor": [
+    384,
+    576
+  ],
+  "facing": "right",
+  "note": "Play clips on a 120fps timeline; hold impact frames 2-4 ticks. All frames transparent PNG, full character, no cut edges.",
+  "clips": {
+    "idle": {
+      "frames": 3,
+      "source_frames": [
+        32,
+        95,
+        33
+      ],
+      "sheet": "sheets/idle.png",
+      "loop": true
+    },
+    "walk": {
+      "frames": 2,
+      "source_frames": [
+        34,
+        35
+      ],
+      "sheet": "sheets/walk.png",
+      "loop": true
+    },
+    "walk_back": {
+      "frames": 1,
+      "source_frames": [
+        36
+      ],
+      "sheet": "sheets/walk_back.png",
+      "loop": true
+    },
+    "run": {
+      "frames": 1,
+      "source_frames": [
+        37
+      ],
+      "sheet": "sheets/run.png",
+      "loop": true
+    },
+    "dash": {
+      "frames": 2,
+      "source_frames": [
+        38,
+        39
+      ],
+      "sheet": "sheets/dash.png",
+      "loop": false
+    },
+    "backdash": {
+      "frames": 1,
+      "source_frames": [
+        47
+      ],
+      "sheet": "sheets/backdash.png",
+      "loop": false
+    },
+    "dodge": {
+      "frames": 8,
+      "source_frames": [
+        64,
+        65,
+        66,
+        67,
+        68,
+        69,
+        70,
+        71
+      ],
+      "sheet": "sheets/dodge.png",
+      "loop": false
+    },
+    "crouch": {
+      "frames": 1,
+      "source_frames": [
+        40
+      ],
+      "sheet": "sheets/crouch.png",
+      "loop": false
+    },
+    "block": {
+      "frames": 2,
+      "source_frames": [
+        41,
+        42
+      ],
+      "sheet": "sheets/block.png",
+      "loop": false
+    },
+    "jump": {
+      "frames": 4,
+      "source_frames": [
+        43,
+        44,
+        45,
+        46
+      ],
+      "sheet": "sheets/jump.png",
+      "loop": false
+    },
+    "punch": {
+      "frames": 8,
+      "source_frames": [
+        0,
+        72,
+        1,
+        73,
+        74,
+        2,
+        75,
+        3
+      ],
+      "sheet": "sheets/punch.png",
+      "loop": false
+    },
+    "heavy_punch": {
+      "frames": 8,
+      "source_frames": [
+        4,
+        76,
+        77,
+        5,
+        6,
+        78,
+        79,
+        7
+      ],
+      "sheet": "sheets/heavy_punch.png",
+      "loop": false
+    },
+    "kick": {
+      "frames": 8,
+      "source_frames": [
+        8,
+        80,
+        81,
+        9,
+        82,
+        10,
+        83,
+        11
+      ],
+      "sheet": "sheets/kick.png",
+      "loop": false
+    },
+    "flying_kick": {
+      "frames": 8,
+      "source_frames": [
+        12,
+        84,
+        13,
+        85,
+        86,
+        14,
+        15,
+        87
+      ],
+      "sheet": "sheets/flying_kick.png",
+      "loop": false
+    },
+    "combo": {
+      "frames": 6,
+      "source_frames": [
+        16,
+        88,
+        17,
+        89,
+        18,
+        90
+      ],
+      "sheet": "sheets/combo.png",
+      "loop": false
+    },
+    "normal_power": {
+      "frames": 3,
+      "source_frames": [
+        91,
+        19,
+        92
+      ],
+      "sheet": "sheets/normal_power.png",
+      "loop": false
+    },
+    "super_power": {
+      "frames": 6,
+      "source_frames": [
+        20,
+        93,
+        21,
+        94,
+        22,
+        23
+      ],
+      "sheet": "sheets/super_power.png",
+      "loop": false
+    },
+    "uppercut": {
+      "frames": 1,
+      "source_frames": [
+        48
+      ],
+      "sheet": "sheets/uppercut.png",
+      "loop": false
+    },
+    "sweep": {
+      "frames": 1,
+      "source_frames": [
+        49
+      ],
+      "sheet": "sheets/sweep.png",
+      "loop": false
+    },
+    "air_punch": {
+      "frames": 1,
+      "source_frames": [
+        50
+      ],
+      "sheet": "sheets/air_punch.png",
+      "loop": false
+    },
+    "air_kick": {
+      "frames": 1,
+      "source_frames": [
+        51
+      ],
+      "sheet": "sheets/air_kick.png",
+      "loop": false
+    },
+    "dive": {
+      "frames": 1,
+      "source_frames": [
+        52
+      ],
+      "sheet": "sheets/dive.png",
+      "loop": false
+    },
+    "throw": {
+      "frames": 2,
+      "source_frames": [
+        53,
+        54
+      ],
+      "sheet": "sheets/throw.png",
+      "loop": false
+    },
+    "taunt": {
+      "frames": 1,
+      "source_frames": [
+        55
+      ],
+      "sheet": "sheets/taunt.png",
+      "loop": false
+    },
+    "hit": {
+      "frames": 3,
+      "source_frames": [
+        56,
+        24,
+        57
+      ],
+      "sheet": "sheets/hit.png",
+      "loop": false
+    },
+    "launched_fall": {
+      "frames": 3,
+      "source_frames": [
+        25,
+        26,
+        27
+      ],
+      "sheet": "sheets/launched_fall.png",
+      "loop": false
+    },
+    "knockdown": {
+      "frames": 1,
+      "source_frames": [
+        58
+      ],
+      "sheet": "sheets/knockdown.png",
+      "loop": false
+    },
+    "getup": {
+      "frames": 1,
+      "source_frames": [
+        59
+      ],
+      "sheet": "sheets/getup.png",
+      "loop": false
+    },
+    "dizzy": {
+      "frames": 1,
+      "source_frames": [
+        60
+      ],
+      "sheet": "sheets/dizzy.png",
+      "loop": true
+    },
+    "guard_break": {
+      "frames": 1,
+      "source_frames": [
+        61
+      ],
+      "sheet": "sheets/guard_break.png",
+      "loop": false
+    },
+    "charge": {
+      "frames": 1,
+      "source_frames": [
+        62
+      ],
+      "sheet": "sheets/charge.png",
+      "loop": true
+    },
+    "intro": {
+      "frames": 1,
+      "source_frames": [
+        63
+      ],
+      "sheet": "sheets/intro.png",
+      "loop": false
+    },
+    "death": {
+      "frames": 2,
+      "source_frames": [
+        28,
+        29
+      ],
+      "sheet": "sheets/death.png",
+      "loop": false
+    },
+    "win": {
+      "frames": 2,
+      "source_frames": [
+        30,
+        31
+      ],
+      "sheet": "sheets/win.png",
+      "loop": false
+    },
+    "ground_slam": {
+      "frames": 4,
+      "source_frames": [
+        96,
+        97,
+        98,
+        99
+      ],
+      "sheet": "sheets/ground_slam.png",
+      "loop": false
+    },
+    "tornado_kick": {
+      "frames": 4,
+      "source_frames": [
+        100,
+        101,
+        102,
+        103
+      ],
+      "sheet": "sheets/tornado_kick.png",
+      "loop": false
+    },
+    "spirit_summon": {
+      "frames": 4,
+      "source_frames": [
+        104,
+        105,
+        106,
+        107
+      ],
+      "sheet": "sheets/spirit_summon.png",
+      "loop": false
+    },
+    "heal": {
+      "frames": 4,
+      "source_frames": [
+        108,
+        109,
+        110,
+        111
+      ],
+      "sheet": "sheets/heal.png",
+      "loop": false
+    },
+    "rage": {
+      "frames": 4,
+      "source_frames": [
+        112,
+        113,
+        114,
+        115
+      ],
+      "sheet": "sheets/rage.png",
+      "loop": false
+    },
+    "ultimate": {
+      "frames": 4,
+      "source_frames": [
+        116,
+        117,
+        118,
+        119
+      ],
+      "sheet": "sheets/ultimate.png",
+      "loop": false
+    },
+    "shoulder_charge": {
+      "frames": 4,
+      "source_frames": [
+        120,
+        121,
+        122,
+        123
+      ],
+      "sheet": "sheets/shoulder_charge.png",
+      "loop": false
+    },
+    "elbow_back_kick": {
+      "frames": 4,
+      "source_frames": [
+        124,
+        125,
+        126,
+        127
+      ],
+      "sheet": "sheets/elbow_back_kick.png",
+      "loop": false
+    }
+  }
+}

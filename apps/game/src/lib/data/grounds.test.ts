@@ -1,21 +1,20 @@
 import { describe, expect, it } from "vitest";
 
-import { getGround } from "./grounds";
+import { getGround, getGroundPreview, GROUND_NAMES, LAST_GROUND } from "./grounds";
 import { HERO_IDS, HERO_SUMMARIES } from "./heroes";
 
 describe("getGround", () => {
   it("gives every hero's planet a battleground of its own", () => {
-    const skies = HERO_IDS.map((id) => getGround(HERO_SUMMARIES[id].planet).layers[0]?.source);
-    skies.push(getGround().layers[0]?.source);
-    expect(new Set(skies).size).toBe(HERO_IDS.length + 1);
+    const planets = HERO_IDS.map((id) => HERO_SUMMARIES[id].planet);
+    expect(new Set(planets)).toEqual(new Set(GROUND_NAMES));
+    for (const find of [(planet: string) => getGround(planet).source, getGroundPreview]) {
+      expect(new Set(planets.map(find)).size).toBe(HERO_IDS.length);
+    }
   });
 
-  it("goes from the farthest picture to the nearest", () => {
-    const names = getGround("Nox").layers.map(({ name }) => name);
-    expect(names).toEqual(["sky", "far", "near", "front"]);
-  });
-
-  it("falls back to the broken moon", () => {
-    expect(getGround("Nowhere")).toEqual(getGround());
+  it("falls back to the place where a tie is decided", () => {
+    expect(getGround("Nowhere")).toEqual(getGround(LAST_GROUND));
+    // A name that every object has must not count as a planet.
+    expect(getGround("toString")).toEqual(getGround(LAST_GROUND));
   });
 });

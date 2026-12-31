@@ -14,10 +14,13 @@
   --color-steel: #463e38;
   --color-ash: #574e47;
   --color-muted: #bdb2a4;
-  /* The one color that says "act here". Light text goes on it. */
-  --color-blood: #9a1f27;
-  --color-blood-light: #b52a32;
-  --color-blood-dark: #6d151b;
+  /* The one color that says "act here". Light text goes on it. It belongs to
+   * the player's hero, see the end of this file. */
+  --color-accent: #1f6a45;
+  --color-accent-light: #27784f;
+  --color-accent-dark: color-mix(in srgb, var(--color-accent) 68%, var(--color-ink));
+  /* The light of the hero's power. For large shapes, not for text. */
+  --color-accent-glow: var(--color-jade-glow);
   /* Highlighted text, numbers and full bars. Dark text goes on it. */
   --color-brass: #d3a55b;
   --color-brass-light: #ecd09a;
@@ -34,8 +37,10 @@
   --color-rust-glow: #dc9c74;
   --color-frost: #3f5565;
   --color-frost-glow: #a9c2cf;
-  --color-storm: #464b66;
-  --color-storm-glow: #b1b6d6;
+  --color-void: #37306a;
+  --color-void-glow: #b3a4f2;
+  --color-ember: #7c4a22;
+  --color-ember-glow: #f0ae6c;
   --color-bone: #595144;
   --color-bone-glow: #ddd0b6;
   --color-jade: #345549;
@@ -44,10 +49,8 @@
   --color-gold-glow: #dcc188;
   --color-crimson: #6a232a;
   --color-crimson-glow: #dd8f8b;
-  --color-moss: #45542f;
-  --color-moss-glow: #b0c184;
-  --color-violet: #4e3d58;
-  --color-violet-glow: #c0a9ca;
+  --color-violet: #51396b;
+  --color-violet-glow: #c8a9ec;
   --color-sky: #4c5a64;
   --color-sky-glow: #cfdde2;
 
@@ -89,6 +92,89 @@
   --text-hits--line-height: 1;
   --text-display: 5.25rem;
   --text-display--line-height: 4.75rem;
+
+  /* A figure that steps up, and paint that hangs in the air. */
+  --animate-rise: rise 700ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  --animate-drift: drift 9s ease-in-out infinite alternate;
+
+  /* The burst of power of the hero on the main page. `power-burst.tsx` sets when it starts. */
+  --animate-power-shake: power-shake 420ms linear both;
+  --animate-power-rays: power-rays 1300ms cubic-bezier(0.1, 0.8, 0.3, 1) both;
+  --animate-power-ring: power-ring 900ms cubic-bezier(0.1, 0.7, 0.3, 1) both;
+  --animate-power-shard: power-shard 1000ms cubic-bezier(0.1, 0.7, 0.4, 1) both;
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(5%) scale(1.06);
+    }
+  }
+
+  @keyframes drift {
+    to {
+      transform: translate(0.75rem, -1rem) rotate(3deg);
+    }
+  }
+
+  @keyframes power-shake {
+    15% {
+      transform: translate(-0.8%, 0.5%);
+    }
+    35% {
+      transform: translate(0.6%, -0.5%);
+    }
+    55% {
+      transform: translate(-0.4%, -0.3%);
+    }
+    75% {
+      transform: translate(0.2%, 0.2%);
+    }
+  }
+
+  @keyframes power-rays {
+    from {
+      opacity: 0;
+      transform: scale(0.2);
+    }
+    8%,
+    40% {
+      opacity: 1;
+    }
+    to {
+      opacity: 0;
+      transform: scale(1.3) rotate(14deg);
+    }
+  }
+
+  @keyframes power-ring {
+    from {
+      opacity: 0;
+      transform: scale(0.05);
+    }
+    8%,
+    45% {
+      opacity: 1;
+    }
+    to {
+      opacity: 0;
+      transform: scale(1);
+    }
+  }
+
+  @keyframes power-shard {
+    from {
+      opacity: 0;
+      transform: translateX(8svh) scaleX(0.3);
+    }
+    10%,
+    50% {
+      opacity: 1;
+    }
+    to {
+      opacity: 0;
+      transform: translateX(72svh) scaleX(1);
+    }
+  }
 
   --default-transition-duration: 180ms;
   --default-transition-timing-function: ease-out;
@@ -169,3 +255,56 @@
 
 /* Phones held sideways. */
 @custom-variant short (@media (max-height: 30rem));
+
+/* The interface takes the colors of the player's hero. Layout sets the
+ * attribute on the page. Light text needs a contrast of 4.5 on both. */
+[data-hero="orun"] {
+  --color-accent: #1f6a45;
+  --color-accent-light: #27784f;
+  --color-accent-glow: var(--color-jade-glow);
+}
+[data-hero="gorath"] {
+  --color-accent: #9f3114;
+  --color-accent-light: #b43a19;
+  --color-accent-glow: var(--color-rust-glow);
+}
+[data-hero="chhaya"] {
+  --color-accent: #6238a6;
+  --color-accent-light: #7146b8;
+  --color-accent-glow: var(--color-violet-glow);
+}
+[data-hero="kankal"] {
+  --color-accent: #924a12;
+  --color-accent-light: #a0541a;
+  --color-accent-glow: var(--color-ember-glow);
+}
+[data-hero="raktima"] {
+  --color-accent: #9a1730;
+  --color-accent-light: #b01f3a;
+  --color-accent-glow: var(--color-crimson-glow);
+}
+[data-hero="himani"] {
+  --color-accent: #23628e;
+  --color-accent-light: #2c709e;
+  --color-accent-glow: var(--color-frost-glow);
+}
+[data-hero="timir"] {
+  --color-accent: #4a31b0;
+  --color-accent-light: #5a40c4;
+  --color-accent-glow: var(--color-void-glow);
+}
+[data-hero="aurelia"] {
+  --color-accent: #7d5c14;
+  --color-accent-light: #876419;
+  --color-accent-glow: var(--color-brass-light);
+}
+[data-hero="kallista"] {
+  --color-accent: #7a5a00;
+  --color-accent-light: #876504;
+  --color-accent-glow: var(--color-gold-glow);
+}
+[data-hero="vesper"] {
+  --color-accent: #6b5a3c;
+  --color-accent-light: #786647;
+  --color-accent-glow: var(--color-bone-glow);
+}

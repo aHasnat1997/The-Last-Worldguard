@@ -16,7 +16,7 @@ import type { Control, FightEvent } from "./types";
  * @returns The fight.
  */
 function startFight(distance = 150): Match {
-  const match = createMatch({ heroes: { left: "ronjoy", right: "himani" }, skill: 0, seed: 1 });
+  const match = createMatch({ heroes: { left: "gorath", right: "himani" }, skill: 0, seed: 1 });
   match.phase = "fight";
   match.brain.plan = [{ hold: [], steps: Infinity }];
   match.fighters.right.x = match.fighters.left.x + distance;
@@ -45,7 +45,7 @@ describe("moving", () => {
     const { left, right } = match.fighters;
     const start = left.x;
     hold(match, ["right"], 10);
-    expect(left.x).toBeCloseTo(start + 10 * HERO_KITS.ronjoy.stats.walk);
+    expect(left.x).toBeCloseTo(start + 10 * HERO_KITS.gorath.stats.walk);
     hold(match, ["right"], 600);
     expect(left.x).toBeLessThan(right.x);
     expect(right.x).toBeLessThanOrEqual(ARENA.width - ARENA.wall);
@@ -111,7 +111,7 @@ describe("hitting", () => {
     hold(match, [], 6);
     const { right } = match.fighters;
     expect(right.comboTaken).toBe(2);
-    const full = getMove("ronjoy", "lightPunch").damage + getMove("ronjoy", "heavyPunch").damage;
+    const full = getMove("gorath", "lightPunch").damage + getMove("gorath", "heavyPunch").damage;
     expect(FULL - right.health).toBeLessThan(full);
   });
 });
@@ -176,7 +176,7 @@ describe("powers", () => {
     match.fighters.right.x = match.fighters.left.x + 250;
     const health = match.fighters.right.health;
     expect(types(hold(match, ["lightPunch", "heavyPunch"], 2))).toContain("super");
-    hold(match, [], TIMING.superFreeze + getLength(getMove("ronjoy", "super")));
+    hold(match, [], TIMING.superFreeze + getLength(getMove("gorath", "super")));
     expect(match.fighters.right.health).toBeLessThan(health - 25);
     expect(match.fighters.left.power).toBe(0);
   });
@@ -225,7 +225,7 @@ describe("rounds", () => {
 
 describe("the computer opponent", () => {
   it.each(HERO_IDS)("fights %s to the end", (hero) => {
-    const match = createMatch({ heroes: { left: "ronjoy", right: hero }, skill: 0.6, seed: 7 });
+    const match = createMatch({ heroes: { left: "gorath", right: hero }, skill: 0.6, seed: 7 });
     const events: FightEvent[] = [];
     for (let step = 0; step < 30_000 && match.phase !== "over"; step += 1) {
       events.push(...stepMatch(match, NO_CONTROLS));

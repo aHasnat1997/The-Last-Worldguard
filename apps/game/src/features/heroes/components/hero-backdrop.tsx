@@ -1,10 +1,9 @@
+import { GroundImage } from "@/components/game/ground-image";
 import { HeroImage } from "@/components/game/hero-image";
-import { getGround } from "@/lib/data/grounds";
 import { HERO_SUMMARIES } from "@/lib/data/heroes";
+import { HERO_COLORS } from "@/lib/hero-colors";
 import { cn } from "@/lib/utils";
 import type { HeroId } from "@/types/hero";
-
-import { HERO_THEMES } from "../data/hero-themes";
 
 /** Props for {@link HeroBackdrop}. */
 export interface HeroBackdropProps {
@@ -20,20 +19,13 @@ export interface HeroBackdropProps {
  * @returns The picture.
  */
 export function HeroBackdrop({ heroId }: HeroBackdropProps) {
-  const theme = HERO_THEMES[heroId];
+  const colors = HERO_COLORS[heroId];
   const { name, planet } = HERO_SUMMARIES[heroId];
 
   return (
     <>
-      <div aria-hidden className={cn("absolute inset-0 -z-10 overflow-hidden", theme.page)}>
-        {getGround(planet).layers.map(({ source }) => (
-          <img
-            key={source}
-            src={source}
-            alt=""
-            className="absolute inset-0 size-full object-cover object-bottom"
-          />
-        ))}
+      <div aria-hidden className={cn("absolute inset-0 -z-10 overflow-hidden", colors.background)}>
+        <GroundImage planet={planet} className="object-bottom" />
         <div className="absolute inset-0 mist" />
         {/* Darkens both sides, where the text is. */}
         <div className="absolute inset-y-0 left-0 w-9/20 bg-linear-to-r from-ink/80 via-ink/70 via-70% to-transparent max-sm:w-full max-sm:to-ink/60" />

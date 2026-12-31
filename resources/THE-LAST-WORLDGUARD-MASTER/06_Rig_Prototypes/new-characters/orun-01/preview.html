@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>The Last Worldguard — Orun 01 Rig Preview</title>
+<style>
+  body{margin:0;background:#141816;color:#eee8d8;font-family:system-ui,sans-serif;text-align:center}
+  h1{font-size:20px;margin:14px 0 2px;letter-spacing:.06em}
+  p.sub{margin:0 0 10px;color:#9db3a4;font-size:13px}
+  canvas{background:linear-gradient(#2b3a3f 0 62%,#1d2422 62% 100%);border:2px solid #3d4a42;border-radius:10px;max-width:96vw}
+  .row{margin:10px auto;max-width:960px;display:flex;flex-wrap:wrap;gap:7px;justify-content:center;align-items:center}
+  button{background:#243029;color:#f2e7c9;border:1px solid #54655a;border-radius:8px;padding:8px 13px;cursor:pointer;font-size:14px}
+  button:hover{background:#31453a} button.combo{background:#7a2d16;border-color:#c96a3a;font-weight:700}
+  label{font-size:13px;color:#c9d4c9}
+</style></head><body>
+<h1>THE LAST WORLDGUARD — CHARACTER 01 · ORUN, THE FIRST SHAMAN</h1>
+<p class="sub">41-part legendary rig · planet ring, feather crown, cloth layers, beads &amp; staff rings on springs · clash timing</p>
+<canvas id="cv" width="960" height="640"></canvas>
+<div class="row" id="buttons"></div>
+<div class="row">
+  <label><input type="checkbox" id="skel"> Show skeleton &amp; pivots</label>
+  <label>Explode parts <input type="range" id="explode" min="0" max="100" value="0"></label>
+  <label><input type="checkbox" id="slow"> Slow motion</label>
+</div>
+<script>
+"use strict";
+// id, pivot x,y, parent, spring [stiffness,damping,lag] or null
+const PARTS=[
+["01-planet-ring-left",175,615,"body",[14,3.4,0.9]],
+["02-planet-ring-right",655,515,"body",[14,3.4,0.9]],
+["03-feather-crown-back",430,330,"head-mask",[24,5,0.6]],
+["04-back-foot",345,1415,"back-shin",null],
+["05-back-shin",345,1185,"back-thigh",null],
+["06-back-ankle-wrap",340,1330,"back-shin",[60,8,0.12]],
+["07-back-thigh",370,960,"root",null],
+["08-feather-skirt-back",300,800,"belt-sash",[26,4.6,0.55]],
+["09-back-upper-arm",300,505,"body",null],
+["10-back-armband",280,570,"back-upper-arm",[80,10,0.05]],
+["11-back-armband-charms",280,625,"back-armband",[30,4.6,0.6]],
+["12-back-forearm",260,700,"back-upper-arm",null],
+["13-back-forearm-wrap",255,740,"back-forearm",[70,9,0.08]],
+["14-back-hand",270,875,"back-forearm",null],
+["15-body",500,745,"root",null],
+["16-tattoo-glow",500,600,"body",null],
+["17-chest-core",545,545,"body",[90,11,0.03]],
+["18-chest-core-glow",545,545,"chest-core",null],
+["19-belt-sash",505,735,"root",[90,11,0.04]],
+["20-front-thigh",600,935,"root",null],
+["21-front-shin",590,1170,"front-thigh",null],
+["22-front-ankle-wrap",580,1330,"front-shin",[60,8,0.12]],
+["23-front-foot",580,1410,"front-shin",null],
+["24-loincloth-upper",540,800,"belt-sash",[28,4.8,0.5]],
+["25-loincloth-lower",540,980,"loincloth-upper",[21,4,0.7]],
+["26-feather-skirt-front",640,800,"belt-sash",[26,4.6,0.55]],
+["27-belt-beads-fangs",525,745,"belt-sash",[32,4.8,0.55]],
+["28-bead-tassel",422,800,"belt-sash",[22,3.8,0.8]],
+["29-front-upper-arm",630,540,"body",null],
+["30-staff",820,720,"front-fist",null],
+["31-staff-rings",855,285,"staff",[18,4,0.5]],
+["32-staff-orb-glow",855,285,"staff",null],
+["33-front-forearm",645,685,"front-upper-arm",null],
+["34-front-forearm-wrap",660,655,"front-forearm",[70,9,0.08]],
+["35-front-fist",790,715,"front-forearm",null],
+["36-mask-tassel",418,390,"head-mask",[28,4.6,0.65]],
+["37-head-mask",490,425,"body",null],
+["38-mask-crown-ornament",500,200,"head-mask",[70,9,0.08]],
+["39-feather-crown-front",430,300,"head-mask",[20,4.4,0.75]],
+["40-floating-stones",615,345,"body",[16,3.6,0.85]],
+["41-eye-glow",502,335,"head-mask",null]];
+const boneId=n=>n.slice(3);
+const byId={}; PARTS.forEach(p=>byId[boneId(p[0])]=p);
+const imgs={}; let loaded=0;
+PARTS.forEach(p=>{const im=new Image();im.onload=()=>loaded++;im.src="parts/"+p[0]+".png";imgs[p[0]]=im;});
+
+// 2D matrix [a,b,c,d,e,f]
+const I=[1,0,0,1,0,0];
+const mul=(m,n)=>[m[0]*n[0]+m[2]*n[1],m[1]*n[0]+m[3]*n[1],m[0]*n[2]+m[2]*n[3],
+                  m[1]*n[2]+m[3]*n[3],m[0]*n[4]+m[2]*n[5]+m[4],m[1]*n[4]+m[3]*n[5]+m[5]];
+const T=(x,y)=>[1,0,0,1,x,y], S=s=>[s,0,0,s,0,0];
+const rotAbout=(px,py,deg)=>{const a=deg*Math.PI/180,c=Math.cos(a),s=Math.sin(a);
+  return [c,s,-s,c,px-c*px+s*py,py-s*px-c*py];};
+const apply=(m,x,y)=>[m[0]*x+m[2]*y+m[4],m[1]*x+m[3]*y+m[5]];
+
+// clips: keys [t, rootX,rootY,rootRot, {bone:deg}], events [t,type]
+const CLIPS={
+ idle:{dur:1.6,loop:1,keys:[[0,0,0,0,{body:2,"head-mask":-2}],[.8,0,7,0,{body:3.5,"head-mask":-3,"front-upper-arm":3,"back-upper-arm":-3}],[1.6,0,0,0,{body:2,"head-mask":-2}]]},
+ walk:{dur:.72,loop:1,keys:[[0,0,0,0,{"front-thigh":-22,"front-shin":14,"back-thigh":20,"back-shin":6,body:4,"front-upper-arm":10,"back-upper-arm":-12}],
+   [.36,0,-9,0,{"front-thigh":4,"front-shin":26,"back-thigh":-6,"back-shin":30,body:5}],
+   [.72,0,0,0,{"front-thigh":20,"front-shin":6,"back-thigh":-22,"back-shin":14,body:4,"front-upper-arm":-12,"back-upper-arm":10}]]},
+ dash:{dur:.34,keys:[[0,0,0,0,{}],[.1,-26,8,-6,{body:-10,"front-thigh":26,"back-thigh":-30,"back-upper-arm":34}],
+   [.22,150,-6,7,{body:14,"front-thigh":-34,"front-shin":30,"back-thigh":38,"back-shin":24,"front-upper-arm":-26,"back-upper-arm":30}],
+   [.34,185,0,0,{body:6,"front-thigh":-14,"back-thigh":12}]],events:[[.12,"speed"],[.3,"dust"]]},
+ guard:{dur:.5,loop:1,keys:[[0,0,10,0,{body:8,"front-upper-arm":-38,"front-forearm":52,"front-fist":20,"back-upper-arm":-30,"back-forearm":-44,"front-thigh":-12,"front-shin":16,"back-thigh":10,"back-shin":14}],
+   [.5,0,13,0,{body:9,"front-upper-arm":-36,"front-forearm":50,"front-fist":20,"back-upper-arm":-28,"back-forearm":-42,"front-thigh":-12,"front-shin":16,"back-thigh":10,"back-shin":14}]]},
+ light:{dur:.3,keys:[[0,0,0,0,{}],[.08,-14,4,-4,{body:-8,"front-upper-arm":16,"front-forearm":-14}],
+   [.16,34,0,5,{body:13,"front-upper-arm":-58,"front-forearm":34,"front-fist":26,"back-upper-arm":26}],
+   [.3,10,0,0,{body:4,"front-upper-arm":-16,"front-forearm":8}]],events:[[.15,"slash"],[.16,"hit"]]},
+ heavy:{dur:.6,keys:[[0,0,0,0,{}],[.2,-30,12,-5,{body:-14,"head-mask":8,"front-upper-arm":-95,"front-forearm":-35,"front-fist":75,"back-upper-arm":25,"front-thigh":-10,"back-thigh":14}],
+   [.34,46,16,8,{body:20,"head-mask":-6,"front-upper-arm":-18,"front-forearm":62,"front-fist":-32,"back-upper-arm":-34,"front-thigh":-20,"front-shin":18}],
+   [.6,16,0,0,{body:7,"front-upper-arm":-8,"front-forearm":20,"front-fist":-8}]],events:[[.3,"slashBig"],[.34,"heavyHit"],[.36,"ground"]]},
+ launcher:{dur:.62,keys:[[0,0,10,0,{body:10,"front-thigh":-16,"front-shin":20,"back-thigh":12,"back-shin":16,"front-upper-arm":24,"front-forearm":-18}],
+   [.15,20,-46,6,{body:12,"head-mask":-10,"front-upper-arm":-150,"front-forearm":25,"front-fist":65,"back-upper-arm":-40,"front-thigh":-18,"front-shin":22}],
+   [.34,36,-120,4,{body:6,"front-upper-arm":-168,"front-forearm":10,"front-fist":70,"front-thigh":-30,"front-shin":44,"back-thigh":22,"back-shin":38}],
+   [.62,20,0,0,{body:5,"front-upper-arm":-30,"front-forearm":10,"front-fist":10}]],events:[[.14,"slash"],[.15,"launch"],[.58,"dust"]]},
+ hit:{dur:.42,keys:[[0,0,0,0,{}],[.07,-38,-8,-9,{body:-17,"head-mask":16,"front-upper-arm":42,"back-upper-arm":-38,"front-thigh":14,"back-thigh":-12}],
+   [.24,-52,6,-5,{body:-11,"head-mask":10,"front-upper-arm":28,"back-upper-arm":-24}],
+   [.42,-20,0,0,{body:-4,"head-mask":4}]],events:[[.02,"burst"]]},
+ ko:{dur:1.1,keys:[[0,0,0,0,{}],[.25,-70,-30,-24,{body:-12,"head-mask":18,"front-upper-arm":50,"back-upper-arm":-44,"front-thigh":18,"back-thigh":-14}],
+   [.62,-120,96,-74,{body:-6,"head-mask":12,"front-upper-arm":36,"back-upper-arm":-30,"front-thigh":10,"back-thigh":-8}],
+   [.8,-128,78,-70,{body:-6,"head-mask":12,"front-upper-arm":36,"back-upper-arm":-30}],
+   [1.1,-132,96,-74,{body:-6,"head-mask":12,"front-upper-arm":36,"back-upper-arm":-30}]],events:[[.62,"ground"],[.8,"dust"]]},
+ victory:{dur:1.4,keys:[[0,0,0,0,{}],[.45,0,-16,-3,{body:-7,"head-mask":-12,"front-upper-arm":-162,"front-forearm":6,"front-fist":148,"back-upper-arm":30}],
+   [1.0,0,-10,-2,{body:-6,"head-mask":-10,"front-upper-arm":-158,"front-forearm":8,"front-fist":146,"back-upper-arm":26}],
+   [1.4,0,-14,-3,{body:-7,"head-mask":-12,"front-upper-arm":-162,"front-forearm":6,"front-fist":148,"back-upper-arm":30}]],events:[[.45,"gather"]]},
+ combo:{dur:2.2,keys:[
+   [0,-190,0,0,{}],
+   [.16,-215,8,-6,{body:-10,"front-thigh":26,"back-thigh":-30}],
+   [.34,-30,-6,7,{body:14,"front-thigh":-34,"front-shin":30,"back-thigh":38,"front-upper-arm":-26}],
+   [.44,-48,4,-4,{body:-8,"front-upper-arm":16,"front-forearm":-14}],
+   [.54,6,0,5,{body:13,"front-upper-arm":-58,"front-forearm":34,"front-fist":26,"back-upper-arm":26}],
+   [.72,-6,14,0,{body:11,"front-thigh":-18,"front-shin":22,"back-thigh":14,"back-shin":18,"front-upper-arm":26,"front-forearm":-20}],
+   [.9,26,-52,6,{body:12,"head-mask":-10,"front-upper-arm":-150,"front-forearm":25,"front-fist":65,"back-upper-arm":-40,"front-thigh":-18,"front-shin":22}],
+   [1.12,52,-150,4,{body:6,"front-upper-arm":-168,"front-forearm":10,"front-fist":70,"front-thigh":-30,"front-shin":44,"back-thigh":22,"back-shin":38}],
+   [1.34,74,-96,9,{body:20,"head-mask":-6,"front-upper-arm":-18,"front-forearm":62,"front-fist":-32,"back-upper-arm":-34}],
+   [1.56,88,10,6,{body:18,"front-upper-arm":-6,"front-forearm":48,"front-fist":-24,"front-thigh":-22,"front-shin":20,"back-thigh":16}],
+   [2.2,40,0,0,{body:5,"front-upper-arm":-14,"front-forearm":10}]],
+   events:[[.18,"speed"],[.53,"slash"],[.54,"hit"],[.89,"slash"],[.9,"launch"],[1.32,"slashBig"],[1.54,"heavyHit"],[1.56,"ground"]]}
+};
+const LABELS={idle:"Idle",walk:"Walk",dash:"Dash",guard:"Guard",light:"Light attack",heavy:"Heavy slam",
+ launcher:"Launcher",hit:"Hit reaction",ko:"KO",victory:"Victory",combo:"⚔ CLASH COMBO"};
+
+let clip="idle", clipT=0, lastEventT=0, hitstop=0, shake=0, time=0;
+const springs={}; PARTS.forEach(p=>{if(p[4])springs[boneId(p[0])]={a:0,v:0};});
+let particles=[], prevRootX=0, rootVel=0;
+const dummy={x:685,y:0,vy:0,flash:0,shake:0,rot:0};
+const cv=document.getElementById("cv"), ctx=cv.getContext("2d");
+const btns=document.getElementById("buttons");
+Object.keys(CLIPS).forEach(k=>{const b=document.createElement("button");b.textContent=LABELS[k];
+ if(k==="combo")b.className="combo";
+ b.onclick=()=>{clip=k;clipT=0;lastEventT=0;dummy.y=0;dummy.vy=0;dummy.rot=0;};btns.appendChild(b);});
+
+function poseAt(c,t){
+  const ks=c.keys; let a=ks[0],b=ks[ks.length-1];
+  for(let i=0;i<ks.length-1;i++) if(t>=ks[i][0]&&t<=ks[i+1][0]){a=ks[i];b=ks[i+1];break;}
+  let u=b[0]>a[0]?(t-a[0])/(b[0]-a[0]):0; u=u*u*(3-2*u);
+  const lerp=(x,y)=>x+(y-x)*u, bones={};
+  new Set([...Object.keys(a[4]),...Object.keys(b[4])]).forEach(k=>bones[k]=lerp(a[4][k]||0,b[4][k]||0));
+  return {root:[lerp(a[1],b[1]),lerp(a[2],b[2]),lerp(a[3],b[3])],bones};
+}
+function spawn(type){
+  const gx=430, gy=560;
+  if(type==="slash"||type==="slashBig")particles.push({type,t:0,life:.22,big:type==="slashBig"});
+  if(type==="hit"||type==="burst"){particles.push({type:"burst",t:0,life:.26});dummy.flash=.14;dummy.shake=7;hitstop=.07;shake=5;}
+  if(type==="launch"){particles.push({type:"burst",t:0,life:.3});dummy.flash=.16;dummy.vy=-560;dummy.shake=8;hitstop=.08;shake=6;}
+  if(type==="heavyHit"){particles.push({type:"burst",t:0,life:.36,big:1});dummy.flash=.2;dummy.vy=260;dummy.shake=12;hitstop=.11;shake=10;}
+  if(type==="ground")particles.push({type:"ring",t:0,life:.45});
+  if(type==="dust")for(let i=0;i<9;i++)particles.push({type:"dust",t:0,life:.5,x:gx-90+Math.random()*200,y:gy-4,vx:-70+Math.random()*140,r:9+Math.random()*16});
+  if(type==="speed")for(let i=0;i<12;i++)particles.push({type:"line",t:0,life:.24,x:180+Math.random()*260,y:250+Math.random()*280});
+  if(type==="gather")for(let i=0;i<16;i++)particles.push({type:"spark",t:0,life:.7,a:i/16*6.28});
+}
+function drawDummy(dt){
+  if(dummy.y<0||dummy.vy!==0){dummy.vy+=1500*dt;dummy.y+=dummy.vy*dt;dummy.rot+=dt*2.2;
+    if(dummy.y>=0){dummy.y=0;if(Math.abs(dummy.vy)>260){dummy.vy*=-.34;spawn("dust");}else{dummy.vy=0;dummy.rot=0;}}}
+  dummy.flash=Math.max(0,dummy.flash-dt); dummy.shake*=Math.pow(.001,dt);
+  const x=dummy.x+(Math.random()-.5)*dummy.shake, y=560+dummy.y;
+  ctx.save();ctx.translate(x,y);ctx.rotate(dummy.y<0?dummy.rot*.35:0);
+  ctx.fillStyle=dummy.flash>0?"#fff0b8":"#4a3b2c";ctx.strokeStyle="#191410";ctx.lineWidth=4;
+  ctx.beginPath();ctx.arc(0,-252,30,0,7);ctx.fill();ctx.stroke();               // head
+  ctx.fillRect(-13,-222,26,150);ctx.strokeRect(-13,-222,26,150);              // post
+  ctx.fillRect(-62,-196,124,20);ctx.strokeRect(-62,-196,124,20);              // arms bar
+  ctx.beginPath();ctx.moveTo(-58,0);ctx.lineTo(58,0);ctx.lineTo(26,-72);ctx.lineTo(-26,-72);ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.fillStyle="#c33";ctx.beginPath();ctx.arc(0,-160,17,0,7);ctx.fill();ctx.stroke();
+  ctx.restore();
+  ctx.fillStyle="rgba(0,0,0,.35)";ctx.beginPath();ctx.ellipse(dummy.x,566,64,10,0,0,7);ctx.fill();
+}
+function drawParticles(dt){
+  particles=particles.filter(p=>(p.t+=dt)<p.life);
+  for(const p of particles){const u=p.t/p.life;ctx.save();
+    if(p.type==="slash"){ctx.translate(560,330);ctx.rotate(-.5+u*1.5);
+      const R=p.big?215:150;ctx.beginPath();ctx.arc(0,0,R,-1.15,1.0);ctx.arc(0,0,R*.58,1.0,-1.15,true);ctx.closePath();
+      ctx.fillStyle=`rgba(255,240,184,${.92*(1-u)})`;ctx.fill();ctx.strokeStyle="#8f1f14";ctx.lineWidth=4;ctx.stroke();}
+    if(p.type==="burst"){ctx.translate(dummy.x,330+dummy.y);const R=(p.big?118:78)*(.45+u*.75);
+      ctx.beginPath();for(let i=0;i<18;i++){const a=i*Math.PI/9+p.t*4,r=i%2?R*.42:R;
+        ctx[i?"lineTo":"moveTo"](r*Math.cos(a),r*Math.sin(a));}ctx.closePath();
+      ctx.fillStyle=u<.5?"#ff7a1c":"#8f1f14";ctx.fill();ctx.strokeStyle="#1e2b22";ctx.lineWidth=4;ctx.stroke();
+      ctx.beginPath();ctx.arc(0,0,R*.34,0,7);ctx.fillStyle="#fff0b8";ctx.fill();}
+    if(p.type==="ring"){ctx.translate(620,562);ctx.beginPath();
+      ctx.ellipse(0,0,40+250*u,10+34*u,0,0,7);ctx.strokeStyle=`rgba(255,240,184,${1-u})`;ctx.lineWidth=7;ctx.stroke();}
+    if(p.type==="dust"){p.x+=p.vx*dt;ctx.beginPath();ctx.ellipse(p.x,p.y,p.r*(1+u),p.r*.55*(1+u),0,0,7);
+      ctx.fillStyle=`rgba(168,156,138,${.75*(1-u)})`;ctx.fill();}
+    if(p.type==="line"){ctx.strokeStyle=`rgba(255,255,255,${.7*(1-u)})`;ctx.lineWidth=3;
+      ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.x+86,p.y);ctx.stroke();}
+    if(p.type==="spark"){const r=130*(1-u)+24,x=452+r*Math.cos(p.a+u*3),y=150+r*Math.sin(p.a+u*3)*.8;
+      ctx.fillStyle="#fff0b8";ctx.beginPath();ctx.arc(x,y,4.5,0,7);ctx.fill();}
+    ctx.restore();}
+}
+let last=performance.now();
+function frame(now){
+  requestAnimationFrame(frame);
+  let dt=Math.min(.05,(now-last)/1000); last=now; time+=dt;
+  const slow=document.getElementById("slow").checked;
+  if(hitstop>0){hitstop-=dt;dt*=.06;} else if(slow)dt*=.28;
+  const c=CLIPS[clip]; clipT+=dt;
+  if(clipT>=c.dur){if(c.loop){clipT%=c.dur;lastEventT=0;}else{clipT=c.dur;
+    if(clip!=="ko"&&clipT>=c.dur){clip="idle";clipT=0;lastEventT=0;}}}
+  (c.events||[]).forEach(e=>{if(lastEventT<e[0]&&clipT>=e[0])spawn(e[1]);});
+  lastEventT=clipT;
+  const pose=poseAt(c,Math.min(clipT,c.dur));
+  rootVel=(pose.root[0]-prevRootX)/Math.max(dt,.001); prevRootX=pose.root[0];
+  // secondary-motion springs: feathers, tassels, cloth, wraps, ornaments
+  PARTS.forEach(p=>{if(!p[4])return;const s=springs[boneId(p[0])],[k,damp,lag]=p[4];
+    const target=Math.max(-30,Math.min(30,-rootVel*.045))*lag+Math.sin(time*2.1+p[1]*.01)*2.2*lag;
+    s.v+=((target-s.a)*k-s.v*damp)*dt;s.a+=s.v*dt;});
+  // ---- draw
+  ctx.clearRect(0,0,960,640);
+  shake*=Math.pow(.001,dt);
+  ctx.save();ctx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);
+  ctx.strokeStyle="rgba(255,240,184,.25)";ctx.lineWidth=2;
+  ctx.beginPath();ctx.moveTo(0,560);ctx.lineTo(960,560);ctx.stroke();
+  drawDummy(dt);
+  const explode=+document.getElementById("explode").value/100;
+  const base=mul(T(330+pose.root[0],560+pose.root[1]),mul(S(.36),mul(T(-500,-1490),rotAbout(500,760,pose.root[2]))));
+  ctx.fillStyle="rgba(0,0,0,.4)";ctx.beginPath();
+  ctx.ellipse(330+pose.root[0],566,105-Math.max(0,-pose.root[1])*.25,12,0,0,7);ctx.fill();
+  const world={};
+  function boneWorld(id){
+    if(world[id])return world[id];
+    const p=byId[id], ang=(pose.bones[id]||0)+(springs[id]?springs[id].a:0);
+    let m=rotAbout(p[1],p[2],ang);
+    if(p[3]!=="root")m=mul(boneWorld(p[3]),m);
+    return world[id]=m;
+  }
+  if(loaded>=PARTS.length)for(const p of PARTS){
+    let m=mul(base,boneWorld(boneId(p[0])));
+    if(explode>0){const dx=p[1]-512,dy=p[2]-820,L=Math.hypot(dx,dy)||1;
+      m=mul(T(dx/L*150*explode,dy/L*150*explode),m);}
+    ctx.setTransform(m[0],m[1],m[2],m[3],m[4],m[5]);
+    if(p[0].includes("glow")){ctx.globalCompositeOperation="lighter";
+      ctx.globalAlpha=.55+.35*Math.sin(time*5);}
+    ctx.drawImage(imgs[p[0]],0,0);
+    ctx.globalAlpha=1;ctx.globalCompositeOperation="source-over";
+  }
+  ctx.setTransform(1,0,0,1,0,0);
+  if(document.getElementById("skel").checked){
+    ctx.strokeStyle="#ff4757";ctx.fillStyle="#ffe45e";ctx.lineWidth=2;
+    for(const p of PARTS){
+      const m=mul(base,boneWorld(boneId(p[0]))),[x,y]=apply(m,p[1],p[2]);
+      if(p[3]!=="root"){const q=byId[p[3]],mq=mul(base,boneWorld(p[3])),[qx,qy]=apply(mq,q[1],q[2]);
+        ctx.beginPath();ctx.moveTo(qx,qy);ctx.lineTo(x,y);ctx.stroke();}
+      ctx.beginPath();ctx.arc(x,y,4,0,7);ctx.fill();
+    }
+  }
+  drawParticles(dt);
+  ctx.restore();
+  if(loaded<PARTS.length){ctx.fillStyle="#eee";ctx.font="18px system-ui";
+    ctx.fillText("Loading parts "+loaded+"/"+PARTS.length+"…",380,320);}
+}
+requestAnimationFrame(frame);
+</script></body></html>

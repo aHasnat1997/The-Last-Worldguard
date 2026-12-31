@@ -8,16 +8,16 @@ const PRICE_GROWTH = 1.5;
 
 /** Mock data. It lives here so that changes survive a visit to another screen. */
 let avatar: Avatar = {
-  heroId: "ronjoy",
+  heroId: "orun",
   level: 12,
-  element: "Fire",
+  element: "Spirit",
   health: 64,
   maxHealth: 100,
   healCost: { medicine: 20 },
   powers: [
     {
       id: "shot",
-      name: "Ember shot",
+      name: "Sunseed",
       description: "Hits from far away",
       input: "D",
       level: 4,
@@ -25,7 +25,7 @@ let avatar: Avatar = {
     },
     {
       id: "rising",
-      name: "Rising flare",
+      name: "Waking roots",
       description: "Knocks jumping enemies out of the air",
       input: "Down + D",
       level: 3,
@@ -33,7 +33,7 @@ let avatar: Avatar = {
     },
     {
       id: "rush",
-      name: "Comet rush",
+      name: "Feather step",
       description: "Closes the distance in one blow",
       input: "Forward + D",
       level: 2,
@@ -41,7 +41,7 @@ let avatar: Avatar = {
     },
     {
       id: "super",
-      name: "Zarok burning",
+      name: "Breath of Verdara",
       description: "The strongest one, needs full power",
       input: "E",
       level: 1,

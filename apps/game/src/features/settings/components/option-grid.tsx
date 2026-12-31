@@ -4,7 +4,8 @@ import { Action } from "@/components/ui/action";
 import { useMenuNavigation } from "@/hooks/use-menu-navigation";
 import { cn } from "@/lib/utils";
 
-const COLUMNS = { 3: "grid-cols-3", 5: "grid-cols-5" } as const;
+/** How many options are in a row. Keep it the same as in the class of the list. */
+const COLUMNS = 5;
 
 /** One thing the player can choose. */
 export interface Option<Id extends string> {
@@ -22,8 +23,6 @@ export interface OptionGridProps<Id extends string> {
   label: string;
   /** The options. Give enough to fill every row. */
   options: readonly Option<Id>[];
-  /** How many options are in a row. */
-  columns: keyof typeof COLUMNS;
   /** The option in use. */
   chosenId: Id;
   /** Called with the option the player picks. */
@@ -42,7 +41,6 @@ export interface OptionGridProps<Id extends string> {
 export function OptionGrid<Id extends string>({
   label,
   options,
-  columns,
   chosenId,
   onChoose,
   onBack,
@@ -50,12 +48,12 @@ export function OptionGrid<Id extends string>({
   const { getItemProps } = useMenuNavigation({
     count: options.length,
     initialIndex: options.findIndex(({ id }) => id === chosenId),
-    columns,
+    columns: COLUMNS,
     onBack,
   });
 
   return (
-    <ul aria-label={label} className={cn("grid gap-x-3 gap-y-2.5", COLUMNS[columns])}>
+    <ul aria-label={label} className="grid grid-cols-5 gap-x-3 gap-y-2.5">
       {options.map(({ id, label: name, picture }, index) => {
         const isChosen = id === chosenId;
         return (

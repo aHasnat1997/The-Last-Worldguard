@@ -7,7 +7,7 @@ Bun + Nx monorepo for a browser game and its Go server. Originally created with 
 - `apps/game`: React + Vite frontend (Tailwind, Base UI, Zustand), with Phaser installed
 - `apps/server`: Go server (Gin, GORM, gorilla/websocket, JWT)
 - `packages/env`: typed environment variables
-- `packages/characters`: heroes, their animations and hit effects
+- `packages/characters`: the heroes, their drawings and effects
 - `packages/config`: shared TypeScript config and lint rules
 - `packages/db`: placeholder for the Postgres database package
 

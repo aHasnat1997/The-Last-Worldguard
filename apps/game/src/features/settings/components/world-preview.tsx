@@ -1,8 +1,8 @@
+import { GroundImage } from "@/components/game/ground-image";
 import { HeroImage } from "@/components/game/hero-image";
 import { PlanetImage } from "@/components/game/planet-image";
-import { getGround } from "@/lib/data/grounds";
 import { HERO_SUMMARIES } from "@/lib/data/heroes";
-import { selectGround, selectPlanetName, usePlayerStore } from "@/stores/player-store";
+import { selectGround, selectPlanetName, selectPlanetLook, usePlayerStore } from "@/stores/player-store";
 
 /**
  * Everything the player chose in one picture: their hero on their battleground,
@@ -12,7 +12,7 @@ import { selectGround, selectPlanetName, usePlayerStore } from "@/stores/player-
  */
 export function WorldPreview() {
   const heroId = usePlayerStore((player) => player.heroId);
-  const look = usePlayerStore((player) => player.planetLook);
+  const look = usePlayerStore(selectPlanetLook);
   const ground = usePlayerStore(selectGround);
   const planetName = usePlayerStore(selectPlanetName);
   const { name } = HERO_SUMMARIES[heroId];
@@ -22,14 +22,7 @@ export function WorldPreview() {
       aria-label="Your world"
       className="relative isolate flex h-90 flex-col justify-end overflow-hidden sm:sticky sm:top-0 sm:h-svh"
     >
-      {getGround(ground).layers.map(({ source }) => (
-        <img
-          key={source}
-          src={source}
-          alt=""
-          className="absolute inset-0 -z-10 size-full object-cover object-bottom"
-        />
-      ))}
+      <GroundImage planet={ground} className="-z-10 object-bottom" />
       <div className="absolute inset-0 -z-10 mist" />
       <PlanetImage look={look} alt="" className="absolute top-4 left-4 -z-10 h-auto w-1/3" />
       <HeroImage

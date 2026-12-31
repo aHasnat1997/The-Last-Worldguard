@@ -1,5 +1,5 @@
 /** The namespace every SVG element needs. */
-export const SVG_NAMESPACE = "http://www.w3.org/2000/svg";
+const SVG_NAMESPACE = "http://www.w3.org/2000/svg";
 
 /** The part of a drawing to turn into a picture. */
 export interface Frame {

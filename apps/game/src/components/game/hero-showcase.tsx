@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 
+import { GroundImage } from "@/components/game/ground-image";
 import { HeroImage } from "@/components/game/hero-image";
 import { HERO_SUMMARIES } from "@/lib/data/heroes";
 import { HERO_COLORS } from "@/lib/hero-colors";
@@ -23,13 +24,13 @@ export interface HeroShowcaseProps {
 }
 
 /**
- * A hero standing in front of a slanted panel, above a name plate. It stays in
+ * A hero standing on their planet, seen through a slanted window, above a name plate. It stays in
  * view while the rest of the screen scrolls.
  *
  * @param props - See {@link HeroShowcaseProps}.
  * @returns The showcase.
  * @example
- * <HeroShowcase heroId="ronjoy" caption="Worldguard of Zarok, level 12" />
+ * <HeroShowcase heroId="orun" caption="Worldguard of Verdara, level 12" />
  */
 export function HeroShowcase({
   heroId,
@@ -39,7 +40,7 @@ export function HeroShowcase({
   titleAs: Title = "h1",
   children,
 }: HeroShowcaseProps) {
-  const { name } = HERO_SUMMARIES[heroId];
+  const { name, planet } = HERO_SUMMARIES[heroId];
 
   return (
     <section
@@ -50,11 +51,17 @@ export function HeroShowcase({
     >
       <div
         className={cn(
-          "absolute -inset-y-5 -z-10 mist [--mist-width:75%] -skew-x-5 border-x-8 border-ink",
+          "absolute -inset-y-5 -z-10 -skew-x-5 overflow-hidden border-x-8 border-ink",
           closeUp ? "inset-x-1/6" : "right-1/9 left-1/7",
           HERO_COLORS[heroId].background,
         )}
-      />
+      >
+        {/* Leans back, so that the world inside the window stands upright. */}
+        <div className="absolute inset-y-0 -inset-x-1/6 skew-x-5">
+          <GroundImage planet={planet} />
+          <div className="absolute inset-0 mist [--mist-width:50%]" />
+        </div>
+      </div>
       <HeroImage
         heroId={heroId}
         alt={closeUp ? `${name}, the winner` : `${name} in fighting stance`}

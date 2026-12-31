@@ -10,8 +10,8 @@ const PRICE_GROWTH = 1.5;
 
 /** Mock data. It lives here so that changes survive a visit to another screen. */
 let planet: Planet = {
-  name: "Zarok",
-  heroId: "ronjoy",
+  name: "Verdara",
+  heroId: "orun",
   level: 12,
   needs: [
     { id: "food", name: "Food", value: 18, actionLabel: "Send food", cost: { food: 50 } },

@@ -12,8 +12,8 @@ export function NoFight() {
   return (
     <MessageScreen
       title="No fight yet"
-      description="Accept a challenge first."
-      action={{ label: "See the challenge", to: "/challenge" }}
+      description="Choose a planet to fight first."
+      action={{ label: "Choose a planet", to: "/battle" }}
     />
   );
 }

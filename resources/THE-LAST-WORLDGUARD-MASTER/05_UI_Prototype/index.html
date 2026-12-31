@@ -1,0 +1,133 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Last Worldguard — UI Prototype</title>
+<style>
+*{box-sizing:border-box;margin:0;font-family:Georgia,'Times New Roman',serif}
+body{background:#0b0b14;color:#fff0b8;min-height:100vh;overflow-x:hidden}
+.screen{display:none;min-height:100vh;padding:28px;position:relative}
+.screen.active{display:block;animation:fade .45s ease}
+@keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1}}
+.bg{position:absolute;inset:0;background-size:cover;background-position:center;filter:brightness(.55);z-index:-1}
+h1{font-size:clamp(44px,8vw,96px);letter-spacing:4px;text-shadow:0 4px 30px #000;text-align:center}
+h2{font-size:clamp(30px,5vw,54px);letter-spacing:3px;text-align:center;margin-bottom:18px;text-shadow:0 3px 18px #000}
+.sub{text-align:center;font-size:20px;color:#ffe9a8;margin:12px 0 30px}
+.btn{display:inline-block;background:linear-gradient(180deg,#8f1f14,#5c120b);color:#fff0b8;border:2px solid #ffd76a;
+ padding:14px 34px;font-size:20px;letter-spacing:2px;cursor:pointer;border-radius:6px;margin:6px;transition:.2s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(255,122,28,.45)}
+.center{text-align:center}.nav{position:absolute;top:18px;left:18px;z-index:5}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:16px;max-width:1250px;margin:auto}
+.card{background:rgba(10,10,20,.78);border:2px solid #6b5a2a;border-radius:10px;overflow:hidden;cursor:pointer;transition:.2s}
+.card:hover,.card.sel{border-color:#ffd76a;transform:translateY(-4px);box-shadow:0 10px 30px rgba(0,0,0,.6)}
+.card img{width:100%;height:230px;object-fit:cover;object-position:top}
+.card .n{padding:10px;font-size:19px;letter-spacing:1px}.card .p{padding:0 10px 12px;color:#d8c690;font-size:14px}
+.panel{max-width:900px;margin:auto;background:rgba(8,8,18,.85);border:2px solid #ffd76a;border-radius:12px;padding:28px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:12px 0;border-bottom:1px solid #554a28;font-size:20px}
+input[type=range]{width:100%;accent-color:#ff7a1c;height:34px}
+.vs{display:flex;align-items:center;justify-content:center;gap:24px;flex-wrap:wrap}
+.vs img{width:min(360px,42vw);height:480px;object-fit:cover;object-position:top;border:3px solid #ffd76a;border-radius:12px}
+.vs .x{font-size:90px;color:#ff7a1c;text-shadow:0 0 34px #8f1f14}
+#arena{position:relative;height:72vh;border:3px solid #ffd76a;border-radius:12px;overflow:hidden;background-size:cover;background-position:center}
+.fighter{position:absolute;bottom:4%;width:min(330px,34vw);transition:left .18s,bottom .18s}
+#fo{left:8%}#fk{right:8%;transform:scaleX(-1)}
+.hud{display:flex;gap:18px;align-items:center;margin-bottom:12px}
+.bar{flex:1;height:26px;background:#3a0d0d;border:2px solid #ffd76a;border-radius:5px;overflow:hidden}
+.fill{height:100%;transition:width .35s}.fo-fill{background:linear-gradient(90deg,#ffd76a,#ff7a1c)}
+.fk-fill{background:linear-gradient(90deg,#ff7a1c,#ff3355);float:right}
+.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin:18px 0}
+.res div{background:rgba(255,240,184,.08);border:1px solid #6b5a2a;border-radius:10px;padding:16px;text-align:center;font-size:19px}
+.big{font-size:34px;color:#ffd76a}
+@media(max-width:640px){.vs img{height:330px}.fighter{width:42vw}}
+</style></head><body>
+
+<section class="screen active" id="title"><div class="bg" style="background-image:url(assets/arenas/01-verdara-orun.jpg)"></div>
+ <div style="padding-top:16vh"><h1>THE LAST<br>WORLDGUARD</h1>
+ <p class="sub">Every planet has one avatar. Stake your world's survival. Winner takes all.</p>
+ <div class="center"><button class="btn" onclick="go('select')">▶ ENTER THE ARENA</button>
+ <button class="btn" onclick="go('planet')">MY PLANET</button></div></div></section>
+
+<section class="screen" id="select"><div class="bg" style="background-image:url(assets/arenas/06-umbra-timir.jpg)"></div>
+ <button class="btn nav" onclick="go('title')">← TITLE</button><h2>CHOOSE YOUR WORLDGUARD</h2>
+ <div class="grid" id="roster"></div>
+ <div class="center" style="margin-top:22px"><button class="btn" onclick="go('stake')">SET THE STAKE →</button></div></section>
+
+<section class="screen" id="stake"><div class="bg" id="stakeBg"></div>
+ <button class="btn nav" onclick="go('select')">← ROSTER</button><h2>THE STAKE</h2>
+ <div class="panel"><div class="row"><span>Your Worldguard</span><b id="stakeHero">Orun — Verdara</b></div>
+ <div class="row"><span>Opponent</span><b>Kankal — Kharun</b></div>
+ <div class="row"><span>Round 1</span><b id="r1">Verdara (home)</b></div>
+ <div class="row"><span>Round 2</span><b>Kharun (away)</b></div>
+ <p style="margin:18px 0 6px;font-size:20px">Stake amount: <b class="big" id="amt">500</b> coins</p>
+ <input type="range" min="50" max="2000" step="50" value="500" oninput="amt.textContent=this.value">
+ <p class="sub">Both planets stake equally. Winner takes the whole stake — nothing else. The loser survives.</p>
+ <div class="center"><button class="btn" onclick="go('vs')">ACCEPT CHALLENGE ⚔</button></div></div></section>
+
+<section class="screen" id="vs"><div class="bg" style="background-image:url(assets/arenas/03-kharun-kankal.jpg)"></div>
+ <h2>THE CHALLENGE</h2><div class="vs">
+ <div><img id="vsHero" src="assets/designs/01-orun-legendary.jpg"><p class="sub" id="vsHeroName">ORUN</p></div>
+ <div class="x">VS</div>
+ <div><img src="assets/designs/03-kankal-legendary.jpg"><p class="sub">KANKAL</p></div></div>
+ <div class="center"><button class="btn" onclick="startFight()">FIGHT! ⚔</button></div></section>
+
+<section class="screen" id="fight"><h2 id="roundLabel">ROUND 1 — VERDARA</h2>
+ <div class="hud"><b>ORUN</b><div class="bar"><div class="fill fo-fill" id="hpO" style="width:100%"></div></div>
+ <div class="bar"><div class="fill fk-fill" id="hpK" style="width:100%"></div></div><b>KANKAL</b></div>
+ <div id="arena" style="background-image:url(assets/arenas/01-verdara-orun.jpg)">
+ <img class="fighter" id="fo" src="assets/fight/orun-32.png">
+ <img class="fighter" id="fk" src="assets/fight/kankal-32.png"></div>
+ <div class="center" style="margin-top:16px"><button class="btn" id="fightBtn" onclick="playFight()">▶ PLAY ROUND</button>
+ <button class="btn" onclick="go('victory')">SKIP TO RESULT</button></div></section>
+
+<section class="screen" id="victory"><div class="bg" style="background-image:url(assets/arenas/01-verdara-orun.jpg)"></div>
+ <div style="padding-top:12vh"><h1>VICTORY</h1><p class="sub">Verdara takes the stake. Kharun survives — poorer, not destroyed.</p>
+ <div class="panel"><div class="res">
+ <div>🪙 Coins<br><b class="big">+1,000</b></div><div>🌾 Food<br><b class="big">+240</b></div>
+ <div>💊 Medicine<br><b class="big">+80</b></div><div>⭐ Avatar XP<br><b class="big">+150</b></div></div>
+ <div class="center"><button class="btn" onclick="go('planet')">RETURN TO PLANET</button>
+ <button class="btn" onclick="go('select')">NEXT CHALLENGE</button></div></div></div></section>
+
+<section class="screen" id="planet"><div class="bg" style="background-image:url(assets/arenas/01-verdara-orun.jpg)"></div>
+ <button class="btn nav" onclick="go('title')">← TITLE</button><h2>VERDARA — YOUR PLANET</h2>
+ <div class="panel"><p class="sub">The Fading is coming. Care for your world, then fight for what it needs.</p>
+ <div class="res"><div>🌾 Food<br><b class="big">720</b></div><div>❤️ Health<br><b class="big">64%</b></div>
+ <div>🪙 Coins<br><b class="big">2,450</b></div><div>⭐ Avatar Lv<br><b class="big">7</b></div></div>
+ <div class="row"><span>Heal Orun</span><button class="btn" onclick="alert('Orun healed. Avatar health 100%.')">HEAL — 100 🪙</button></div>
+ <div class="row"><span>Upgrade battleground</span><button class="btn" onclick="alert('Verdara arena upgraded: spirit ring awakens.')">UPGRADE — 800 🪙</button></div>
+ <div class="row"><span>Feed the people</span><button class="btn" onclick="alert('Food distributed. Planet health rising.')">DISTRIBUTE</button></div>
+ <div class="center" style="margin-top:18px"><button class="btn" onclick="go('select')">CHALLENGE A PLANET ⚔</button></div></div></section>
+
+<script>
+const HEROES=[
+['Orun','First Shaman','Verdara','01-orun-legendary','01-verdara-orun'],
+['Chhaya','Queen of the Unlit','Noctis','02-chhaya-legendary','02-noctis-chhaya'],
+['Kankal','King of the Buried Sun','Kharun','03-kankal-legendary','03-kharun-kankal'],
+['Raktima','Crimson Saint of War','Raktis','04-raktima-legendary','04-raktis-raktima'],
+['Himani','Empress of the Frozen Dawn','Himara','05-himani-legendary','05-himara-himani'],
+['Timir','The Eclipse Warden','Umbra','06-timir-legendary','06-umbra-timir'],
+['Aurelia','The Fallen Dawn','Celestia','07-aurelia-legendary','07-celestia-aurelia'],
+['Kallista','Storm Spear','Vajra','08-kallista-legendary','08-vajra-kallista'],
+['Gorath','Magma Executioner','Agnis','09-gorath-legendary','09-agnis-gorath'],
+['Sister Vesper','Saint of the Last Bell','Sanctum','10-vesper-legendary','10-sanctum-vesper']];
+let hero=0;
+const roster=document.getElementById('roster');
+HEROES.forEach((h,i)=>{const d=document.createElement('div');d.className='card'+(i==0?' sel':'');
+ d.innerHTML=`<img src="assets/designs/${h[3]}.jpg"><div class="n">${h[0].toUpperCase()}</div><div class="p">${h[1]}<br>🌍 ${h[2]}</div>`;
+ d.onclick=()=>{hero=i;document.querySelectorAll('.card').forEach(c=>c.classList.remove('sel'));d.classList.add('sel');
+  stakeHero.textContent=`${h[0]} — ${h[2]}`;r1.textContent=`${h[2]} (home)`;
+  stakeBg.style.backgroundImage=`url(assets/arenas/${h[4]}.jpg)`;
+  vsHero.src=`assets/designs/${h[3]}.jpg`;vsHeroName.textContent=h[0].toUpperCase();};
+ roster.appendChild(d);});
+stakeBg.style.backgroundImage='url(assets/arenas/01-verdara-orun.jpg)';
+function go(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+ document.getElementById(id).classList.add('active');scrollTo(0,0);}
+function startFight(){go('fight');}
+const SEQ=[['orun-32','kankal-32',8,8,100],['orun-33','kankal-33',8,8,100],['orun-38','kankal-32',30,8,100],
+['orun-16','kankal-41',44,14,92],['orun-17','kankal-24',46,6,84],['orun-18','kankal-25',46,8,74],
+['orun-50','kankal-25',50,8,64],['orun-51','kankal-26',50,8,54],['orun-106','kankal-27',48,8,38],
+['orun-32','kankal-59',36,8,38],['orun-33','kankal-32',20,8,38]];
+let playing=false;
+function playFight(){if(playing)return;playing=true;fightBtn.textContent='⚔ FIGHTING…';let i=0;
+ const t=setInterval(()=>{if(i>=SEQ.length){clearInterval(t);playing=false;fightBtn.textContent='▶ PLAY ROUND';go('victory');return;}
+  const s=SEQ[i++];fo.src=`assets/fight/${s[0]}.png`;fk.src=`assets/fight/${s[1]}.png`;
+  fo.style.left=s[2]+'%';fk.style.right=s[3]+'%';hpK.style.width=s[4]+'%';
+  fo.style.bottom=(s[0]=='orun-50'||s[0]=='orun-51')?'34%':'4%';
+  fk.style.bottom=(s[1]=='kankal-25')?'40%':(s[1]=='kankal-26')?'24%':'4%';},520);}
+</script></body></html>

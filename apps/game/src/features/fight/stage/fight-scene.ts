@@ -1,4 +1,3 @@
-import { findCharacter, IMPACTS } from "@The-Last-Worldguard/characters";
 import * as Phaser from "phaser";
 
 import { getMove } from "../engine/moves";
@@ -7,32 +6,28 @@ import { stepMatch, type Match } from "../engine/match";
 import { STEPS_PER_SECOND, TIMING } from "../engine/constants";
 import type { Side } from "@/types/hero";
 
-import { createActor, type Actor } from "./actor";
 import { createBackdrop, type Backdrop } from "./backdrop";
+import { showBeam } from "./beam";
 import { createFightCamera, WORLD, type FightCamera } from "./camera";
-import { MOVE_IMPACTS } from "./clip-table";
-import { createDrawnEffects, type DrawnEffects } from "./drawn-effects";
 import type { EffectPicture } from "./effect-art";
-import { createAffliction, type Affliction } from "./affliction";
 import { between, scatter } from "./effects";
 import type { Ground } from "./grounds";
 import { createImpactCut, type ImpactCut } from "./impact-cut";
-import { showCrash, showDust, showGuard, showImpact, showSpeed } from "./impacts";
-import { isWave, showPower, showPowerStart, showShot } from "./power-effects";
-import type { PowerScene } from "./power-scene";
-import type { RigArt } from "./rig-loader";
-import type { EffectSheet } from "./sheet-effects";
+import { GUARD_STOP, IMPACTS, MOVE_IMPACTS } from "./impact-feel";
+import { showCrash, showDust, showSpeed } from "./impacts";
+import { createFrameActor, type Actor } from "../frames/frame-actor";
+import { createFrameEffects, type FrameEffects } from "../frames/frame-effects";
+import type { FrameArt } from "../frames/frame-loader";
 import { createSprites, type Sprites } from "./sprites";
 import { STAGE_COLORS } from "./themes";
+import { createWeather, type Weather } from "./weather";
 
 /** Everything the stage shows, loaded before the fight starts. */
 export interface StageAssets {
   /** The drawings of both heroes. */
-  rigs: Readonly<Record<Side, RigArt>>;
-  /** The effect pictures. */
+  heroes: Readonly<Record<Side, FrameArt>>;
+  /** The effects that code draws: dust, stones, sparks. */
   effects: readonly EffectPicture[];
-  /** The sheets of the drawn effects. */
-  sheets: readonly EffectSheet[];
   /** The place of each round. The last one is for sudden death. */
   grounds: readonly Ground[];
 }
@@ -51,21 +46,20 @@ export interface FightSceneOptions {
   isCalm: boolean;
 }
 
+/** A hit, or one that was guarded. */
+type Blow = Extract<FightEvent, { type: "hit" | "guard" }>;
+
 const STEP_MS = 1000 / STEPS_PER_SECOND;
 /** After a long pause the fight continues instead of rushing to catch up. */
 const MAX_FRAME_MS = 100;
 /** The last hit of a round is shown in slow motion. */
 const SLOW = { until: 42, speed: 0.32 } as const;
-/** How long fire, ice and lightning stay on a victim. */
-const LINGER_STEPS = 55;
 /** Falling faster than this breaks the ground. */
 const CRASH_SPEED = 25;
 /** How hard blows push a body. */
 const BLOW_FORCE: Readonly<Record<Weight, number>> = { light: 1, heavy: 1.7, power: 1.9, super: 2.2 };
 /** What is left of a blow behind a guard. */
 const GUARDED_FORCE = 0.5;
-/** Height of a standing hero in the arena. */
-const HERO_HEIGHT = 330;
 const SIDES = ["left", "right"] as const;
 
 /** Draws the fight. All rules are in the engine; this only shows them. */
@@ -73,17 +67,13 @@ export class FightScene extends Phaser.Scene {
   private readonly options: FightSceneOptions;
   private actors!: Record<Side, Actor>;
   private sprites!: Sprites;
-  /** Like the sprites, but behind the fighters. */
-  private backSprites!: Sprites;
-  private drawnEffects!: DrawnEffects;
+  /** The effects from the heroes' sheets. */
+  private frameEffects!: FrameEffects;
   private glow!: Phaser.GameObjects.Graphics;
   private shadows!: Phaser.GameObjects.Graphics;
   private cut!: ImpactCut;
-  private readonly afflictions: Readonly<Record<Side, Affliction>> = {
-    left: createAffliction(),
-    right: createAffliction(),
-  };
   private backdrop!: Backdrop;
+  private weather!: Weather;
   private view!: FightCamera;
   private star: Fighter | null = null;
   private waiting = 0;
@@ -107,7 +97,8 @@ export class FightScene extends Phaser.Scene {
 
     const middle = { x: WORLD.width / 2, y: WORLD.height / 2 };
     this.cameras.main.setBackgroundColor(STAGE_COLORS.ink);
-    this.backdrop = createBackdrop(this, assets.grounds, isCalm);
+    this.backdrop = createBackdrop(this, assets.grounds);
+    this.weather = createWeather(this, isCalm);
     const cover = this.add
       .rectangle(middle.x, middle.y, WORLD.width * 2, WORLD.height * 2, STAGE_COLORS.ink)
       .setAlpha(0);
@@ -115,16 +106,15 @@ export class FightScene extends Phaser.Scene {
     this.shadows = this.add.graphics();
     const back = this.add.container();
     const getShadow = () => this.getGround().shadow;
-    this.actors = {
-      right: createActor(this, assets.rigs.right, "right", getShadow),
-      left: createActor(this, assets.rigs.left, "left", getShadow),
-    };
+    const createHero = (side: Side) =>
+      createFrameActor(this, assets.heroes[side], side, getShadow, isCalm);
+    this.actors = { right: createHero("right"), left: createHero("left") };
     // Both shadows lie under both fighters.
     for (const side of SIDES) this.children.bringToTop(this.actors[side].container);
     this.glow = this.add.graphics();
     this.sprites = createSprites(this, this.add.container(), assets.effects);
-    this.backSprites = createSprites(this, back, assets.effects);
-    this.drawnEffects = createDrawnEffects(this, { front: this.sprites.layer, back }, assets.sheets);
+    const layers = { front: this.sprites.layer, back };
+    this.frameEffects = createFrameEffects(this, layers, Object.values(assets.heroes));
     this.view = createFightCamera(this.cameras.main, isCalm);
     for (const side of SIDES) this.actors[side].remember(this.options.match.fighters[side]);
   }
@@ -150,7 +140,7 @@ export class FightScene extends Phaser.Scene {
     const { match, readControls, onStep } = this.options;
     if (this.isPaused) {
       this.view.update([match.fighters.left, match.fighters.right], this.star, 0);
-      this.backdrop.update(this.getGround());
+      this.backdrop.show(this.getGround());
       return;
     }
     const isSlow = match.phase === "knockout" && match.age < SLOW.until;
@@ -162,10 +152,7 @@ export class FightScene extends Phaser.Scene {
       const round = match.round;
       const events = stepMatch(match, readControls());
       if (match.round !== round) {
-        for (const side of SIDES) {
-          this.actors[side].remember(match.fighters[side]);
-          this.afflictions[side].stop();
-        }
+        for (const side of SIDES) this.actors[side].remember(match.fighters[side]);
       }
       for (const event of events) this.showEvent(event);
       onStep(events);
@@ -189,7 +176,7 @@ export class FightScene extends Phaser.Scene {
 
     this.glow.clear();
     this.shadows.clear();
-    const scene = this.getPowerScene(steps);
+    const { sprites, glow: graphics, clock, frameEffects } = this;
     for (const side of SIDES) {
       const fighter = match.fighters[side];
       const actor = this.actors[side];
@@ -198,32 +185,19 @@ export class FightScene extends Phaser.Scene {
       const alone = match.freeze > 0 && !isStopped ? TIMING.superFreeze - match.freeze + ahead : 0;
       const isOver = match.phase === "knockout" || match.phase === "over";
       const isBeaten = isOver && match.roundWinner !== null && match.roundWinner !== side;
-      const moment = { clock: this.clock, steps: isStopped ? 0 : steps, ahead, alone, isBeaten };
-      const figure = actor.update(fighter, moment);
-      this.drawnEffects.show(fighter, figure);
+      const intro = match.phase === "intro" ? match.age : null;
+      const moment = { clock, steps: isStopped ? 0 : steps, ahead, alone, isBeaten, intro };
+      const hand = actor.update(fighter, moment);
+      frameEffects.show(fighter, hand);
       this.drawShadow(fighter);
-      actor.drawSmear(this.glow, fighter);
-      if (isStopped) continue;
-      if (findCharacter(fighter.heroId)) {
-        // Flames stay behind an animated body, so they never hide the attack. A shot has a drawn aura.
-        const sprites = this.backSprites;
-        if (fighter.moveId !== "shot") showPower({ ...scene, sprites }, fighter, figure);
-      } else {
-        showPower(scene, fighter, figure);
-      }
-      this.afflictions[side].update(scene, figure);
+      if (!isStopped) showBeam({ sprites, graphics, steps, clock }, fighter, hand);
     }
-    if (match.freeze === 0) {
-      for (const shot of match.shots) {
-        if (!findCharacter(shot.heroId) || isWave(shot)) showShot(scene, shot);
-      }
-    }
-    this.sprites.update(steps);
-    this.backSprites.update(steps);
-    this.drawnEffects.showShots(match.shots);
-    this.drawnEffects.update(steps);
+    sprites.update(steps);
+    frameEffects.showShots(match.shots);
+    frameEffects.update(steps);
     this.view.update([left, right], this.star, steps);
-    this.backdrop.update(this.getGround());
+    this.backdrop.show(this.getGround());
+    this.weather.update(this.getGround().air, steps);
   }
 
   /**
@@ -251,17 +225,6 @@ export class FightScene extends Phaser.Scene {
   }
 
   /**
-   * Collects what the effects of powers need.
-   *
-   * @param steps - Steps since the last picture.
-   * @returns The scene for the effects.
-   */
-  private getPowerScene(steps: number): PowerScene {
-    const { sprites, glow: graphics, clock } = this;
-    return { sprites, graphics, ground: WORLD.ground, steps, clock };
-  }
-
-  /**
    * Leaves lines of speed behind a fighter.
    *
    * @param fighter - The fighter.
@@ -277,7 +240,7 @@ export class FightScene extends Phaser.Scene {
    *
    * @param hit - The hit.
    */
-  private showHit({ by, heroId, weight, x, y }: Extract<FightEvent, { type: "hit" | "guard" }>): void {
+  private showHit({ by, heroId, weight }: Blow): void {
     const { fighters } = this.options.match;
     const attacker = fighters[by];
     const target = fighters[by === "left" ? "right" : "left"];
@@ -289,14 +252,8 @@ export class FightScene extends Phaser.Scene {
     const { hitStop, shake } = IMPACTS[kind];
     if (strike) this.actors[by].hold(hitStop);
     this.actors[target.side].hold(hitStop);
-    if (findCharacter(heroId)) {
-      this.drawnEffects.hit(attacker, target, kind);
-      this.view.shakeBy(shake, weight !== "light");
-      return;
-    }
-    const direction = target.x >= attacker.x ? 1 : -1;
-    showImpact(this.sprites, { heroId, point: { x, y: WORLD.ground - y }, weight, direction });
-    this.view.shake(weight);
+    this.frameEffects.hit(attacker, target, kind);
+    this.view.shakeBy(shake, weight !== "light");
   }
 
   /**
@@ -304,20 +261,14 @@ export class FightScene extends Phaser.Scene {
    *
    * @param blow - The blow.
    */
-  private showGuarded({ by, weight, x, y }: Extract<FightEvent, { type: "hit" | "guard" }>): void {
+  private showGuarded({ by, weight }: Blow): void {
     const attacker = this.options.match.fighters[by];
     const target = this.options.match.fighters[by === "left" ? "right" : "left"];
     const actor = this.actors[target.side];
-    actor.brace({ weight, force: BLOW_FORCE[weight] * GUARDED_FORCE, height: 1 });
-    if (findCharacter(target.heroId)) {
-      const { hitStop } = IMPACTS.blocked;
-      actor.hold(hitStop);
-      if (attacker.freeze > 0) this.actors[by].hold(hitStop);
-      this.drawnEffects.guard(target);
-      return;
-    }
-    showGuard(this.sprites, { x, y: WORLD.ground - y });
-    this.view.shake("light");
+    actor.brace(BLOW_FORCE[weight] * GUARDED_FORCE);
+    actor.hold(GUARD_STOP);
+    if (attacker.freeze > 0) this.actors[by].hold(GUARD_STOP);
+    this.frameEffects.guard(target);
   }
 
   /**
@@ -333,15 +284,13 @@ export class FightScene extends Phaser.Scene {
         this.showGuarded(event);
         break;
       case "hit": {
-        const { heroId, weight, by } = event;
+        const { weight, by } = event;
         const target = by === "left" ? "right" : "left";
         this.showHit(event);
-        const height = (event.y - fighters[target].y) / HERO_HEIGHT;
-        this.actors[target].hit({ weight, force: BLOW_FORCE[weight], height });
+        this.actors[target].hit(weight, BLOW_FORCE[weight]);
         const isLauncher = fighters[by].moveId === "uppercut";
         const isPower = weight === "power" || weight === "super";
         if (isPower || isLauncher) this.cut.strike();
-        if (isPower) this.afflictions[target].start(heroId, LINGER_STEPS);
         break;
       }
       case "swing":
@@ -356,20 +305,17 @@ export class FightScene extends Phaser.Scene {
           const angle = event.moveId === "rush" ? 0 : Math.PI / 3;
           this.showSpeedLines(fighter, fighter.facing === 1 ? angle : Math.PI - angle);
         }
-        if (event.type !== "swing") showPowerStart(this.getPowerScene(0), fighter);
         break;
       }
       case "leap":
         this.showSpeedLines(fighters[event.side], -Math.PI / 2);
         showDust(sprites, { x: fighters[event.side].x, y: WORLD.ground }, 0.5, 0);
         break;
-      case "jump":
       case "land":
-        if (event.type === "land") {
-          this.actors[event.side].land(1);
-          // Drawn landings raise their own dust.
-          if (findCharacter(fighters[event.side].heroId)) break;
-        }
+        // The drawn effects raise the dust.
+        this.actors[event.side].land(1);
+        break;
+      case "jump":
         showDust(sprites, { x: fighters[event.side].x, y: WORLD.ground }, 0.2, 0);
         break;
       case "dash": {
@@ -380,14 +326,12 @@ export class FightScene extends Phaser.Scene {
         break;
       }
       case "floor": {
-        const point = { x: fighters[event.side].x, y: WORLD.ground };
         this.actors[event.side].land(event.speed / CRASH_SPEED);
         if (event.speed > CRASH_SPEED) {
-          showCrash(sprites, point);
+          showCrash(sprites, { x: fighters[event.side].x, y: WORLD.ground });
           this.view.shake("super");
           this.cut.strike();
         } else {
-          if (!findCharacter(fighters[event.side].heroId)) showDust(sprites, point, 0.6, 0);
           this.view.shake("heavy");
         }
         break;

@@ -1,33 +1,20 @@
-import { getGround, type LayerName } from "@/lib/data/grounds";
+import { getGround, type GroundSource } from "@/lib/data/grounds";
 
 import { loadImage } from "./load-image";
 
-/** A picture of a place that is ready to be drawn. */
-export interface GroundLayer {
-  /** How far away it is. */
-  name: LayerName;
+/** A place whose picture has been loaded. */
+export interface Ground extends Omit<GroundSource, "source"> {
   /** The picture. */
   image: HTMLImageElement;
-}
-
-/** A place whose pictures have been loaded. */
-export interface Ground {
-  /** Its pictures, from the farthest to the nearest. */
-  layers: readonly GroundLayer[];
-  /** The color of its ground in shadow. */
-  shadow: number;
 }
 
 /**
  * Loads a planet's battleground.
  *
- * @param planet - The planet's name. Leave it out for the broken moon.
+ * @param planet - The planet's name.
  * @returns The place.
  */
-export async function loadGround(planet?: string): Promise<Ground> {
-  const { layers, shadow } = getGround(planet);
-  const loaded = await Promise.all(
-    layers.map(async ({ name, source }) => ({ name, image: await loadImage(source) })),
-  );
-  return { layers: loaded, shadow };
+export async function loadGround(planet: string): Promise<Ground> {
+  const { source, shadow, air } = getGround(planet);
+  return { image: await loadImage(source), shadow, air };
 }

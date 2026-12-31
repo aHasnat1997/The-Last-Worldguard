@@ -1,25 +1,8 @@
-import { CHARACTERS } from "@The-Last-Worldguard/characters";
+import { DRAWN_HEROES } from "@The-Last-Worldguard/characters";
 
-import chhaya from "@/assets/portraits/chhaya.webp";
-import kankal from "@/assets/portraits/kankal.webp";
-import raktima from "@/assets/portraits/raktima.webp";
-import timir from "@/assets/portraits/timir.webp";
 import { HERO_COLORS } from "@/lib/hero-colors";
 import { cn } from "@/lib/utils";
 import type { HeroId } from "@/types/hero";
-
-const SOURCES: Readonly<Record<HeroId, string>> = {
-  ronjoy: CHARACTERS.ronjoy.pictures.portrait,
-  himani: CHARACTERS.himani.pictures.portrait,
-  bijoya: CHARACTERS.bijoya.pictures.portrait,
-  kankal,
-  surjo: CHARACTERS.surjo.pictures.portrait,
-  dipti: CHARACTERS.dipti.pictures.portrait,
-  raktima,
-  timir,
-  chhaya,
-  jyoti: CHARACTERS.jyoti.pictures.portrait,
-};
 
 /** The pictures' own size, in both directions. */
 const SIZE = 256;
@@ -52,7 +35,7 @@ export function HeroPortrait({ heroId, alt, className }: HeroPortraitProps) {
       )}
     >
       <img
-        src={SOURCES[heroId]}
+        src={DRAWN_HEROES[heroId].pictures.portrait}
         alt={alt}
         width={SIZE}
         height={SIZE}

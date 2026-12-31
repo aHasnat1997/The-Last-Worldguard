@@ -4,3 +4,4 @@
  * @module menu
  */
 export { MainMenu } from "./components/main-menu";
+export { ModeScreen } from "./components/mode-screen";

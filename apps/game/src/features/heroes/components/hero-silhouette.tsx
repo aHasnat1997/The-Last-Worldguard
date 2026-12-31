@@ -1,9 +1,8 @@
 import { HeroImage } from "@/components/game/hero-image";
 import { HERO_SUMMARIES } from "@/lib/data/heroes";
+import { HERO_COLORS } from "@/lib/hero-colors";
 import { cn } from "@/lib/utils";
 import type { HeroId } from "@/types/hero";
-
-import { HERO_THEMES } from "../data/hero-themes";
 
 /** Props for {@link HeroSilhouette}. */
 export interface HeroSilhouetteProps {
@@ -22,7 +21,7 @@ export function HeroSilhouette({ heroId }: HeroSilhouetteProps) {
     <div
       className={cn(
         "col-start-2 flex h-65.5 cut-corner justify-center short:h-38",
-        HERO_THEMES[heroId].frame,
+        HERO_COLORS[heroId].frame,
       )}
     >
       <HeroImage

@@ -1,25 +1,16 @@
 import type * as Phaser from "phaser";
 
-import type { LayerName } from "@/lib/data/grounds";
-
 import { WORLD } from "./camera";
 import type { Ground } from "./grounds";
-
-/**
- * How much of the camera's movement each picture follows. The sky almost keeps
- * up with the camera, so it seems far away. The front stands still, because the
- * fighters walk on it.
- */
-const DEPTHS: Readonly<Record<LayerName, number>> = { sky: 0.6, far: 0.36, near: 0.16, front: 0 };
 
 /** The place behind the fighters. */
 export interface Backdrop {
   /**
-   * Shows a place and moves its pictures with the camera.
+   * Shows a place and hides the others.
    *
    * @param ground - The place of the current round.
    */
-  update: (ground: Ground) => void;
+  show: (ground: Ground) => void;
 }
 
 /**
@@ -27,35 +18,20 @@ export interface Backdrop {
  *
  * @param scene - The scene they belong to.
  * @param grounds - The places.
- * @param isCalm - Whether the player asked for less motion. The pictures then stand still.
  * @returns The controls.
  */
-export function createBackdrop(
-  scene: Phaser.Scene,
-  grounds: readonly Ground[],
-  isCalm: boolean,
-): Backdrop {
-  const middle = { x: WORLD.width / 2, y: WORLD.height / 2 };
-  const pictures = grounds.flatMap((ground, index) =>
-    ground.layers.map(({ name, image }) => {
-      const key = `ground-${String(index)}-${name}`;
-      scene.textures.addImage(key, image);
-      const picture = scene.add.image(middle.x, middle.y, key);
-      picture.setDisplaySize(WORLD.width, WORLD.height).setVisible(false);
-      return { ground, picture, depth: isCalm ? 0 : DEPTHS[name] };
-    }),
-  );
+export function createBackdrop(scene: Phaser.Scene, grounds: readonly Ground[]): Backdrop {
+  const pictures = grounds.map((ground, index) => {
+    const key = `ground-${String(index)}`;
+    scene.textures.addImage(key, ground.image);
+    const picture = scene.add.image(WORLD.width / 2, WORLD.height / 2, key);
+    picture.setDisplaySize(WORLD.width, WORLD.height).setVisible(false);
+    return { ground, picture };
+  });
 
   return {
-    update: (current) => {
-      const { width, height, zoom, scrollX, scrollY } = scene.cameras.main;
-      const x = scrollX + width / 2 - middle.x;
-      // At rest the camera sees the bottom of the world, however close it is.
-      const y = Math.min(0, scrollY + height / 2 + height / zoom / 2 - WORLD.height);
-      for (const { ground, picture, depth } of pictures) {
-        picture.setVisible(ground === current);
-        picture.setPosition(middle.x + x * depth, middle.y + y * depth);
-      }
+    show: (current) => {
+      for (const { ground, picture } of pictures) picture.setVisible(ground === current);
     },
   };
 }

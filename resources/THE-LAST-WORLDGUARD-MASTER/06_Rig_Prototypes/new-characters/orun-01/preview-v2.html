@@ -1,0 +1,107 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Orun vs Kankal — Clash Fight v2</title>
+<style>body{margin:0;background:#11161a;color:#f2e7c9;font-family:system-ui;text-align:center}
+h1{font-size:19px;margin:12px 0 2px;letter-spacing:.05em}p{color:#9db3a4;font-size:13px;margin:0 0 10px}
+canvas{max-width:97vw;border:2px solid #3d4a42;border-radius:10px}
+button{background:#243029;color:#f2e7c9;border:1px solid #54655a;border-radius:8px;padding:8px 14px;margin:8px 4px;cursor:pointer}</style></head><body>
+<h1>ORUN vs KANKAL — CLASH FIGHT v2</h1><p>Dash clash · launcher · air juggle · ground slam · hitstop, smear arcs, afterimages, dust, shake</p>
+<canvas id="cv" width="960" height="420"></canvas><br>
+<button id="pause">Pause</button><button id="slow">Slow motion</button><button id="restart">Restart loop</button>
+<script>
+"use strict";
+const PARTS=[["01-planet-ring-left", 175, 615, "body"], ["02-planet-ring-right", 655, 515, "body"], ["03-feather-crown-back", 430, 330, "head-mask"], ["04-back-foot", 345, 1415, "back-shin"], ["05-back-shin", 345, 1185, "back-thigh"], ["06-back-ankle-wrap", 340, 1330, "back-shin"], ["07-back-thigh", 370, 960, "root"], ["08-feather-skirt-back", 300, 800, "belt-sash"], ["09-back-upper-arm", 300, 505, "body"], ["10-back-armband", 280, 570, "back-upper-arm"], ["11-back-armband-charms", 280, 625, "back-armband"], ["12-back-forearm", 260, 700, "back-upper-arm"], ["13-back-forearm-wrap", 255, 740, "back-forearm"], ["14-back-hand", 270, 875, "back-forearm"], ["15-body", 500, 745, "root"], ["16-tattoo-glow", 500, 600, "body"], ["17-chest-core", 545, 545, "body"], ["18-chest-core-glow", 545, 545, "chest-core"], ["19-belt-sash", 505, 735, "root"], ["20-front-thigh", 600, 935, "root"], ["21-front-shin", 590, 1170, "front-thigh"], ["22-front-ankle-wrap", 580, 1330, "front-shin"], ["23-front-foot", 580, 1410, "front-shin"], ["24-loincloth-upper", 540, 800, "belt-sash"], ["25-loincloth-lower", 540, 980, "loincloth-upper"], ["26-feather-skirt-front", 640, 800, "belt-sash"], ["27-belt-beads-fangs", 525, 745, "belt-sash"], ["28-bead-tassel", 422, 800, "belt-sash"], ["29-front-upper-arm", 630, 540, "body"], ["30-staff", 820, 720, "front-fist"], ["31-staff-rings", 855, 285, "staff"], ["32-staff-orb-glow", 855, 285, "staff"], ["33-front-forearm", 645, 685, "front-upper-arm"], ["34-front-forearm-wrap", 660, 655, "front-forearm"], ["35-front-fist", 790, 715, "front-forearm"], ["36-mask-tassel", 418, 390, "head-mask"], ["37-head-mask", 490, 425, "body"], ["38-mask-crown-ornament", 500, 200, "head-mask"], ["39-feather-crown-front", 430, 300, "head-mask"], ["40-floating-stones", 615, 345, "body"], ["41-eye-glow", 502, 335, "head-mask"]], ORUN=[[0.0, 190, 0, 0, 1.0, {"body": 8, "head-mask": -4, "front-upper-arm": -34, "front-forearm": 22, "front-fist": 14, "back-upper-arm": 18, "back-forearm": -16, "front-thigh": -16, "front-shin": 18, "back-thigh": 14, "back-shin": 12}], [0.3, 205, 6, -3, 0.92, {"body": -6, "head-mask": -4, "front-upper-arm": 18, "front-forearm": -12, "front-fist": 14, "back-upper-arm": 18, "back-forearm": -16, "front-thigh": -24, "front-shin": 28, "back-thigh": 20, "back-shin": 12}], [0.48, 435, -6, 7, 1.04, {"body": 20, "head-mask": -8, "front-upper-arm": -74, "front-forearm": 40, "front-fist": 30, "back-upper-arm": 38, "front-thigh": -38, "front-shin": 16, "back-thigh": 42, "back-shin": 30, "feather-crown-back": 10, "loincloth-lower": 14, "staff-rings": 50}], [0.62, 395, 4, -5, 0.95, {"body": -12, "head-mask": 10, "front-upper-arm": 30, "front-forearm": -20, "back-upper-arm": -30, "front-thigh": 16, "back-thigh": -14}], [0.88, 315, 10, -4, 0.9, {"body": -16, "head-mask": 8, "front-upper-arm": -98, "front-forearm": -38, "front-fist": 78, "back-upper-arm": 28, "front-thigh": -22, "front-shin": 30, "back-thigh": 18, "staff-rings": -40}], [1.06, 475, 0, 9, 1.05, {"body": 24, "head-mask": -8, "front-upper-arm": -14, "front-forearm": 66, "front-fist": -36, "back-upper-arm": -40, "front-thigh": -34, "front-shin": 14, "back-thigh": 36, "feather-crown-front": -10, "staff-rings": 70}], [1.28, 430, 4, 2, 0.97, {"body": 12, "head-mask": -4, "front-upper-arm": -34, "front-forearm": 22, "front-fist": 14, "back-upper-arm": 18, "back-forearm": -16, "front-thigh": -16, "front-shin": 18, "back-thigh": 14, "back-shin": 12}], [1.52, 365, 12, -3, 0.89, {"body": 12, "front-upper-arm": 28, "front-forearm": -22, "front-thigh": -26, "front-shin": 34, "back-thigh": 16, "back-shin": 22}], [1.7, 505, -34, 6, 1.06, {"body": 14, "head-mask": -12, "front-upper-arm": -152, "front-forearm": 26, "front-fist": 66, "back-upper-arm": -44, "front-thigh": -20, "front-shin": 24, "staff-rings": -60}], [1.96, 565, -96, 4, 1.03, {"body": 6, "front-upper-arm": -170, "front-forearm": 10, "front-fist": 72, "back-upper-arm": -30, "front-thigh": -34, "front-shin": 48, "back-thigh": 24, "back-shin": 42, "loincloth-lower": 18, "feather-crown-back": 12}], [2.16, 620, -82, 10, 1.0, {"body": 22, "head-mask": -6, "front-upper-arm": -36, "front-forearm": 58, "front-fist": -30, "back-upper-arm": -42, "front-thigh": -26, "front-shin": 30, "back-thigh": 28, "staff-rings": 80}], [2.42, 650, -64, 8, 1.02, {"body": 20, "front-upper-arm": -8, "front-forearm": 50, "front-fist": -28, "back-upper-arm": -36, "front-thigh": -18, "back-thigh": 20}], [2.62, 655, 8, 3, 0.86, {"body": 16, "head-mask": 4, "front-upper-arm": -4, "front-forearm": 36, "front-fist": -16, "front-thigh": -28, "front-shin": 36, "back-thigh": 18, "back-shin": 24, "feather-crown-back": -8}], [3.05, 560, 0, 0, 1.0, {"body": 8, "head-mask": -4, "front-upper-arm": -34, "front-forearm": 22, "front-fist": 14, "back-upper-arm": 18, "back-forearm": -16, "front-thigh": -16, "front-shin": 18, "back-thigh": 14, "back-shin": 12}], [3.55, 360, -4, -6, 1.02, {"body": -12, "head-mask": -4, "front-upper-arm": -34, "front-forearm": 22, "front-fist": 14, "back-upper-arm": 36, "back-forearm": -16, "front-thigh": 30, "front-shin": 18, "back-thigh": -34, "back-shin": 12}], [4.2, 190, 0, 0, 1.0, {"body": 8, "head-mask": -4, "front-upper-arm": -34, "front-forearm": 22, "front-fist": 14, "back-upper-arm": 18, "back-forearm": -16, "front-thigh": -16, "front-shin": 18, "back-thigh": 14, "back-shin": 12}]], KANKAL=[[0.0, 775, 0, 0, 1.0, 0], [0.3, 752, 6, 3, 0.93, 0], [0.48, 565, -4, -9, 1.03, 1], [0.62, 685, -34, 20, 1.0, 0], [0.88, 728, 2, 4, 0.96, 0], [1.06, 655, -18, -22, 1.0, 1], [1.28, 765, -62, 46, 1.0, 0], [1.52, 742, 6, 8, 0.92, 0], [1.7, 628, -86, -32, 1.05, 1], [1.96, 705, -112, 118, 1.0, 0], [2.16, 762, -128, 196, 1.0, 1], [2.42, 802, -126, 292, 1.0, 0], [2.62, 812, 10, 356, 0.78, 1], [2.86, 812, -38, 360, 1.02, 0], [3.1, 800, 4, 360, 0.94, 0], [3.55, 782, 0, 360, 1.0, 0], [4.2, 775, 0, 360, 1.0, 0]], FX=[[0.34, 0.16, "speed", 300, 250, 1, 0], [0.48, 0.24, "arc", 505, 215, 150, -0.6], [0.48, 0.3, "burst", 505, 215, 86, 0], [0.48, 0.42, "ring", 505, 330, 1, 0], [0.48, 0.1, "flash", 0, 0, 1, 0], [0.5, 0.4, "dust", 430, 352, 1, 0], [0.92, 0.16, "arc", 470, 190, 120, -2.2], [1.06, 0.26, "arc", 590, 205, 185, -0.4], [1.06, 0.3, "burst", 650, 205, 92, 0], [1.06, 0.1, "flash", 0, 0, 1, 0], [1.1, 0.45, "dust", 560, 352, 1, 0], [1.7, 0.26, "arc", 585, 220, 165, 2.6], [1.7, 0.3, "burst", 628, 190, 88, 0], [1.7, 0.1, "flash", 0, 0, 1, 0], [1.74, 0.4, "dust", 520, 352, 1, 0], [2.16, 0.26, "arc", 700, 120, 175, -0.5], [2.16, 0.3, "burst", 762, 105, 90, 0], [2.16, 0.1, "flash", 0, 0, 1, 0], [2.62, 0.5, "ring", 812, 352, 1.4, 0], [2.62, 0.55, "dust", 812, 350, 1.5, 0], [2.62, 0.4, "burst", 812, 318, 76, 0], [2.62, 0.12, "flash", 0, 0, 1, 0], [3.3, 0.28, "speed", 460, 250, 1, 1]], FREEZE=[[0.48, 0.56], [1.06, 1.13], [1.7, 1.77], [2.16, 2.22], [2.62, 2.72]];
+const byId={}; PARTS.forEach(p=>byId[p[0].slice(3)]=p);
+const imgs={}; let loaded=0;
+PARTS.forEach(p=>{const im=new Image();im.onload=()=>loaded++;im.src="parts/"+p[0]+".png";imgs[p[0]]=im;});
+const kImg=new Image(); kImg.onload=()=>loaded++; kImg.src="opponent-kankal.png";
+const cv=document.getElementById("cv"),ctx=cv.getContext("2d");
+const W=960,H=420,GROUND=356,DUR=4.2;
+let start=performance.now(),paused=false,slow=false,pauseAt=0;
+document.getElementById("pause").onclick=e=>{paused=!paused;e.target.textContent=paused?"Play":"Pause";if(paused)pauseAt=performance.now();else start+=performance.now()-pauseAt;};
+document.getElementById("slow").onclick=e=>{slow=!slow;start=performance.now()-(performance.now()-start)*(slow?2.8:1/2.8);e.target.textContent=slow?"Normal speed":"Slow motion";};
+document.getElementById("restart").onclick=()=>start=performance.now();
+const ease=u=>u*u*(3-2*u);
+function interp(keys,t){if(t<=keys[0][0])return keys[0];
+ for(let i=0;i<keys.length-1;i++){const a=keys[i],b=keys[i+1];
+  if(a[0]<=t&&t<=b[0]){const u=ease((t-a[0])/(b[0]-a[0])),out=[t];
+   for(let j=1;j<5;j++)out.push(a[j]+(b[j]-a[j])*u);
+   if(typeof a[5]==="object"){const bones={};new Set([...Object.keys(a[5]),...Object.keys(b[5])]).forEach(k=>bones[k]=(a[5][k]||0)+((b[5][k]||0)-(a[5][k]||0))*u);out.push(bones);}
+   else out.push(u>0.5?b[5]:a[5]);return out;}}
+ return keys[keys.length-1];}
+const mul=(m,n)=>[m[0]*n[0]+m[2]*n[1],m[1]*n[0]+m[3]*n[1],m[0]*n[2]+m[2]*n[3],m[1]*n[2]+m[3]*n[3],m[0]*n[4]+m[2]*n[5]+m[4],m[1]*n[4]+m[3]*n[5]+m[5]];
+const T=(x,y)=>[1,0,0,1,x,y];
+const rotAbout=(px,py,deg)=>{const a=deg*Math.PI/180,c=Math.cos(a),s=Math.sin(a);return[c,s,-s,c,px-c*px+s*py,py-s*px-c*py];};
+let ghosts=[];
+function drawOrun(pose,t,ghost){
+ const bones={...pose[5]};
+ [["feather-crown-back",6],["feather-crown-front",-7],["loincloth-lower",8],["feather-skirt-back",7],["bead-tassel",9],["planet-ring-left",8],["planet-ring-right",-8]].forEach(([id,a])=>bones[id]=(bones[id]||0)+Math.sin(t*7+id.length)*a*0.35);
+ bones["staff-rings"]=(bones["staff-rings"]||0)+Math.sin(t*9)*18;
+ const sc=0.150,sq=pose[4];
+ const base=mul(T(pose[1],GROUND+pose[2]),mul([sc*(2-sq)*0.96,0,0,sc*sq,0,0],mul(T(-500,-1490),rotAbout(500,760,pose[3]))));
+ const world={};
+ function bw(id){if(world[id])return world[id];const p=byId[id];let m=rotAbout(p[1],p[2],bones[id]||0);
+  if(p[3]!=="root")m=mul(bw(p[3]),m);return world[id]=m;}
+ ctx.save();if(ghost)ctx.globalAlpha=ghost;
+ for(const p of PARTS){const m=mul(base,bw(p[0].slice(3)));
+  ctx.setTransform(m[0],m[1],m[2],m[3],m[4],m[5]);
+  if(p[0].includes("glow")){ctx.globalCompositeOperation="lighter";}
+  ctx.drawImage(imgs[p[0]],0,0);ctx.globalCompositeOperation="source-over";}
+ ctx.restore();ctx.setTransform(1,0,0,1,0,0);
+}
+function drawKankal(pose,t){
+ const h=222*pose[4],w=kImg.width*h/kImg.height*(2-pose[4])*0.96;
+ ctx.save();ctx.translate(pose[1],GROUND+pose[2]-h/2);ctx.rotate(pose[3]*Math.PI/180);
+ ctx.drawImage(kImg,-w/2,-h/2,w,h);
+ if(KANKAL.some(k=>k[5]&&Math.abs(t-k[0])<0.07)){ctx.globalAlpha=0.4;ctx.globalCompositeOperation="lighter";ctx.drawImage(kImg,-w/2,-h/2,w,h);}
+ ctx.restore();
+}
+function drawFX(t){
+ for(const[ft,dur,typ,x,y,size,rot]of FX){if(!(ft<=t&&t<ft+dur))continue;const u=(t-ft)/dur;ctx.save();
+  if(typ==="arc"){const R=size*(0.55+0.55*u),a0=rot-1.15+u*1.7,a1=rot+1+u*1.7;
+   ctx.beginPath();ctx.arc(x,y,R,a0,a1);ctx.arc(x,y,R*0.74,a1,a0,true);ctx.closePath();
+   ctx.fillStyle=`rgba(255,240,184,${0.8*(1-u*0.6)})`;ctx.fill();ctx.strokeStyle="#ffa028";ctx.lineWidth=3;ctx.stroke();}
+  if(typ==="burst"){const R=size*(0.4+0.85*u);ctx.beginPath();
+   for(let i=0;i<18;i++){const a=i*Math.PI/9+u*1.2,r=i%2?R*0.4:R;i?ctx.lineTo(x+r*Math.cos(a),y+r*Math.sin(a)):ctx.moveTo(x+r*Math.cos(a),y+r*Math.sin(a));}
+   ctx.closePath();ctx.fillStyle="rgba(255,150,30,.9)";ctx.fill();ctx.strokeStyle="#78280a";ctx.stroke();
+   ctx.beginPath();ctx.arc(x,y,R*0.34,0,7);ctx.fillStyle="#fff6d2";ctx.fill();}
+  if(typ==="ring"){ctx.beginPath();ctx.ellipse(x,y,(40+300*u)*size,(8+42*u)*size,0,0,7);
+   ctx.strokeStyle=`rgba(255,240,184,${0.9*(1-u)})`;ctx.lineWidth=6;ctx.stroke();}
+  if(typ==="dust"){for(let k=0;k<14;k++){const dx=(k-6.5)*(13+22*u)*size,dy=-Math.abs(k-6.5)*2.2-20*u,r=(13+24*u)*size;
+   ctx.beginPath();ctx.ellipse(x+dx,y+dy,r,r*0.45,0,0,7);ctx.fillStyle=`rgba(205,198,180,${0.6*(1-u)})`;ctx.fill();}}
+  if(typ==="speed"){ctx.strokeStyle=`rgba(255,255,255,${0.75*(1-u)})`;ctx.lineWidth=3;
+   for(let k=0;k<16;k++){const yy=120+(k*37)%230,xx=x+((k*83)%320)-u*160*(rot===0?1:-1);
+    ctx.beginPath();ctx.moveTo(xx,yy);ctx.lineTo(xx+95,yy);ctx.stroke();}}
+  if(typ==="flash"){ctx.fillStyle=`rgba(255,250,230,${0.16*(1-u)})`;ctx.fillRect(0,0,W,H);}
+  ctx.restore();}
+}
+function hp(t,who){return who==="orun"?100-(t>0.48?14:0):100-(t>0.48?10:0)-(t>1.06?18:0)-(t>1.70?20:0)-(t>2.16?18:0)-(t>2.62?16:0);}
+function frame(now){requestAnimationFrame(frame);
+ let t=((now-start)/1000/(slow?2.8:1))%DUR;
+ for(const[a,b]of FREEZE)if(a<=t&&t<b)t=a;
+ const shake=FREEZE.some(([a,b])=>a<=t&&t<b+0.08)?7:0;
+ const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,"#26343a");g.addColorStop(0.85,"#5a6a6e");g.addColorStop(0.86,"#34302a");g.addColorStop(1,"#34302a");
+ ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+ ctx.save();if(shake)ctx.translate((Math.random()-0.5)*shake,(Math.random()-0.5)*shake*0.6);
+ ctx.fillStyle="rgba(190,185,168,.35)";ctx.beginPath();ctx.ellipse(W/2,GROUND+9,W/2-60,25,0,0,7);ctx.fill();
+ const op=interp(ORUN,t),kp=interp(KANKAL,t);
+ ctx.fillStyle="rgba(0,0,0,.4)";
+ [op,kp].forEach(p=>{const sh=Math.max(30,90+p[2]*0.35);ctx.beginPath();ctx.ellipse(p[1],GROUND+10,sh,8,0,0,7);ctx.fill();});
+ if(loaded>=PARTS.length+1){
+  if((t>0.30&&t<0.52)||(t>1.70&&t<2.45)||(t>3.25&&t<3.65))ghosts.forEach((gh,i)=>drawOrun(gh,t,0.08+0.07*i));
+  drawKankal(kp,t);drawOrun(op,t,0);
+  ghosts.push(op);if(ghosts.length>4)ghosts.shift();
+ }else{ctx.fillStyle="#eee";ctx.font="17px system-ui";ctx.fillText("Loading rig parts…",400,210);}
+ drawFX(t);
+ // HUD
+ [["ORUN",hp(t,"orun"),28,false],["KANKAL",hp(t,"kankal"),W-28,true]].forEach(([name,val,x0,flip])=>{
+  const bw=330;ctx.fillStyle="rgba(20,20,20,.85)";ctx.fillRect(flip?x0-bw:x0,18,bw,18);
+  ctx.strokeStyle="#fff0b8";ctx.strokeRect(flip?x0-bw:x0,18,bw,18);
+  ctx.fillStyle=val>35?"#ffbe3c":"#ff4632";const fw=bw*val/100;
+  ctx.fillRect(flip?x0-fw:x0,20,fw,14);ctx.fillStyle="#fff0b8";ctx.font="bold 13px system-ui";
+  ctx.fillText(name,flip?x0-90:x0,50);});
+ const hits=[0.48,1.06,1.70,2.16,2.62].filter(a=>t>=a).length;
+ if(hits&&t<3.2){ctx.fillStyle="#ffd76a";ctx.font="bold 19px system-ui";ctx.fillText(hits+" HITS",W-150,78);}
+ if(t>0.44&&t<0.72){ctx.fillStyle="#fff";ctx.font="bold 22px system-ui";ctx.fillText("CLASH!",W/2-45,66);}
+ ctx.restore();
+}
+requestAnimationFrame(frame);
+</script></body></html>

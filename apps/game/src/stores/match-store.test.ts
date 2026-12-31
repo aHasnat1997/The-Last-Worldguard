@@ -7,11 +7,11 @@ import { usePlayerStore } from "./player-store";
 
 const balance = { food: 10, medicine: 10, money: 10, coins: 10 };
 const challenge: Challenge = {
-  player: { heroId: "ronjoy", planet: "Zarok", level: 1, stake: { food: 5, money: 7 } },
-  opponent: { heroId: "himani", planet: "Nivara", level: 1, stake: { food: 5, medicine: 2 } },
+  player: { heroId: "orun", planet: "Verdara", level: 1, stake: { food: 5, money: 7 } },
+  opponent: { heroId: "himani", planet: "Himara", level: 1, stake: { food: 5, medicine: 2 } },
   grounds: [
-    { planet: "Nivara", scenery: "Nivara" },
-    { planet: "Zarok", scenery: "Zarok" },
+    { planet: "Himara", scenery: "Himara" },
+    { planet: "Verdara", scenery: "Verdara" },
   ],
 };
 

@@ -13,7 +13,7 @@ export interface InstructionListProps {
  * @param props - See {@link InstructionListProps}.
  * @returns The list.
  * @example
- * <InstructionList items={getPowerInstructions("ronjoy")} />
+ * <InstructionList items={getPowerInstructions("orun")} />
  */
 export function InstructionList({ items }: InstructionListProps) {
   return (

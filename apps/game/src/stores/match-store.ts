@@ -16,7 +16,7 @@ export interface MatchState {
   finish: (outcome: Outcome) => void;
 }
 
-/** Shares the current fight between the challenge, fight and result screens. */
+/** Shares the current fight between the battle, fight and result screens. */
 export const useMatchStore = create<MatchState>()((set, get) => ({
   challenge: null,
   outcome: null,
@@ -33,3 +33,15 @@ export const useMatchStore = create<MatchState>()((set, get) => ({
     set({ outcome });
   },
 }));
+
+/**
+ * Tells whether a fight has started and is not decided yet.
+ *
+ * @param state - The state of the match.
+ * @returns True while the player has a stake in a running fight.
+ * @example
+ * const isFighting = useMatchStore(selectIsFighting);
+ */
+export function selectIsFighting({ challenge, outcome }: MatchState): boolean {
+  return challenge !== null && outcome === null;
+}

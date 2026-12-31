@@ -105,3 +105,15 @@ export function selectPlanetName({ planetName, heroId }: PlayerState): string {
 export function selectGround({ ground, heroId }: PlayerState): string {
   return ground ?? HERO_SUMMARIES[heroId].planet;
 }
+
+/**
+ * Tells what the player's planet looks like from space.
+ *
+ * @param state - The player's state.
+ * @returns The look. The one of the hero's own planet until the player picks one.
+ * @example
+ * const look = usePlayerStore(selectPlanetLook);
+ */
+export function selectPlanetLook({ planetLook, heroId }: PlayerState): PlanetLookId {
+  return planetLook ?? HERO_SUMMARIES[heroId].planet;
+}
