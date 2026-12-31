@@ -1,5 +1,5 @@
-import title from "@/assets/brand/title.webp";
 import { GroundImage } from "@/components/game/ground-image";
+import { getGroundTitle } from "@/lib/data/grounds";
 import { selectGround, usePlayerStore } from "@/stores/player-store";
 
 import { HERO_PLACES } from "../data/hero-places";
@@ -7,8 +7,8 @@ import { PaintStrokes } from "./paint-strokes";
 import { PosterHero } from "./poster-hero";
 
 /**
- * The player's hero on their own planet, in front of the painted name of the
- * game. Everything takes the colors of the hero.
+ * The player's hero on their own planet, in front of the name of the
+ * game, whose lettering fits the planet. Everything takes the colors of the hero.
  *
  * The layers overlap and run off the screen on purpose, so they have absolute
  * positions. Their sizes follow the height of the window, so that the hero
@@ -28,7 +28,7 @@ export function HeroPoster() {
       {/* The picture is a stencil for the colors behind it. */}
       <div
         className="absolute top-[11svh] left-1/2 max-md:portrait:top-[20svh] aspect-[2260/1020] w-[min(96vw,158svh)] -translate-x-1/2 bg-linear-to-b from-white from-45% via-accent-glow via-68% to-accent/10 mask-contain mask-center mask-no-repeat"
-        style={{ maskImage: `url(${title})` }}
+        style={{ maskImage: `url(${getGroundTitle(ground)})` }}
       />
       <div className="absolute top-[40svh] left-1/2 h-[60svh] w-[80svh] -translate-x-1/2 bg-radial from-accent-glow/40 to-transparent to-70%" />
       <div className="absolute top-[11svh] left-1/2 w-[min(130vw,110svh)] -translate-x-1/2">

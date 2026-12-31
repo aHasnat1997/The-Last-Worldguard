@@ -1,19 +1,7 @@
-"""Paints the name of the game in brush lettering for the main page.
-
-Usage: python3 apps/game/scripts/make-title.py
-Every letter is a few strokes of a brush with many bristles, so no font is
-used. The picture is white on nothing. The page uses it as a stencil and pours
-the colors of the player's hero through it. Needs numpy and Pillow.
-"""
-from pathlib import Path
-
+"""Letters painted with a brush. Every letter is a few strokes of many bristles, so no font is used."""
 import numpy as np
 from PIL import Image, ImageDraw
 
-OUTPUT = Path(__file__).resolve().parents[1] / "src" / "assets" / "brand" / "title.webp"
-SIZE = (2260, 1020)
-# Drawn larger and shrunk at the end, which makes the edges smooth.
-ZOOM = 2
 SLANT = 0.24
 # Each line: its text, the height and width of a letter, where its foot starts, and how it climbs.
 LINES = [("THE LAST", 390, 206, (230, 520), 0.05), ("WORLD GUARD", 430, 186, (20, 985), 0.035)]
@@ -97,8 +85,9 @@ def splash(pen, path, width):
         pen.ellipse((x - size * 1.4, y - size, x + size * 1.4, y + size), fill=255)
 
 
-if __name__ == "__main__":
-    sheet = Image.new("L", (SIZE[0] * ZOOM, SIZE[1] * ZOOM))
+def paint(size, zoom):
+    """Paints both lines and returns them as white on black, in the size times the zoom."""
+    sheet = Image.new("L", (size[0] * zoom, size[1] * zoom))
     pen = ImageDraw.Draw(sheet)
     for text, height, width, (x, foot), climb in LINES:
         start = x
@@ -110,14 +99,9 @@ if __name__ == "__main__":
             for points, thick in LETTERS[letter]:
                 path = bend([(px + rng.normal(0, 0.012), py + rng.normal(0, 0.012)) for px, py in points])
                 up = path[:, 1] * height * grow
-                path = np.stack([x + path[:, 0] * width * 0.86 + up * SLANT, base - up], 1) * ZOOM
-                half = height * 0.08 * thick * ZOOM
+                path = np.stack([x + path[:, 0] * width * 0.86 + up * SLANT, base - up], 1) * zoom
+                half = height * 0.08 * thick * zoom
                 stroke(pen, path, half)
                 splash(pen, path, half)
             x += width * (0.8 if letter == "L" else 1.02)
-    alpha = sheet.resize(SIZE, Image.LANCZOS)
-    print("used", alpha.getbbox())
-    picture = Image.new("RGBA", SIZE, (255, 255, 255, 0))
-    picture.putalpha(alpha)
-    picture.save(OUTPUT, quality=80, alpha_quality=70, method=6)
-    print(OUTPUT.stat().st_size // 1024, "KB")
+    return sheet

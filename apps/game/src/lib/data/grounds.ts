@@ -37,6 +37,11 @@ const FILES = import.meta.glob<string>("@/assets/grounds/*.webp", {
   query: "?url",
   import: "default",
 });
+const TITLES = import.meta.glob<string>("@/assets/titles/*.webp", {
+  eager: true,
+  query: "?url",
+  import: "default",
+});
 const GROUNDS = {
   Verdara: { file: "verdara", shadow: 0x0b120c, air: "fireflies" },
   Agnis: { file: "agnis", shadow: 0x120806, air: "embers" },
@@ -88,6 +93,17 @@ function findPicture(pictures: Readonly<Record<string, string>>, file: string): 
  */
 export function getGroundPreview(planet: string): string {
   return findPicture(PREVIEWS, getEntry(planet).file);
+}
+
+/**
+ * Finds the name of the game in the lettering of a planet, such as ice blocks
+ * for a frozen one. It is white on nothing, to be used as a stencil.
+ *
+ * @param planet - The planet's name.
+ * @returns The picture's address.
+ */
+export function getGroundTitle(planet: string): string {
+  return findPicture(TITLES, getEntry(planet).file);
 }
 
 /**
