@@ -2,7 +2,7 @@ import type { HeroId } from "@/types/hero";
 
 import type { Hero } from "../types";
 
-/** Mock data. */
+/** Written by hand, like the heroes themselves. They are the same for every player. */
 const HEROES: Readonly<Record<HeroId, Hero>> = {
   orun: {
     id: "orun",

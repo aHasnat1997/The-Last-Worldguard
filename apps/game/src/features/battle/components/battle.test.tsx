@@ -5,9 +5,12 @@ import { beforeEach, describe, expect, it } from "vitest";
 
 import { useMatchStore } from "@/stores/match-store";
 import { usePlayerStore } from "@/stores/player-store";
+import { fakeServer, SERVER_PLAYER } from "@/test/fake-server";
 
 import { BattleScreen } from "./battle-screen";
 import { VersusScreen } from "./versus-screen";
+
+const stake = { food: 120, medicine: 40, money: 500 };
 
 const open = async (address: string) => {
   const router = createMemoryRouter(
@@ -27,11 +30,22 @@ const open = async (address: string) => {
 
 describe("Battle", () => {
   beforeEach(() => {
+    fakeServer({
+      "GET /api/opponents": () => [200, { level: 1, stake, opponentStake: stake, opponents: [] }],
+      "POST /api/battles": () => [
+        201,
+        {
+          battle: { id: 1, playerLevel: 1, opponentLevel: 3, stake, opponentStake: stake },
+          player: SERVER_PLAYER,
+        },
+      ],
+    });
     useMatchStore.setState({ challenge: null, outcome: null });
     usePlayerStore.setState({
       heroId: "orun",
       planetName: null,
       ground: null,
+      lowNeeds: [],
       balance: { food: 500, medicine: 500, money: 900, coins: 0 },
     });
   });
@@ -46,6 +60,13 @@ describe("Battle", () => {
     const { challenge } = useMatchStore.getState();
     expect(challenge?.opponent.heroId).toBe("timir");
     expect(challenge?.grounds.map(({ planet }) => planet)).toEqual(["Umbra", "Verdara"]);
+  });
+
+  it("leads to the planet when the people are too hungry to fight", async () => {
+    usePlayerStore.setState({ lowNeeds: ["food"] });
+    await open("/battle/timir");
+    expect(await screen.findByRole("button", { name: /^Fight.*need food first/ })).toHaveAttribute("aria-disabled", "true");
+    expect(screen.getByRole("link", { name: "My planet" })).toHaveAttribute("href", "/planet");
   });
 
   it("offers every planet but the player's own", async () => {

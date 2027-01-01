@@ -1,15 +1,12 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 
-import { getShortfall } from "@/lib/affordability";
-import { hasServer } from "@/lib/api/client";
+import type { NeedId } from "@/lib/api/player";
 import { HERO_SUMMARIES } from "@/lib/data/heroes";
 import type { PlanetLookId } from "@/lib/data/planet-looks";
-import { fetchBalance } from "@/lib/data/player";
 import { cleanPlanetName } from "@/lib/planet-name";
-import { listResources } from "@/lib/resources";
 import type { HeroId } from "@/types/hero";
-import type { ResourceAmounts, ResourceBalance } from "@/types/resource";
+import type { ResourceBalance } from "@/types/resource";
 
 import { DEFAULT_CHOICES, pickChoices, readChoices, type PlayerChoices } from "./player-choices";
 
@@ -26,54 +23,27 @@ export interface PlayerState extends PlayerChoices {
   chooseGround: (ground: string) => void;
   /** Changes what the planet looks like from space. */
   choosePlanetLook: (planetLook: PlanetLookId) => void;
-  /** What the player owns. All zero until {@link PlayerState.loadBalance} finishes. */
+  /** What the player owns. All zero until the server has answered. */
   balance: ResourceBalance;
-  /** Loads the balance from the data layer. */
-  loadBalance: () => Promise<ResourceBalance>;
-  /**
-   * Pays a price. Returns false and changes nothing when the player cannot afford it.
-   * With a server it only returns true: the server has already taken the price.
-   */
-  spend: (cost: ResourceAmounts) => boolean;
-  /** Adds resources, such as the stakes of a won fight. With a server, the server does it. */
-  earn: (amounts: ResourceAmounts) => void;
+  /** What the people have too little of for another fight. */
+  lowNeeds: readonly NeedId[];
 }
 
 /**
  * Shared player state. Always pass a selector for the one value you need, so
  * a component only renders again when that value changes. The choices are kept
- * in the browser. The balance is not, because it comes from the data layer.
+ * in the browser. Everything else comes from the server, see `server-player.ts`.
  */
 export const usePlayerStore = create<PlayerState>()(
   persist(
-    (set, get) => ({
+    (set) => ({
       ...DEFAULT_CHOICES,
       chooseHero: (heroId) => set({ heroId }),
       renamePlanet: (name) => set({ planetName: cleanPlanetName(name ?? "") || null }),
       chooseGround: (ground) => set({ ground }),
       choosePlanetLook: (planetLook) => set({ planetLook }),
       balance: { food: 0, medicine: 0, money: 0, coins: 0 },
-      loadBalance: async () => {
-        const balance = await fetchBalance();
-        set({ balance });
-        return balance;
-      },
-      spend: (cost) => {
-        if (hasServer) return true;
-        const { balance } = get();
-        if (listResources(getShortfall(cost, balance)).length > 0) return false;
-
-        const next = { ...balance };
-        for (const [kind, amount] of listResources(cost)) next[kind] -= amount;
-        set({ balance: next });
-        return true;
-      },
-      earn: (amounts) => {
-        if (hasServer) return;
-        const next = { ...get().balance };
-        for (const [kind, amount] of listResources(amounts)) next[kind] += amount;
-        set({ balance: next });
-      },
+      lowNeeds: [],
     }),
     {
       name: STORAGE_KEY,
@@ -117,4 +87,21 @@ export function selectGround({ ground, heroId }: PlayerState): string {
  */
 export function selectPlanetLook({ planetLook, heroId }: PlayerState): PlanetLookId {
   return planetLook ?? HERO_SUMMARIES[heroId].planet;
+}
+
+/**
+ * Tells why the player cannot fight, in a battle or online. The server decides
+ * it; this only explains it before the player tries.
+ *
+ * @param state - The player's state.
+ * @returns One sentence, or undefined when they can fight.
+ * @example
+ * const fightBlock = usePlayerStore(selectFightBlock);
+ */
+export function selectFightBlock({ lowNeeds }: PlayerState): string | undefined {
+  const isHungry = lowNeeds.includes("food");
+  const isIll = lowNeeds.includes("health");
+  if (isHungry && isIll) return "Your people need food and care first";
+  if (isHungry) return "Your people need food first";
+  return isIll ? "Your people need care first" : undefined;
 }

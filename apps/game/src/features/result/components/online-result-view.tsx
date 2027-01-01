@@ -1,13 +1,19 @@
+import { useCallback } from "react";
 import { useNavigate } from "react-router";
 
 import { HeroShowcase } from "@/components/game/hero-showcase";
 import { ScreenHeader } from "@/components/game/screen-header";
 import { KeyHint } from "@/components/ui/key-hint";
+import { AsyncView } from "@/components/ui/async-view";
 import { SlantedButton } from "@/components/ui/slanted-button";
+import { useAsyncData } from "@/hooks/use-async-data";
 import { useMenuNavigation } from "@/hooks/use-menu-navigation";
 import { HERO_SUMMARIES } from "@/lib/data/heroes";
 import { useOnlineStore, type OnlineState } from "@/stores/online-store";
+import { selectFightBlock, usePlayerStore } from "@/stores/player-store";
 
+import { fetchAftermath } from "../data/result-api";
+import { PeopleStatus } from "./people-status";
 import type { ResultViewProps } from "./result-view";
 
 /**
@@ -38,7 +44,9 @@ export function OnlineResultView({ challenge, outcome }: ResultViewProps) {
   const rival = opponent.name ?? opponent.planet;
   const navigate = useNavigate();
   const { notice, rematch, isAlone, askRematch } = useOnlineStore();
-  const canAsk = !isAlone && !rematch.isWanted;
+  const aftermath = useAsyncData(useCallback(() => fetchAftermath(challenge, outcome), [challenge, outcome]));
+  const fightBlock = usePlayerStore(selectFightBlock);
+  const canAsk = !isAlone && !rematch.isWanted && fightBlock === undefined;
   const { selectedIndex, getItemProps } = useMenuNavigation({
     count: 2,
     // A rematch is only the first choice while it is possible.
@@ -60,12 +68,16 @@ export function OnlineResultView({ challenge, outcome }: ResultViewProps) {
         <p role="status" className="mt-9 text-heading font-medium text-brass-light short:mt-4">
           {describeRematch({ rematch, isAlone }, rival)}
         </p>
+        <div className="mt-2">
+          <AsyncView state={aftermath}>{(data) => <PeopleStatus player={data} />}</AsyncView>
+        </div>
         <div className="mt-6 flex flex-wrap items-start gap-5 short:mt-3">
           <SlantedButton
             {...getItemProps(0)}
             variant={variantOf(0)}
             size="lg"
             disabled={!canAsk}
+            disabledReason={isAlone ? undefined : fightBlock}
             onClick={askRematch}
           >
             Rematch

@@ -2,9 +2,10 @@ import "@testing-library/jest-dom/vitest";
 import { cleanup } from "@testing-library/react";
 import { afterEach, vi } from "vitest";
 
-// Tests run in the demo and never talk to the server in a developer's .env. A
-// test of the server mocks this module itself.
-vi.mock("@The-Last-Worldguard/env/web", () => ({ env: {} }));
+// Tests never talk to the server in a developer's .env. There is none until a
+// test sets one up with `fakeServer`.
+vi.mock("@The-Last-Worldguard/env/web", () => ({ env: { VITE_SERVER_URL: "http://server.test" } }));
+vi.stubGlobal("fetch", () => Promise.reject(new TypeError("Failed to fetch")));
 
 // jsdom has no layout, so it does not implement scrolling.
 Element.prototype.scrollIntoView = vi.fn();

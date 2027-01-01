@@ -12,12 +12,14 @@ var (
 	ErrCannotAfford = errors.New("cannot afford")
 	ErrUnknown      = errors.New("unknown id")
 	ErrNotNeeded    = errors.New("not needed")
+	// ErrExhausted means that the people need food or care before the next fight.
+	ErrExhausted = errors.New("the people are exhausted")
 )
 
 const (
-	full = 100
-	// needGain is how much one delivery improves a need.
-	needGain = 20
+	// firstMatches is how many fights a new player can pay for, even if they
+	// lose all of them. Everything after that has to be won.
+	firstMatches = 20
 	// priceGrowth is how much more each level costs than the one before.
 	priceGrowth = 1.5
 	// Experience for a fight. A loss also teaches something.
@@ -34,18 +36,12 @@ type Amounts struct {
 }
 
 var (
-	// Stake is what both planets put into a battle.
+	// Stake is what the player puts into a battle.
 	Stake = Amounts{Food: 120, Medicine: 40, Money: 500}
-	// HealCost is the price of healing all wounds of the avatar.
-	HealCost = Amounts{Medicine: 20}
+	// OpponentStake is what the other planet puts in. Winning it is the only
+	// way to get coins.
+	OpponentStake = Amounts{Food: 120, Medicine: 40, Money: 500, Coins: 2}
 )
-
-// needCosts are the prices of improving a need once.
-var needCosts = map[string]Amounts{
-	"food":   {Food: 50},
-	"health": {Medicine: 15},
-	"city":   {Money: 500},
-}
 
 // basePrices are the prices of raising something from level 1 to level 2.
 var basePrices = map[string]Amounts{
@@ -58,15 +54,19 @@ var basePrices = map[string]Amounts{
 	"hospital":     {Money: 270},
 }
 
-// NewPlayer is where everybody starts.
+// NewPlayer is where everybody starts: with the stakes of the first matches,
+// and one delivery for each need, because the people get hungry before those
+// matches are over.
 func NewPlayer(accountID uint) models.Player {
 	return models.Player{
 		AccountID: accountID,
 		HeroID:    "orun",
-		Food:      320, Medicine: 60, Money: 2450, Coins: 86,
-		Level: 1, Health: full,
+		Food:      firstMatches*Stake.Food + needCosts["food"].Food,
+		Medicine:  firstMatches*Stake.Medicine + needCosts["health"].Medicine,
+		Money:     firstMatches * Stake.Money,
+		Level:     1,
 		ShotLevel: 1, RisingLevel: 1, RushLevel: 1, SuperLevel: 1,
-		FoodNeed: 20, HealthNeed: 70, CityNeed: 40, CityLevel: 1,
+		FoodNeed: full, HealthNeed: full, CityLevel: 1,
 		BattlegroundLevel: 1, FarmLevel: 1, HospitalLevel: 1,
 	}
 }
@@ -85,35 +85,6 @@ func PowerLevel(player *models.Player, id string) *int {
 	}
 	return nil
 }
-
-// BuildingLevel finds the level of a building of the planet, or nil.
-func BuildingLevel(player *models.Player, id string) *int {
-	switch id {
-	case "battleground":
-		return &player.BattlegroundLevel
-	case "farm":
-		return &player.FarmLevel
-	case "hospital":
-		return &player.HospitalLevel
-	}
-	return nil
-}
-
-// Need finds how well a need of the planet is met, or nil.
-func Need(player *models.Player, id string) *int {
-	switch id {
-	case "food":
-		return &player.FoodNeed
-	case "health":
-		return &player.HealthNeed
-	case "city":
-		return &player.CityNeed
-	}
-	return nil
-}
-
-// NeedCost is the price of improving a need once.
-func NeedCost(id string) Amounts { return needCosts[id] }
 
 // UpgradeCost is the price of the next level of a power or building.
 func UpgradeCost(id string, level int) Amounts {
@@ -138,18 +109,6 @@ func pay(player *models.Player, cost Amounts) error {
 	return nil
 }
 
-// Heal removes all wounds of the avatar for a price.
-func Heal(player *models.Player) error {
-	if player.Health >= full {
-		return ErrNotNeeded
-	}
-	if err := pay(player, HealCost); err != nil {
-		return err
-	}
-	player.Health = full
-	return nil
-}
-
 // raise pays for the next level of something and gives it.
 func raise(player *models.Player, id string, level *int) error {
 	if level == nil {
@@ -167,28 +126,6 @@ func UpgradePower(player *models.Player, id string) error {
 	return raise(player, id, PowerLevel(player, id))
 }
 
-// ImprovePlanet improves a need, or raises a building by one level.
-func ImprovePlanet(player *models.Player, id string) error {
-	value := Need(player, id)
-	if value == nil {
-		return raise(player, id, BuildingLevel(player, id))
-	}
-	if *value >= full {
-		return ErrNotNeeded
-	}
-	if err := pay(player, NeedCost(id)); err != nil {
-		return err
-	}
-	*value += needGain
-	if id == "city" && *value >= full {
-		// The city starts again on the next level.
-		*value -= full
-		player.CityLevel++
-	}
-	*value = min(*value, full)
-	return nil
-}
-
 // StakeFor is what a player puts into a battle: the usual stake, or whatever
 // is left of it. Nobody is ever too poor to fight their way back.
 func StakeFor(player *models.Player) Amounts {
@@ -203,6 +140,9 @@ func StakeFor(player *models.Player) Amounts {
 func StartBattle(player *models.Player, opponentID string) (models.Battle, error) {
 	if !IsHero(opponentID) || opponentID == player.HeroID {
 		return models.Battle{}, ErrUnknown
+	}
+	if !CanFight(player) {
+		return models.Battle{}, ErrExhausted
 	}
 	stake := StakeFor(player)
 	if err := pay(player, stake); err != nil {
@@ -219,16 +159,19 @@ func StartBattle(player *models.Player, opponentID string) (models.Battle, error
 	}, nil
 }
 
-// FinishBattle ends an open battle. The winner takes both stakes.
+// FinishBattle ends an open battle. The winner takes both stakes, and the
+// fight costs the people food and health either way.
 func FinishBattle(player *models.Player, battle *models.Battle, hasWon bool) {
+	Tire(player)
 	experience := lossExperience
 	battle.Status = models.BattleLost
 	if hasWon {
 		experience = winExperience
 		battle.Status = models.BattleWon
-		player.Food += battle.Food + Stake.Food
-		player.Medicine += battle.Medicine + Stake.Medicine
-		player.Money += battle.Money + Stake.Money
+		player.Food += battle.Food + OpponentStake.Food
+		player.Medicine += battle.Medicine + OpponentStake.Medicine
+		player.Money += battle.Money + OpponentStake.Money
+		player.Coins += OpponentStake.Coins
 		player.Wins++
 	} else {
 		player.Losses++

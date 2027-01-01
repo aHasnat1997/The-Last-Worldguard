@@ -1,6 +1,5 @@
 import { useState } from "react";
 
-import { usePlayerStore } from "@/stores/player-store";
 import type { ResourceAmounts } from "@/types/resource";
 
 /** Something the player can pay for. */
@@ -13,7 +12,7 @@ export interface Offer {
   cost: ResourceAmounts;
   /** What else the player should know, such as what they risk. */
   note?: string;
-  /** Delivers what was bought. Nothing is paid if it fails. */
+  /** Has the server deliver it and take the price. Nothing is paid if it fails. */
   deliver: () => Promise<void>;
 }
 
@@ -36,8 +35,8 @@ export interface Purchase {
 type Status = "closed" | "asking" | "busy" | "failed";
 
 /**
- * Runs the steps of spending resources: ask, deliver, then pay. With a server,
- * delivering and paying are one step there.
+ * Runs the steps of spending resources: ask, then deliver. The server takes the
+ * price in the same step, so that nobody can get one without the other.
  *
  * @returns State and actions, ready for `PurchaseDialog`.
  * @example
@@ -46,7 +45,6 @@ type Status = "closed" | "asking" | "busy" | "failed";
  * <PurchaseDialog purchase={purchase} />
  */
 export function usePurchase(): Purchase {
-  const spend = usePlayerStore((state) => state.spend);
   const [offer, setOffer] = useState<Offer | null>(null);
   const [status, setStatus] = useState<Status>("closed");
 
@@ -63,7 +61,6 @@ export function usePurchase(): Purchase {
       setStatus("busy");
       try {
         await offer.deliver();
-        spend(offer.cost);
         setStatus("closed");
       } catch {
         setStatus("failed");

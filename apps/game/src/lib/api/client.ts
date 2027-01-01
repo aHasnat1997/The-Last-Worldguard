@@ -3,17 +3,11 @@ import { env } from "@The-Last-Worldguard/env/web";
 /** "/" means the address of the page, so that one build works under every domain. */
 const SERVER_URL = (
   env.VITE_SERVER_URL === "/" ? window.location.origin : env.VITE_SERVER_URL
-)?.replace(/\/+$/, "");
+).replace(/\/+$/, "");
 /** Where players are connected with each other. */
-export const SOCKET_URL = SERVER_URL === undefined ? undefined : `${SERVER_URL.replace(/^http/, "ws")}/ws`;
+export const SOCKET_URL = `${SERVER_URL.replace(/^http/, "ws")}/ws`;
 /** A server that takes longer than this many milliseconds counts as unreachable. */
 const PATIENCE = 15_000;
-
-/**
- * Whether the game has a server. Without one it runs as a demo with mock data,
- * so that it can also be hosted as nothing but files.
- */
-export const hasServer = SERVER_URL !== undefined;
 
 /** The way a request is sent. */
 export type Method = "GET" | "POST" | "PUT" | "PATCH";
@@ -103,7 +97,7 @@ async function request(method: Method, path: string, body?: unknown): Promise<un
   if (access) headers.set("Authorization", `Bearer ${access.token}`);
   if (body !== undefined) headers.set("Content-Type", "application/json");
 
-  const response = await fetch(`${SERVER_URL ?? ""}${path}`, {
+  const response = await fetch(`${SERVER_URL}${path}`, {
     method,
     headers,
     body: body === undefined ? null : JSON.stringify(body),

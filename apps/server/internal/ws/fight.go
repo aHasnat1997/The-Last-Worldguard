@@ -11,6 +11,8 @@ const (
 	maxInput = 1 << 10
 	// maxSteps is how many steps may arrive in one message.
 	maxSteps = 60
+	// tireTime is how long the database may take to note a fight.
+	tireTime = 10 * time.Second
 )
 
 var sideNames = [2]string{"left", "right"}
@@ -76,6 +78,15 @@ func (h *hub) end(f *fight, reason, winner string) {
 	}
 }
 
+// tire takes what a fight costs from both sides.
+func (h *hub) tire(accounts ...uint) {
+	ctx, cancel := context.WithTimeout(context.Background(), tireTime)
+	defer cancel()
+	for _, account := range accounts {
+		h.directory.Tire(ctx, account)
+	}
+}
+
 // leaveFight takes a client out of their fight. Leaving before the end loses
 // it. The caller holds the lock.
 func (h *hub) leaveFight(c *client) {
@@ -120,6 +131,9 @@ func (h *hub) handleFight(c *client, in request) {
 			h.watchSilence(f)
 			c.send(plain{"start"})
 			other.send(plain{"start"})
+			// It counts from here, so leaving does not save anything. Without the
+			// lock, because the database may take a while.
+			go h.tire(f.clients[0].account, f.clients[1].account)
 		}
 	case "steps":
 		if !f.ready[0] || !f.ready[1] || !areSteps(in.Steps) {
@@ -201,6 +215,13 @@ func (h *hub) rematch(ctx context.Context, c *client) {
 	h.mu.Lock()
 	defer h.mu.Unlock()
 	if f.gone[0] || f.gone[1] {
+		return
+	}
+	if !players[0].CanFight || !players[1].CanFight {
+		f.rematch = [2]bool{}
+		for _, player := range f.clients {
+			refuse(player, "exhausted", tooTired)
+		}
 		return
 	}
 	h.startFight(f.clients, players)

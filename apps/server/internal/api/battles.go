@@ -1,6 +1,7 @@
 package api
 
 import (
+	"errors"
 	"net/http"
 	"strconv"
 	"time"
@@ -42,7 +43,7 @@ func viewBattle(battle models.Battle) battleView {
 		HeroID: battle.HeroID, OpponentID: battle.OpponentID,
 		PlayerLevel: battle.PlayerLevel, OpponentLevel: battle.OpponentLevel,
 		Stake:         game.Amounts{Food: battle.Food, Medicine: battle.Medicine, Money: battle.Money},
-		OpponentStake: game.Stake,
+		OpponentStake: game.OpponentStake,
 		StartedAt:     battle.CreatedAt, FinishedAt: battle.FinishedAt,
 	}
 }
@@ -55,7 +56,7 @@ func (s *Server) getOpponents(c *gin.Context) {
 		return
 	}
 	c.JSON(http.StatusOK, gin.H{
-		"level": player.Level, "stake": game.StakeFor(&player), "opponentStake": game.Stake,
+		"level": player.Level, "stake": game.StakeFor(&player), "opponentStake": game.OpponentStake,
 		"opponents": game.Opponents(player.Level),
 	})
 }
@@ -104,8 +105,12 @@ func (s *Server) startBattle(c *gin.Context) {
 			}
 		}
 		var err error
-		if battle, err = game.StartBattle(player, body.OpponentID); err != nil {
+		battle, err = game.StartBattle(player, body.OpponentID)
+		if errors.Is(err, game.ErrUnknown) {
 			return errOpponent
+		}
+		if err != nil {
+			return err
 		}
 		return tx.Create(&battle).Error
 	})

@@ -5,10 +5,13 @@ import { beforeEach, expect, it } from "vitest";
 
 import { useMatchStore } from "@/stores/match-store";
 import { useOnlineStore } from "@/stores/online-store";
+import { usePlayerStore } from "@/stores/player-store";
+import { fakeServer, SERVER_PLAYER } from "@/test/fake-server";
 
 import { ResultScreen } from "./result-screen";
 
 beforeEach(() => {
+  fakeServer({ "GET /api/player": () => [200, SERVER_PLAYER] });
   useOnlineStore.setState(useOnlineStore.getInitialState());
   useMatchStore.setState({
     challenge: {
@@ -41,6 +44,14 @@ it("says when the other player wants one, or has gone", () => {
   expect(screen.getByText("Rafi wants a rematch!")).toBeVisible();
   act(() => useOnlineStore.setState({ isAlone: true }));
   expect(screen.getByRole("button", { name: "Rematch" })).toHaveAttribute("aria-disabled", "true");
+});
+
+it("shows what the fight cost the people, and stops when it was too much", async () => {
+  expect(await screen.findByText(/Your people: food 60%/)).toBeVisible();
+  act(() => {
+    usePlayerStore.setState({ lowNeeds: ["food"] });
+  });
+  expect(screen.getByRole("button", { name: /Rematch.*need food first/ })).toHaveAttribute("aria-disabled", "true");
 });
 
 it("leads to the main screen with Esc", async () => {

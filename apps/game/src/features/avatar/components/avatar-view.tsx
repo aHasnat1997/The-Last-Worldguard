@@ -7,7 +7,7 @@ import { KeyHint } from "@/components/ui/key-hint";
 import { StatusMessage } from "@/components/ui/status-message";
 import { Tabs } from "@/components/ui/tabs";
 import { useMenuNavigation } from "@/hooks/use-menu-navigation";
-import { getHeroPath } from "@/lib/data/heroes";
+import { getHeroPath, HERO_SUMMARIES } from "@/lib/data/heroes";
 import { selectPlanetName, usePlayerStore } from "@/stores/player-store";
 
 import { useAvatarActions } from "../hooks/use-avatar-actions";
@@ -21,7 +21,7 @@ const POWERS_TAB = "powers";
 export interface AvatarViewProps {
   /** The avatar to show. */
   avatar: Avatar;
-  /** Called with the new avatar after healing or an upgrade. */
+  /** Called with the new avatar after an upgrade. */
   onChange: (avatar: Avatar) => void;
 }
 
@@ -32,19 +32,19 @@ export interface AvatarViewProps {
  * @returns The screen's content.
  */
 export function AvatarView({ avatar, onChange }: AvatarViewProps) {
-  const { heroId, level, powers } = avatar;
+  const { level, powers } = avatar;
+  const heroId = usePlayerStore((state) => state.heroId);
   const heroPath = getHeroPath(heroId);
   const planetName = usePlayerStore(selectPlanetName);
   const navigate = useNavigate();
   const [tab, setTab] = useState(POWERS_TAB);
   const [powerIndex, setPowerIndex] = useState(0);
-  const { purchase, heal, upgrade } = useAvatarActions(avatar, onChange);
+  const { purchase, upgrade } = useAvatarActions(heroId, onChange);
   const isPowersTab = tab === POWERS_TAB;
   const chosenPower = powers[powerIndex];
-  // The heal button comes first, then the powers, then the upgrade button.
+  // The powers come first, then the upgrade button.
   const { getItemProps } = useMenuNavigation({
-    count: isPowersTab ? powers.length + 2 : 0,
-    initialIndex: 1,
+    count: isPowersTab ? powers.length + 1 : 0,
     onBack: () => void navigate("/"),
     shortcuts: { i: () => void navigate(heroPath) },
   });
@@ -70,10 +70,10 @@ export function AvatarView({ avatar, onChange }: AvatarViewProps) {
               label: "Powers",
               content: (
                 <PowersPanel
-                  avatar={avatar}
+                  title={`${HERO_SUMMARIES[heroId].element} powers`}
+                  powers={powers}
                   getItemProps={getItemProps}
                   onChoose={setPowerIndex}
-                  onHeal={heal}
                   onUpgrade={upgrade}
                 />
               ),
@@ -93,7 +93,7 @@ export function AvatarView({ avatar, onChange }: AvatarViewProps) {
           {isPowersTab && chosenPower && (
             <UpgradeButton
               power={chosenPower}
-              item={getItemProps(powers.length + 1)}
+              item={getItemProps(powers.length)}
               onSelect={() => upgrade(chosenPower)}
             />
           )}

@@ -75,6 +75,14 @@ func newWorld(t *testing.T) *world {
 	return &world{t: t, server: server, url: running.URL}
 }
 
+// set changes a number of every player.
+func (w *world) set(column string, value int) {
+	w.t.Helper()
+	if err := w.server.db.Exec("UPDATE players SET "+column+" = ?", value).Error; err != nil {
+		w.t.Fatal(err)
+	}
+}
+
 // browser keeps cookies like a real one.
 type browser struct {
 	world  *world

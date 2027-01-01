@@ -52,7 +52,6 @@ type Player struct {
 	Wins       int `gorm:"not null"`
 	Losses     int `gorm:"not null"`
 
-	Health      int `gorm:"not null"`
 	ShotLevel   int `gorm:"not null"`
 	RisingLevel int `gorm:"not null"`
 	RushLevel   int `gorm:"not null"`

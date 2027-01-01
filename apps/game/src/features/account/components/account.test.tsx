@@ -9,10 +9,6 @@ import { fakeServer, refuse, SERVER_PLAYER, welcome } from "@/test/fake-server";
 import { AccountScreen } from "./account-screen";
 import { LoginScreen } from "./login-screen";
 
-vi.mock("@The-Last-Worldguard/env/web", () => ({
-  env: { VITE_SERVER_URL: "http://server.test" },
-}));
-
 const account = () => useSessionStore.getState().account;
 const LOGIN = "POST /api/auth/login";
 

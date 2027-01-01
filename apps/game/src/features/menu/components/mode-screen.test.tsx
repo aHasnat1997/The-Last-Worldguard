@@ -11,6 +11,7 @@ const open = () => {
       { path: "/", element: <p>Main menu</p> },
       { path: "/play", element: <ModeScreen /> },
       { path: "/battle", element: <p>Planets</p> },
+      { path: "/multiplayer", element: <p>Friends</p> },
     ],
     { initialEntries: ["/play"] },
   );
@@ -24,12 +25,9 @@ describe("ModeScreen", () => {
     expect(await screen.findByText("Planets")).toBeInTheDocument();
   });
 
-  it("announces multiplayer without opening it", async () => {
-    const user = open();
-    const multiplayer = screen.getByRole("button", { name: /Upcoming.*Multiplayer/ });
-    expect(multiplayer).toHaveAttribute("aria-disabled", "true");
-    await user.keyboard("{ArrowRight}{Enter}");
-    expect(multiplayer).toBeInTheDocument();
+  it("opens multiplayer next to it", async () => {
+    await open().keyboard("{ArrowRight}{Enter}");
+    expect(await screen.findByText("Friends")).toBeInTheDocument();
   });
 
   it("goes back with Esc", async () => {

@@ -1,12 +1,8 @@
-import { expect, it, vi } from "vitest";
+import { expect, it } from "vitest";
 
 import { fakeServer, SERVER_PLAYER } from "@/test/fake-server";
 
 import { acceptBattle, fetchBattle } from "./battle-api";
-
-vi.mock("@The-Last-Worldguard/env/web", () => ({
-  env: { VITE_SERVER_URL: "http://server.test" },
-}));
 
 it("fights with the levels and stakes of the server", async () => {
   const server = fakeServer({

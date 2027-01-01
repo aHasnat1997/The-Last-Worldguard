@@ -2,8 +2,8 @@ import { vi } from "vitest";
 
 import type { ServerPlayer } from "@/lib/api/player";
 
-/** The address that tests of the server must use in their mock of the environment. */
-export const FAKE_URL = "http://server.test";
+/** The address in the environment of all tests, see `setup.ts`. */
+const FAKE_URL = "http://server.test";
 
 /** One request that arrived. */
 interface Received {
@@ -51,13 +51,10 @@ export const SERVER_PLAYER: ServerPlayer = {
   progress: { level: 3, experience: 50, goal: 600 },
   record: { wins: 4, losses: 2 },
   avatar: {
-    health: 80,
-    maxHealth: 100,
-    healCost: { medicine: 20 },
     powers: [{ id: "shot", level: 7, cost: { money: 90 } }],
   },
   planet: {
-    needs: [{ id: "food", value: 60, cost: { food: 50 } }],
+    needs: [{ id: "food", value: 60, cost: { food: 50 }, isLow: false }],
     buildings: [{ id: "farm", level: 5, cost: { money: 230 } }],
   },
 };

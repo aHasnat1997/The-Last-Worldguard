@@ -1,12 +1,9 @@
-import { hasServer, send } from "@/lib/api/client";
+import { send } from "@/lib/api/client";
 import { HERO_IDS, HERO_SUMMARIES } from "@/lib/data/heroes";
 import { openBattle } from "@/stores/server-player";
 import type { HeroId } from "@/types/hero";
 import type { Challenge } from "@/types/match";
 import type { ResourceAmounts } from "@/types/resource";
-
-const STAKE = { food: 120, medicine: 40, money: 500 };
-const PLAYER_LEVEL = 12;
 
 /** What a battle needs to know about the player. */
 export interface Attacker {
@@ -26,20 +23,6 @@ export interface Opponent {
   level: number;
 }
 
-/** Mock data: how strong each hero is as an opponent. */
-const LEVELS: Readonly<Record<HeroId, number>> = {
-  orun: 13,
-  gorath: 12,
-  aurelia: 13,
-  kallista: 11,
-  vesper: 14,
-  himani: 13,
-  kankal: 12,
-  raktima: 12,
-  timir: 14,
-  chhaya: 11,
-};
-
 /** Everything a player needs to know before a battle. */
 interface Scouting {
   /** The player's level. */
@@ -55,15 +38,11 @@ interface Scouting {
 /**
  * Loads levels and stakes.
  *
- * @returns Those of the server, or mock data in the demo.
+ * @returns What the server knows, with the opponents in the order of the game.
  */
 async function scout(): Promise<Scouting> {
-  if (!hasServer) {
-    const opponents = HERO_IDS.map((heroId) => ({ heroId, level: LEVELS[heroId] }));
-    return { level: PLAYER_LEVEL, stake: STAKE, opponentStake: STAKE, opponents };
-  }
   const answer = await send<Scouting>("GET", "/api/opponents");
-  // In the order of the game, and only heroes that this version knows.
+  // Only heroes that this version knows.
   const levels = new Map(answer.opponents.map(({ heroId, level }) => [heroId, level]));
   const opponents = HERO_IDS.map((heroId) => ({ heroId, level: levels.get(heroId) ?? answer.level }));
   return { ...answer, opponents };
@@ -103,13 +82,12 @@ export async function fetchBattle(
 }
 
 /**
- * Accepts a battle. With a server this takes the stake there.
+ * Accepts a battle. The server takes the stake.
  *
  * @param battle - What {@link fetchBattle} prepared.
  * @returns The battle to fight, with the levels and stakes that count.
  */
 export async function acceptBattle(battle: Challenge): Promise<Challenge> {
-  if (!hasServer) return battle;
   const { player, opponent } = battle;
   const { id, playerLevel, opponentLevel, stake, opponentStake } = await openBattle(opponent.heroId);
   return {
