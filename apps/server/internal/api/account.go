@@ -132,6 +132,6 @@ func (s *Server) deleteAccount(c *gin.Context) {
 		s.failWith(c, err)
 		return
 	}
-	s.setCookie(c, "", 0)
+	s.setCookie(c, cookieName, cookiePath, "", 0)
 	c.Status(http.StatusNoContent)
 }

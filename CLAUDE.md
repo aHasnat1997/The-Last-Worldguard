@@ -26,6 +26,9 @@ This file provides context about the project for AI assistants.
 - Battlegrounds: one painted picture per planet in `src/assets/grounds` (Verdara, Agnis, Noctis, Kharun, Raktis, Himara, Umbra, Celestia, Vajra, Sanctum), made by `apps/game/scripts/import-grounds.py`. It crops each picture so its floor is under the fighters (`FLOOR_ENDS`), makes the small ones in `previews`, and darkens Umbra for the menus (`backgrounds/space.webp`). A tie is decided on Umbra (`LAST_GROUND`), which also stands in for unknown planets. What floats in the air (embers, snow, feathers, rain) is `air` in `src/lib/data/grounds.ts`; `stage/air.ts` says how it looks and moves (no Phaser, unit-tested) and `stage/weather.ts` draws it. With reduced motion the air is empty. `GroundImage` shows a battleground behind anything, and `GameScreen` has the backdrops `space` and `home` (the player's own ground)
 - Settings (`/settings`): the player's hero, ground, planet name, planet look and sound. All but the sound live in `src/stores/player-store.ts`, are saved in the browser and checked by `player-choices.ts`. Heroes, grounds and looks of earlier versions become those that took their place there (`HEIRS`, `NEW_GROUNDS`, `NEW_LOOKS`), so never remove an id without adding it. Read the name and ground with `selectPlanetName` and `selectGround`, not from the hero. Read the look with `selectPlanetLook`; until the player picks one it follows the hero's planet. Looks are in `src/lib/data/planet-looks.ts`, one per planet, and their pictures are made from the pack's battlegrounds by `apps/game/scripts/make-planets.py`
 - Sound: `src/lib/audio` has the mixer (made with the player's first click or key, because browsers forbid sound before), `music.ts` (one piece at a time, fading) and `effects.ts` (another recording and pitch each time). Volumes are in `src/stores/sound-store.ts`, changed in Settings under Sound; the main page has a button each to switch music and effects off (`sound-switches.tsx`); the loudness of each sound next to the others is `EFFECT_LEVELS` in `sound-files.ts`. `src/app/game-sound.tsx` picks the music of a page and gives every button its sound; put `data-silent` around buttons that should have none. In a fight, `stage/sound-cues.ts` says which sounds belong to an event (no Phaser, unit-tested) and `stage/fight-sounds.ts` plays them, with the song of the round's planet. Never edit the files in `src/assets/music` and `src/assets/effects`: `apps/game/scripts/make-music.py` makes the songs written in `scripts/sounds/songs.py`, and `make-effects.py` makes the sounds in `scripts/sounds/recipes.py` (Python with numpy, FluidSynth, ffmpeg and the GeneralUser GS sound set). A new battleground needs a song too
+- Dashboard: `apps/admin` (React, Vite, Tailwind, TanStack Query, Recharts, React Router; no zustand). shadcn/ui with Base UI in `src/components/ui`, added with `bunx shadcn@latest add`; ESLint skips that folder, so do not edit it by hand. `src/lib/api.ts` talks to `/api/admin` and keeps the token in memory; who is signed in is the query `SESSION_KEY`. Pages are in `src/features`, shared parts such as `StatStrip`, `TrendCard` and `RankCard` in `src/components`. Chart colors are `--chart-1` to `--chart-3`, always in this order. In development Vite passes `/api` on to port 8080 without the `Origin` header
+- Blocking and gifts: every request of a blocked account gets the error `blocked`; `client.ts` hands it to `session-store.ts`, and `src/app/blocked-dialog.tsx` shows the reason. The WebSocket sends `blocked` and `playerChanged`, so open games react at once
+- Analytics: `src/lib/analytics.ts` loads posthog-js only when `GET /api/config` says that an admin has connected PostHog. Report events with `track`, and never send names, emails or anything typed
 - Lint: ESLint with typescript-eslint and eslint-plugin-jsdoc (needs TypeScript 6 in `apps/game`)
 - CSS: tailwind
 - UI Library: Base UI components in `src/components/ui`, styled with the tokens in `src/styles/tokens.css`
@@ -39,11 +42,14 @@ This file provides context about the project for AI assistants.
 - Auth: passwords with bcrypt; a JWT for 15 minutes (golang-jwt, requires `JWT_SECRET` with 32 characters or more), and a session of 30 days in an HttpOnly cookie, of which the database only has the hash. Private routes use `auth.Middleware`
 - The game never sends prices or balances, only what the player wants. The server cannot see a fight, so it believes who won: once per battle, and never within 8 seconds. A battle left open counts as lost when the next one starts
 - Resources: a new player can lose 20 matches (`firstMatches`). Every match, online too, costs the people 5% food and health (`game.Tire`); below 25% nobody can fight (`game.CanFight`, in the game `selectFightBlock`). Helping them is never too expensive when a need is low (`game.NeedCost`), or an account could be stuck for good. The avatar has no health of its own outside of a fight. Changes of tables that AutoMigrate cannot do are in `internal/database/upgrade.go`
+- Admins (`internal/api/admin_*.go`): own tables (`models/admin.go`), cookie and token key, so a player can never become one by a mistake. `database/seed.go` creates the first admin when there is none; its public password must be changed before any other route works (`requireOwnPassword`). Every change goes through `changeAccount` or `note`, which write the audit log in the same transaction. New routes belong in `routeAdmin`; a test checks that none of them is open to players. nginx of the game and `scripts/tunnel.mjs` refuse `/api/admin`
+- Numbers of the dashboard: `internal/metrics` counts the last hour in memory; `visits` has one row per account and day, written when a token is given, and active players are counted from it. Days are in UTC
+- PostHog (`internal/posthog`): only the server has the personal key, encrypted with `auth.Seal`. Answers are kept for 1 to 5 minutes, because PostHog limits queries. Only the US and EU addresses are allowed
 - Errors are `{"error":{"code","message"}}`; the game shows the message to the player. Always pass `c.Request.Context()` to the database, never the Gin context, which Gin uses again for the next request
 
 ### Hosting
 
-- Merging into `main` deploys: `.github/workflows/ci.yml` tests, builds the images of the game and the server and pushes them to `ghcr.io`; when it succeeds, `cd.yml` calls the API of Dokploy. CD finds CI by its name, so keep `name: CI`. There the game, the server and PostgreSQL are three services (steps and settings in the README). Only the game is public; its `nginx.conf` passes `/api/` and `/ws` to `SERVER_URL`
+- Merging into `main` deploys: `.github/workflows/ci.yml` tests, builds the images of the game and the server and pushes them to `ghcr.io`; when it succeeds, `cd.yml` calls the API of Dokploy. CD finds CI by its name, so keep `name: CI`. There the game, the dashboard, the server and PostgreSQL are four services (steps and settings in the README). Only the game and the dashboard are public, each with its own domain; its `nginx.conf` passes `/api/` and `/ws` to `SERVER_URL`
 - The images hold no settings: both read them when they start. The game is built with `VITE_SERVER_URL=/`, which means "the address of the page", so never put a domain into a build. `docker-compose.yml` runs the same images locally
 - The Content-Security-Policy is in `apps/game/nginx.conf` and only counts in Docker, not in `bun run dev`. Anything loaded from a new place needs an entry there
 
@@ -60,6 +66,7 @@ This file provides context about the project for AI assistants.
 ```
 The-Last-Worldguard/
 ├── apps/
+│   ├── admin/       # Dashboard for admins
 │   ├── game/        # Frontend application
 │   └── server/      # Go server
 ├── packages/
@@ -72,11 +79,11 @@ The-Last-Worldguard/
 ## Common Commands
 
 - `bun install` - Install dependencies
-- `bun run dev` - Start the game app and server
+- `bun run dev` - Start the game, the dashboard and the server
 - `bun run tunnel` - Put the built game online through a free Cloudflare tunnel until Ctrl + C (`scripts/tunnel.mjs`, needs `cloudflared` and Node). It is really public and uses the database of `apps/server/.env`, so never run it only to test something
 - `bun run build` - Build for production
 - `bun run check-types` - Type check
-- `bun run lint` - Lint the frontend
+- `bun run lint` - Lint the game and the dashboard
 - `bun run test` - Run frontend tests
 - `bun run test:server` - Run Go tests
 

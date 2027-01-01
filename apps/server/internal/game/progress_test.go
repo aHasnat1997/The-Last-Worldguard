@@ -145,7 +145,7 @@ func TestNewPlayersCanLoseTwentyMatches(t *testing.T) {
 
 func TestLowNeedsStopFights(t *testing.T) {
 	player := NewPlayer(1)
-	player.HealthNeed = low
+	player.HealthNeed = Low
 	battle, err := StartBattle(&player, "timir")
 	if err != nil {
 		t.Fatal(err)

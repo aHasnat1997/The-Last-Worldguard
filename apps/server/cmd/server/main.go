@@ -4,6 +4,7 @@ package main
 import (
 	"context"
 	"errors"
+	"fmt"
 	"net/http"
 	"os"
 	"os/signal"
@@ -58,7 +59,18 @@ func run(logger *zap.Logger) error {
 	}
 	defer func() { _ = database.Close(db) }()
 
-	game := api.NewServer(db, settings, logger)
+	isNew, err := database.SeedAdmin(db, settings.AdminEmail, settings.AdminPassword)
+	if err != nil {
+		return fmt.Errorf("create the first admin: %w", err)
+	}
+	if isNew {
+		logger.Warn("The first admin was created. Sign in to the dashboard now and change the password")
+	}
+
+	game, err := api.NewServer(db, settings, logger)
+	if err != nil {
+		return err
+	}
 	sockets := ws.NewServer(settings.Origins, game)
 	router, err := game.Router(sockets)
 	if err != nil {
@@ -74,6 +86,8 @@ func run(logger *zap.Logger) error {
 
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
+	go game.Watch(ctx)
+
 	failed := make(chan error, 1)
 	go func() { failed <- server.ListenAndServe() }()
 	logger.Info("The server is ready", zap.String("address", settings.Address))

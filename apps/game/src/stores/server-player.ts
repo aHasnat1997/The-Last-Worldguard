@@ -1,5 +1,6 @@
 import { send } from "@/lib/api/client";
 import type { ServerPlayer } from "@/lib/api/player";
+import { track } from "@/lib/analytics";
 import type { HeroId } from "@/types/hero";
 import type { Outcome } from "@/types/match";
 import type { ResourceAmounts } from "@/types/resource";
@@ -79,6 +80,7 @@ export async function openBattle(opponentId: HeroId): Promise<ServerBattle> {
   await saveChoices();
   const { battle, player } = await send<BattleAnswer>("POST", "/api/battles", { opponentId });
   acceptPlayer(player);
+  track("battle_started", { hero: battle.heroId, opponent: opponentId, level: battle.playerLevel });
   return battle;
 }
 
@@ -91,5 +93,7 @@ export async function openBattle(opponentId: HeroId): Promise<ServerBattle> {
  */
 export async function finishBattle(id: number, outcome: Outcome): Promise<ServerPlayer> {
   const path = `/api/battles/${String(id)}/finish`;
-  return acceptPlayer((await send<BattleAnswer>("POST", path, { outcome })).player);
+  const { battle, player } = await send<BattleAnswer>("POST", path, { outcome });
+  track("battle_finished", { hero: battle.heroId, opponent: battle.opponentId, outcome });
+  return acceptPlayer(player);
 }

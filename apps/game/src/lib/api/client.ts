@@ -36,7 +36,7 @@ export interface SignIn {
   token: string;
   /** Whose token it is. */
   account: {
-    /** Identifies the account. */
+    /** What they sign in with. */
     email: string;
   };
 }
@@ -48,6 +48,7 @@ export interface SignIn {
 let access: { token: string; email: string } | null = null;
 let renewing: Promise<void> | null = null;
 let handleExpiry = (): void => undefined;
+let handleBlock: (message: string) => void = () => undefined;
 
 /**
  * Remembers who is signed in.
@@ -66,6 +67,15 @@ export function setAccess(signIn: SignIn | null): void {
  */
 export function onExpiry(handler: () => void): void {
   handleExpiry = handler;
+}
+
+/**
+ * Sets what happens when an admin has blocked the account.
+ *
+ * @param handler - Called with what to tell the player.
+ */
+export function onBlock(handler: (message: string) => void): void {
+  handleBlock = handler;
 }
 
 /**
@@ -104,7 +114,12 @@ async function request(method: Method, path: string, body?: unknown): Promise<un
     credentials: "include",
     signal: AbortSignal.timeout(PATIENCE),
   });
-  if (!response.ok) throw await readError(response);
+  if (!response.ok) {
+    const error = await readError(response);
+    // Any request can be the first to find out.
+    if (error.code === "blocked") handleBlock(error.message);
+    throw error;
+  }
   const text = await response.text();
   return text === "" ? undefined : JSON.parse(text);
 }

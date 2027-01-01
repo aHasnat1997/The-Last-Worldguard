@@ -16,9 +16,17 @@ type Account struct {
 	NameKey      string `gorm:"size:80;uniqueIndex;not null"`
 	PasswordHash string `gorm:"size:100;not null"`
 
+	// LastSeenAt is when the account last signed in or continued its session.
+	LastSeenAt *time.Time `gorm:"index"`
+	// BlockedAt is set while an admin keeps the account from playing.
+	BlockedAt *time.Time `gorm:"index"`
+	// BlockReason is shown to the player.
+	BlockReason string `gorm:"size:200;not null;default:''"`
+
 	Sessions []Session `gorm:"constraint:OnDelete:CASCADE"`
 	Battles  []Battle  `gorm:"constraint:OnDelete:CASCADE"`
 	Player   *Player   `gorm:"constraint:OnDelete:CASCADE"`
+	Visits   []Visit   `gorm:"constraint:OnDelete:CASCADE"`
 }
 
 // Session is one browser in which an account is signed in.

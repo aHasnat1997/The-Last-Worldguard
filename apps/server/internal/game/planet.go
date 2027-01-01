@@ -8,8 +8,8 @@ const (
 	needGain = 20
 	// matchTire is how much food and health the people lose in every match.
 	matchTire = 5
-	// low is where a need becomes urgent. Below it nobody can fight.
-	low = 25
+	// Low is where a need becomes urgent. Below it nobody can fight.
+	Low = 25
 )
 
 // needCosts are the usual prices of improving a need once.
@@ -48,7 +48,7 @@ func Need(player *models.Player, id string) *int {
 // IsLow reports whether a need keeps the player from fighting. The city only
 // grows, so it never does.
 func IsLow(player *models.Player, id string) bool {
-	return id != "city" && *Need(player, id) < low
+	return id != "city" && *Need(player, id) < Low
 }
 
 // CanFight reports whether the people have enough food and health for a match.
