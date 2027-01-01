@@ -65,7 +65,7 @@ export function connect({ onMessage, onChange }: ConnectionListener): () => void
   };
   const open = () => {
     const token = getToken();
-    if (!isWanted || SOCKET_URL === undefined || token === null) return;
+    if (!isWanted || token === null) return;
     const current = new WebSocket(SOCKET_URL);
     const greeting = setTimeout(() => current.close(), GREETING_TIME);
     let isWelcome = false;

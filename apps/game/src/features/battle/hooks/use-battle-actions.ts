@@ -31,7 +31,7 @@ export function useBattleActions(battle: Challenge): BattleActions {
         title: `Fight ${battle.opponent.planet}?`,
         confirmLabel: "Stake and fight",
         cost: battle.player.stake,
-        note: "The winner takes both stakes. If you lose or leave, your stake is gone.",
+        note: "The winner takes both stakes. If you lose or leave, your stake is gone. Every match also makes your people hungry and tired.",
         deliver: async () => start(await acceptBattle(battle)),
       }),
   };

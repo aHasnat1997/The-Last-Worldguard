@@ -12,7 +12,8 @@ import { useMenuNavigation } from "@/hooks/use-menu-navigation";
 import { HERO_SUMMARIES } from "@/lib/data/heroes";
 import type { Challenge, Outcome } from "@/types/match";
 
-import { fetchProgress } from "../data/result-api";
+import { fetchAftermath } from "../data/result-api";
+import { PeopleStatus } from "./people-status";
 import { StakeTable } from "./stake-table";
 
 /** Props for {@link ResultView}. */
@@ -35,7 +36,7 @@ export function ResultView({ challenge, outcome }: ResultViewProps) {
   const winner = HERO_SUMMARIES[hasWon ? player.heroId : opponent.heroId];
   const rematch = `/battle/${opponent.heroId}`;
   const navigate = useNavigate();
-  const progress = useAsyncData(useCallback(() => fetchProgress(challenge, outcome), [challenge, outcome]));
+  const aftermath = useAsyncData(useCallback(() => fetchAftermath(challenge, outcome), [challenge, outcome]));
   const { getItemProps } = useMenuNavigation({
     count: 1,
     onBack: () => void navigate("/planet"),
@@ -51,8 +52,13 @@ export function ResultView({ challenge, outcome }: ResultViewProps) {
         />
         <div className="mt-9 flex max-w-140 flex-col gap-8.5 short:mt-2 short:gap-2">
           <StakeTable challenge={challenge} outcome={outcome} />
-          <AsyncView state={progress}>
-            {(data) => <LevelProgress progress={data} />}
+          <AsyncView state={aftermath}>
+            {(data) => (
+              <div className="flex flex-col gap-3 short:gap-1">
+                <LevelProgress progress={data.progress} />
+                <PeopleStatus player={data} />
+              </div>
+            )}
           </AsyncView>
         </div>
         <footer className="mt-auto flex flex-wrap items-center gap-6.5 pt-6 short:gap-2 short:pt-2">

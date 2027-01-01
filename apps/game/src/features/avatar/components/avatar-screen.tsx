@@ -9,7 +9,7 @@ import { fetchAvatar } from "../data/avatar-api";
 import { AvatarView } from "./avatar-view";
 
 /**
- * Shows the player's avatar and lets them heal and strengthen it.
+ * Shows the player's avatar and lets them strengthen it.
  *
  * @returns The screen.
  */

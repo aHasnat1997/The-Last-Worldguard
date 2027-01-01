@@ -9,7 +9,12 @@ import { SlantedButton } from "@/components/ui/slanted-button";
 import { useMenuNavigation } from "@/hooks/use-menu-navigation";
 import { HERO_SUMMARIES } from "@/lib/data/heroes";
 import { PLANET_LOOKS } from "@/lib/data/planet-looks";
-import { selectPlanetLook, usePlayerStore } from "@/stores/player-store";
+import {
+  selectFightBlock,
+  selectPlanetLook,
+  selectPlanetName,
+  usePlayerStore,
+} from "@/stores/player-store";
 
 import { usePlanetActions } from "../hooks/use-planet-actions";
 import type { Planet } from "../types";
@@ -35,7 +40,10 @@ export interface PlanetViewProps {
 export function PlanetView({ planet, onChange }: PlanetViewProps) {
   const { needs, upgrades } = planet;
   const navigate = useNavigate();
+  const heroId = usePlayerStore((state) => state.heroId);
+  const name = usePlayerStore(selectPlanetName);
   const look = usePlayerStore(selectPlanetLook);
+  const fightBlock = usePlayerStore(selectFightBlock);
   const balance = usePlayerStore((state) => state.balance);
   const { purchase, meetNeed, buyUpgrade } = usePlanetActions(onChange);
   const { getItemProps } = useMenuNavigation({
@@ -49,12 +57,12 @@ export function PlanetView({ planet, onChange }: PlanetViewProps) {
       <div className="flex flex-1 flex-wrap gap-x-10">
         <div className="flex min-w-80 flex-1 flex-col">
           <ScreenHeader
-            title={planet.name}
-            subtitle={`Home of ${HERO_SUMMARIES[planet.heroId].name}, level ${planet.level}`}
+            title={name}
+            subtitle={`Home of ${HERO_SUMMARIES[heroId].name}, level ${planet.level}`}
           />
           <PlanetImage
             look={look}
-            alt={`Planet ${planet.name}, ${PLANET_LOOKS[look].details}`}
+            alt={`Planet ${name}, ${PLANET_LOOKS[look].details}`}
             className="-mt-5 -mb-25 -ml-10 h-auto w-147.5 max-w-[calc(100%+2.5rem)] max-md:hidden"
           />
         </div>
@@ -100,6 +108,7 @@ export function PlanetView({ planet, onChange }: PlanetViewProps) {
           {...getItemProps(needs.length + upgrades.length)}
           size="lg"
           to="/battle"
+          disabledReason={fightBlock}
           className="ml-auto"
         >
           Challenge a planet

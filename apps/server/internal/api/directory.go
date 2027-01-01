@@ -5,9 +5,11 @@ import (
 	"errors"
 	"strconv"
 
+	"go.uber.org/zap"
 	"gorm.io/gorm"
 
 	"The-Last-Worldguard/internal/auth"
+	"The-Last-Worldguard/internal/game"
 	"The-Last-Worldguard/internal/models"
 	"The-Last-Worldguard/internal/ws"
 )
@@ -47,6 +49,22 @@ func (s *Server) Describe(ctx context.Context, id uint) (ws.Player, error) {
 	}
 	return ws.Player{
 		Name: account.Name, HeroID: player.HeroID, PlanetName: player.PlanetName,
-		Ground: player.Ground, Level: player.Level,
+		Ground: player.Ground, Level: player.Level, CanFight: game.CanFight(player),
 	}, nil
+}
+
+// Tire takes the food and health that an online fight costs the people of an account.
+func (s *Server) Tire(ctx context.Context, id uint) {
+	err := s.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+		player, err := lockPlayer(tx, id)
+		if err != nil {
+			return err
+		}
+		game.Tire(&player)
+		return tx.Save(&player).Error
+	})
+	// The fight goes on, because the players cannot do anything about it.
+	if err != nil {
+		s.logger.Error("A fight did not cost anything", zap.Error(err))
+	}
 }

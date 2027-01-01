@@ -54,12 +54,21 @@ This needs [cloudflared](https://developers.cloudflare.com/cloudflare-one/networ
 - `GET /ws`: connects players for challenges and online fights. The first message must be `{"type":"hello","token":"<access token>"}`. Only origins listed in `CORS_ORIGIN` can connect. Players must be connected to the same running server, so run only one.
 - `/api/auth`: `POST register`, `login`, `refresh`, `logout`
 - `/api/me`: the account. `GET`, `PATCH` (name), `PUT password`, `POST delete`
-- `/api/player`: choices, balance, level, powers and planet. `GET`, `PATCH` (choices), `POST heal`, `POST powers/:id/upgrade`, `POST planet/:id/improve`
+- `/api/player`: choices, balance, level, powers and planet. `GET`, `PATCH` (choices), `POST powers/:id/upgrade`, `POST planet/:id/improve`
 - `GET /api/opponents`, `GET /api/battles`, `POST /api/battles`, `POST /api/battles/:id/finish`
 
 Everything but `/health`, `/ws` and `/api/auth` needs `Authorization: Bearer <token>`. `CORS_ORIGIN` is a comma-separated list of the websites that may use the server. All settings are explained in `apps/server/.env.example`.
 
-Without `VITE_SERVER_URL` the game runs alone as a demo, with mock data and without accounts. To host it with accounts, host the server over HTTPS with PostgreSQL, build the game with `VITE_SERVER_URL`, and set `CORS_ORIGIN` and `COOKIE_SECURE=true` on the server. If the two are on different domains, set `COOKIE_CROSS_SITE=true` too; some browsers block such cookies, so two subdomains of one domain are better.
+The game needs the server for everything; there is no demo and no mock data. `VITE_SERVER_URL` says where it is when the game is built. Without it the game looks at its own address. If game and server are on different domains, set `COOKIE_CROSS_SITE=true` on the server; some browsers block such cookies, so one address for both, as in Docker, is better.
+
+### Resources and matches
+
+The numbers are in `apps/server/internal/game` (`progress.go` and `planet.go`).
+
+- A new player has the resources to lose 20 matches. Everything after that has to be won.
+- A battle costs a stake of 120 food, 40 medicine and 500 money, or whatever is left of it. The winner takes both stakes and 2 coins. Online fights have no stakes.
+- Every match, online too, costs the people 5% food and 5% health. Below 25% of either, the player cannot fight until they send food or heal.
+- When a need is low and the player has too little to pay for it, whatever is left is enough. So nobody is stuck for good.
 
 ## Docker
 

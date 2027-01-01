@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"strings"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -17,10 +18,16 @@ import (
 const origin = "http://localhost:5173"
 
 // people is a directory in which the token of everybody is their name.
-type people []string
+type people struct {
+	names []string
+	// tired gets everybody who has paid for a fight.
+	tired chan uint
+	// hungry is who cannot fight, or 0.
+	hungry *atomic.Uint64
+}
 
 func (p people) find(name string) uint {
-	for i, other := range p {
+	for i, other := range p.names {
 		if other == name {
 			return uint(i + 1)
 		}
@@ -35,24 +42,28 @@ func (p people) FindByEmail(_ context.Context, email string) (uint, error) {
 }
 
 func (p people) Describe(_ context.Context, id uint) (Player, error) {
-	return Player{Name: p[id-1], HeroID: "orun", Level: 1}, nil
+	return Player{Name: p.names[id-1], HeroID: "orun", Level: 1, CanFight: uint(p.hungry.Load()) != id}, nil
 }
+
+func (p people) Tire(_ context.Context, id uint) { p.tired <- id }
 
 type arena struct {
 	t      *testing.T
 	server *Server
+	people people
 	url    string
 }
 
 func newArena(t *testing.T) *arena {
 	t.Helper()
 	gin.SetMode(gin.TestMode)
-	server := NewServer(cors.Parse(origin), people{"nadia", "rafi", "tania"})
+	known := people{[]string{"nadia", "rafi", "tania"}, make(chan uint, 10), new(atomic.Uint64)}
+	server := NewServer(cors.Parse(origin), known)
 	router := gin.New()
 	router.GET("/ws", server.Handle)
 	running := httptest.NewServer(router)
 	t.Cleanup(func() { server.Close(); running.Close() })
-	return &arena{t, server, "ws" + strings.TrimPrefix(running.URL, "http") + "/ws"}
+	return &arena{t, server, known, "ws" + strings.TrimPrefix(running.URL, "http") + "/ws"}
 }
 
 type tab struct {
@@ -174,6 +185,53 @@ func TestInviteAndFight(t *testing.T) {
 	nadia.expect("rematch")
 	nadia.expect("fight")
 	rafi.expect("fight")
+}
+
+func TestEveryFightTiresBothSidesOnce(t *testing.T) {
+	a := newArena(t)
+	fightOf(a.open("nadia"), a.open("rafi"), "rafi@example.com")
+	if first, second := <-a.people.tired, <-a.people.tired; first != 1 || second != 2 {
+		t.Fatalf("got %d and %d", first, second)
+	}
+	if len(a.people.tired) != 0 {
+		t.Fatal("somebody paid twice")
+	}
+}
+
+func TestHungryPeopleDoNotFight(t *testing.T) {
+	a := newArena(t)
+	nadia, rafi := a.open("nadia"), a.open("rafi")
+	refused := func(player *tab) {
+		t.Helper()
+		if got := player.expect("refused"); got["code"] != "exhausted" {
+			t.Fatalf("got %v", got)
+		}
+	}
+	a.people.hungry.Store(1)
+	nadia.send(gin.H{"type": "invite", "email": "rafi@example.com"})
+	refused(nadia)
+
+	a.people.hungry.Store(2)
+	nadia.send(gin.H{"type": "invite", "email": "rafi@example.com"})
+	nadia.expect("invited")
+	rafi.send(gin.H{"type": "accept", "id": rafi.expect("invitation")["id"]})
+	nadia.expect("invitationEnded")
+	rafi.expect("invitationEnded")
+	refused(rafi)
+
+	a.people.hungry.Store(0)
+	fightOf(nadia, rafi, "rafi@example.com")
+	a.people.hungry.Store(1)
+	for _, player := range []*tab{nadia, rafi} {
+		player.send(gin.H{"type": "finished"})
+		player.sync()
+	}
+	nadia.send(gin.H{"type": "rematch"})
+	rafi.expect("rematch")
+	rafi.send(gin.H{"type": "rematch"})
+	nadia.expect("rematch")
+	refused(nadia)
+	refused(rafi)
 }
 
 func TestInvitationsThatLeadNowhere(t *testing.T) {

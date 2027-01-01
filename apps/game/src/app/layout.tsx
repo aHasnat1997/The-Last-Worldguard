@@ -6,7 +6,6 @@ import { RouteAnnouncer } from "@/app/route-announcer";
 import { SessionGate } from "@/app/session-gate";
 import { AsyncView } from "@/components/ui/async-view";
 import { useAsyncData } from "@/hooks/use-async-data";
-import { hasServer } from "@/lib/api/client";
 import { usePlayerStore } from "@/stores/player-store";
 import { useSessionStore } from "@/stores/session-store";
 
@@ -17,9 +16,8 @@ import { useSessionStore } from "@/stores/session-store";
  * @returns The app's frame.
  */
 export function Layout() {
-  const loadBalance = usePlayerStore((state) => state.loadBalance);
   const resume = useSessionStore((state) => state.resume);
-  const start = useAsyncData<unknown>(hasServer ? resume : loadBalance);
+  const start = useAsyncData(resume);
   const heroId = usePlayerStore((state) => state.heroId);
 
   // On the page itself, because dialogs open outside of this component.
@@ -34,7 +32,7 @@ export function Layout() {
       </p>
       <RouteAnnouncer />
       <GameSound />
-      {hasServer && <OnlineHost />}
+      <OnlineHost />
       <AsyncView state={start}>{() => <SessionGate />}</AsyncView>
     </div>
   );

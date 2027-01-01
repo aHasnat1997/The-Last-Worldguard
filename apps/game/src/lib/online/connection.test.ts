@@ -4,10 +4,6 @@ import { setAccess } from "@/lib/api/client";
 
 import { connect } from "./connection";
 
-vi.mock("@The-Last-Worldguard/env/web", () => ({
-  env: { VITE_SERVER_URL: "http://server.test" },
-}));
-
 /** A connection whose other end is the test. */
 class FakeSocket extends EventTarget {
   static readonly OPEN = 1;

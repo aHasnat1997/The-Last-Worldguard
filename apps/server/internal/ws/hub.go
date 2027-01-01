@@ -130,6 +130,9 @@ func (h *hub) handleQuick(c *client, in request) {
 	}
 }
 
+// tooTired does not say whose people it is about, because both read it.
+const tooTired = "The people of one of you need food or care before the next fight."
+
 // refuse tells a client why something did not work.
 func refuse(c *client, code, message string) {
 	c.send(refusal{"refused", code, message})
@@ -157,6 +160,10 @@ func (h *hub) sendInvite(ctx context.Context, c *client, email string) {
 	from, err := h.directory.Describe(ctx, c.account)
 	if err != nil {
 		refuseBroken(c)
+		return
+	}
+	if !from.CanFight {
+		refuse(c, "exhausted", "Your people need food or care before the next fight.")
 		return
 	}
 
@@ -236,6 +243,11 @@ func (h *hub) accept(ctx context.Context, c *client, id uint64) {
 	defer h.mu.Unlock()
 	if h.invites[id] != found || !c.isFree() || !from.isFree() {
 		refuse(c, "gone", "This challenge is over.")
+		return
+	}
+	if !left.CanFight || !right.CanFight {
+		h.endInvite(found, "declined")
+		refuse(c, "exhausted", tooTired)
 		return
 	}
 	h.endInvite(found, "accepted")

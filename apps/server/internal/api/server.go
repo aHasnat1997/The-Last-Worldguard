@@ -80,7 +80,6 @@ func (s *Server) Router(sockets *ws.Server) (*gin.Engine, error) {
 
 	private.GET("/player", s.getPlayer)
 	private.PATCH("/player", s.choose)
-	private.POST("/player/heal", s.heal)
 	private.POST("/player/powers/:id/upgrade", s.upgradePower)
 	private.POST("/player/planet/:id/improve", s.improvePlanet)
 

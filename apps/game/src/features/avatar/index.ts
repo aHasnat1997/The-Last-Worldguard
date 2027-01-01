@@ -1,5 +1,5 @@
 /**
- * The player's avatar: wounds, healing and powers.
+ * The player's avatar: its powers and their levels.
  *
  * @module avatar
  */

@@ -5,6 +5,7 @@ import { KeyHint } from "@/components/ui/key-hint";
 import { SlantedButton } from "@/components/ui/slanted-button";
 import { useMenuNavigation } from "@/hooks/use-menu-navigation";
 import { useShortfall } from "@/hooks/use-shortfall";
+import { selectFightBlock, usePlayerStore } from "@/stores/player-store";
 import type { Challenge } from "@/types/match";
 
 import { useBattleActions } from "../hooks/use-battle-actions";
@@ -28,6 +29,7 @@ export function VersusView({ battle }: VersusViewProps) {
   const { player, opponent, grounds } = battle;
   const navigate = useNavigate();
   const shortfall = useShortfall(player.stake);
+  const fightBlock = usePlayerStore(selectFightBlock);
   const { purchase, fight } = useBattleActions(battle);
   const { selectedIndex, getItemProps } = useMenuNavigation({
     count: 2,
@@ -58,7 +60,7 @@ export function VersusView({ battle }: VersusViewProps) {
             {...getItemProps(0)}
             variant={variantOf(0)}
             size="xl"
-            disabledReason={shortfall}
+            disabledReason={fightBlock ?? shortfall}
             onClick={fight}
           >
             Fight
@@ -67,9 +69,9 @@ export function VersusView({ battle }: VersusViewProps) {
             {...getItemProps(1)}
             variant={variantOf(1)}
             size="xl"
-            to="/battle"
+            to={fightBlock === undefined ? "/battle" : "/planet"}
           >
-            Other planet
+            {fightBlock === undefined ? "Other planet" : "My planet"}
           </SlantedButton>
         </div>
       </div>

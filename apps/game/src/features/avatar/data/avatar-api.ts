@@ -1,125 +1,54 @@
-import { hasServer } from "@/lib/api/client";
-import { overlay, type ServerPlayer } from "@/lib/api/player";
+import type { ServerPlayer } from "@/lib/api/player";
 import { HERO_SUMMARIES } from "@/lib/data/heroes";
 import { changeServerPlayer, fetchServerPlayer } from "@/stores/server-player";
-import type { HeroId } from "@/types/hero";
+import type { HeroId, PowerId } from "@/types/hero";
 
 import type { Avatar, Power } from "../types";
 
-/** How much more each level costs than the one before. */
-const PRICE_GROWTH = 1.5;
-
-/** The avatar of the demo. With a server, the server's numbers replace these. */
-let avatar: Avatar = {
-  heroId: "orun",
-  level: 12,
-  element: "Spirit",
-  health: 64,
-  maxHealth: 100,
-  healCost: { medicine: 20 },
-  powers: [
-    {
-      id: "shot",
-      name: "Sunseed",
-      description: "Hits from far away",
-      input: "D",
-      level: 4,
-      cost: { money: 300 },
-    },
-    {
-      id: "rising",
-      name: "Waking roots",
-      description: "Knocks jumping enemies out of the air",
-      input: "Down + D",
-      level: 3,
-      cost: { money: 250 },
-    },
-    {
-      id: "rush",
-      name: "Feather step",
-      description: "Closes the distance in one blow",
-      input: "Forward + D",
-      level: 2,
-      cost: { money: 200 },
-    },
-    {
-      id: "super",
-      name: "Breath of Verdara",
-      description: "The strongest one, needs full power",
-      input: "E",
-      level: 1,
-      cost: { money: 900, coins: 10 },
-    },
-  ],
+/** What each power does, the same for every hero. Only the names differ. */
+const POWERS: Readonly<Record<PowerId, Pick<Power, "description" | "input">>> = {
+  shot: { description: "Hits from far away", input: "D" },
+  rising: { description: "Knocks jumping enemies out of the air", input: "Down + D" },
+  rush: { description: "Closes the distance in one blow", input: "Forward + D" },
+  super: { description: "The strongest one, needs full power", input: "E" },
 };
 
 /**
- * Raises a power by one level and sets the next price.
+ * Describes the avatar of a player.
  *
- * @param power - The power before the upgrade.
- * @returns The power after it.
+ * @param player - The player as the server knows them.
+ * @param heroId - The hero they fight with.
+ * @returns Their avatar. The levels move along when they choose another hero.
  */
-function raiseLevel(power: Power): Power {
-  const money = Math.round((power.cost.money ?? 0) * PRICE_GROWTH);
-  return { ...power, level: power.level + 1, cost: { ...power.cost, money } };
+function readAvatar({ progress, avatar }: ServerPlayer, heroId: HeroId): Avatar {
+  const names = HERO_SUMMARIES[heroId].powers;
+  return {
+    level: progress.level,
+    powers: avatar.powers.map((power) => ({
+      ...power,
+      ...POWERS[power.id],
+      name: names[power.id],
+    })),
+  };
 }
 
 /**
- * Loads the player's avatar. Levels and wounds move along when the player
- * chooses another hero.
+ * Loads the player's avatar.
  *
  * @param heroId - The hero the player fights with.
  * @returns The avatar.
  */
 export async function fetchAvatar(heroId: HeroId): Promise<Avatar> {
-  const { element, powers } = HERO_SUMMARIES[heroId];
-  avatar = {
-    ...avatar,
-    heroId,
-    element,
-    powers: avatar.powers.map((power) => ({ ...power, name: powers[power.id] })),
-  };
-  return hasServer ? update(await fetchServerPlayer()) : avatar;
+  return readAvatar(await fetchServerPlayer(), heroId);
 }
 
 /**
- * Takes over the numbers of the server.
+ * Raises one power by a level. The server takes the price.
  *
- * @param player - The player as the server knows them.
- * @returns The avatar with these numbers.
- */
-function update({ progress, avatar: { powers, ...body } }: ServerPlayer): Avatar {
-  avatar = {
-    ...avatar,
-    ...body,
-    level: progress.level,
-    powers: overlay(avatar.powers, powers),
-  };
-  return avatar;
-}
-
-/**
- * Heals every wound. In the demo, paying for it is up to the caller.
- *
- * @returns The avatar after healing.
- */
-export async function healAvatar(): Promise<Avatar> {
-  if (hasServer) return update(await changeServerPlayer("heal"));
-  avatar = { ...avatar, health: avatar.maxHealth };
-  return avatar;
-}
-
-/**
- * Raises one power by a level. In the demo, paying for it is up to the caller.
- *
+ * @param heroId - The hero the player fights with.
  * @param id - The power.
  * @returns The avatar after the upgrade.
  */
-export async function upgradePower(id: Power["id"]): Promise<Avatar> {
-  if (hasServer) return update(await changeServerPlayer(`powers/${id}/upgrade`));
-  avatar = {
-    ...avatar,
-    powers: avatar.powers.map((power) => (power.id === id ? raiseLevel(power) : power)),
-  };
-  return avatar;
+export async function upgradePower(heroId: HeroId, id: PowerId): Promise<Avatar> {
+  return readAvatar(await changeServerPlayer(`powers/${id}/upgrade`), heroId);
 }

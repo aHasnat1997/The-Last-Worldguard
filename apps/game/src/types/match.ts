@@ -25,7 +25,7 @@ export interface Battleground {
 
 /** Two planets that are about to fight. */
 export interface Challenge {
-  /** The server's number of this battle. Missing in the demo, which has no server. */
+  /** The server's number of this battle. Missing in online fights. */
   id?: number;
   /** Set when the opponent is a person who plays along on another device. */
   online?: {

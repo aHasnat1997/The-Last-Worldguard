@@ -12,8 +12,6 @@ import (
 	"The-Last-Worldguard/internal/models"
 )
 
-const fullHealth = 100
-
 // choices is what the player picked. Null follows the hero.
 type choices struct {
 	HeroID     string  `json:"heroId"`
@@ -48,6 +46,8 @@ type need struct {
 	Value int          `json:"value"`
 	Level int          `json:"level,omitempty"`
 	Cost  game.Amounts `json:"cost"`
+	// IsLow is true when the player cannot fight because of it.
+	IsLow bool `json:"isLow"`
 }
 
 // playerView is everything the game needs to know about a player. Every change
@@ -61,10 +61,7 @@ type playerView struct {
 		Losses int `json:"losses"`
 	} `json:"record"`
 	Avatar struct {
-		Health    int          `json:"health"`
-		MaxHealth int          `json:"maxHealth"`
-		HealCost  game.Amounts `json:"healCost"`
-		Powers    []upgradable `json:"powers"`
+		Powers []upgradable `json:"powers"`
 	} `json:"avatar"`
 	Planet struct {
 		Needs     []need       `json:"needs"`
@@ -84,15 +81,15 @@ func viewPlayer(player models.Player) playerView {
 		Progress: progress{player.Level, player.Experience, game.Goal(player.Level)},
 	}
 	view.Record.Wins, view.Record.Losses = player.Wins, player.Losses
-	view.Avatar.Health = player.Health
-	view.Avatar.MaxHealth = fullHealth
-	view.Avatar.HealCost = game.HealCost
 	for _, id := range []string{"shot", "rising", "rush", "super"} {
 		level := *game.PowerLevel(&player, id)
 		view.Avatar.Powers = append(view.Avatar.Powers, upgradable{id, level, game.UpgradeCost(id, level)})
 	}
 	for _, id := range []string{"food", "health", "city"} {
-		entry := need{ID: id, Value: *game.Need(&player, id), Cost: game.NeedCost(id)}
+		entry := need{
+			ID: id, Value: *game.Need(&player, id),
+			Cost: game.NeedCost(&player, id), IsLow: game.IsLow(&player, id),
+		}
 		if id == "city" {
 			entry.Level = player.CityLevel
 		}
@@ -185,8 +182,6 @@ func (s *Server) choose(c *gin.Context) {
 		return nil
 	})
 }
-
-func (s *Server) heal(c *gin.Context) { s.answerChange(c, game.Heal) }
 
 func (s *Server) upgradePower(c *gin.Context) {
 	s.answerChange(c, func(player *models.Player) error { return game.UpgradePower(player, c.Param("id")) })

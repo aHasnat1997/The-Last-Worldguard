@@ -8,8 +8,6 @@ import type { ResourceKind } from "@/types/resource";
 
 import type { Need } from "../types";
 
-/** Below this value a need is urgent. */
-const LOW = 25;
 const FULL = 100;
 
 const LOOKS: Readonly<
@@ -24,11 +22,11 @@ const LOOKS: Readonly<
  * Puts the state of a need into words, so the bar's color is not the only sign.
  *
  * @param need - The need.
- * @returns Text such as "Running low".
+ * @returns Text such as "Running low, 20%".
  */
-function describeNeed({ value, level }: Need): string {
+function describeNeed({ value, level, isLow }: Need): string {
   if (level !== undefined) return `Level ${level}`;
-  return value < LOW ? "Running low" : `${value}%`;
+  return isLow ? `Running low, ${String(value)}%` : `${String(value)}%`;
 }
 
 /** Props for {@link NeedRow}. */
@@ -51,7 +49,6 @@ export interface NeedRowProps {
 export function NeedRow({ need, item, onSelect }: NeedRowProps) {
   const { icon, tone } = LOOKS[need.id];
   const shortfall = useShortfall(need.cost);
-  const isLow = need.level === undefined && need.value < LOW;
 
   return (
     <li>
@@ -74,7 +71,7 @@ export function NeedRow({ need, item, onSelect }: NeedRowProps) {
             <StatBar
               label={need.name}
               value={need.value}
-              tone={isLow ? "danger" : tone}
+              tone={need.isLow ? "danger" : tone}
               size="sm"
             />
           </span>

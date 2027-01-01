@@ -38,13 +38,14 @@ interface BattleAnswer {
 }
 
 /**
- * Shows the balance of the server everywhere.
+ * Shows the balance and the needs of the server everywhere.
  *
  * @param player - The latest state of the player.
  * @returns The same player.
  */
 export function acceptPlayer(player: ServerPlayer): ServerPlayer {
-  usePlayerStore.setState({ balance: player.balance });
+  const lowNeeds = player.planet.needs.filter(({ isLow }) => isLow).map(({ id }) => id);
+  usePlayerStore.setState({ balance: player.balance, lowNeeds });
   return player;
 }
 
@@ -60,7 +61,7 @@ export async function fetchServerPlayer(): Promise<ServerPlayer> {
 /**
  * Buys something for the player. The server knows the price and takes it.
  *
- * @param change - What to do, such as "heal".
+ * @param change - What to do, such as "powers/shot/upgrade".
  * @returns The player after the change.
  */
 export async function changeServerPlayer(change: string): Promise<ServerPlayer> {

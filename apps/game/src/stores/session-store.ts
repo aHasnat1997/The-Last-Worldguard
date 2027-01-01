@@ -39,7 +39,7 @@ interface Welcome extends SignIn {
 
 /** Who is signed in, and everything that changes it. Every action rejects when the server refuses. */
 export interface SessionState {
-  /** The account, or null while nobody is signed in. Always null in the demo. */
+  /** The account, or null while nobody is signed in. */
   account: Account | null;
   /** Continues the session this browser had, if there is one. */
   resume: () => Promise<void>;

@@ -36,20 +36,22 @@ func TestSpending(t *testing.T) {
 	w := newWorld(t)
 	b := w.signUp("Nadia")
 	view := decode[playerView](t, b.expect(200, "", "POST", "/api/player/powers/shot/upgrade", nil))
-	if view.Avatar.Powers[0].Level != 2 || view.Balance.Money != 2360 {
+	if view.Avatar.Powers[0].Level != 2 || view.Balance.Money != 9910 {
 		t.Fatalf("got %+v", view)
 	}
+	b.expect(409, "not_needed", "POST", "/api/player/planet/food/improve", nil)
+	w.set("food_need", 50)
 	view = decode[playerView](t, b.expect(200, "", "POST", "/api/player/planet/food/improve", nil))
-	if view.Planet.Needs[0].Value != 40 || view.Balance.Food != 270 {
+	if view.Planet.Needs[0].Value != 70 || view.Balance.Food != 2400 {
 		t.Fatalf("got %+v", view)
 	}
 	b.expect(404, "not_found", "POST", "/api/player/powers/farm/upgrade", nil)
-	b.expect(409, "not_needed", "POST", "/api/player/heal", nil)
 }
 
 func TestManyClicksAtOnceCannotSpendTheSameMoney(t *testing.T) {
 	w := newWorld(t)
 	b := w.signUp("Nadia")
+	w.set("money", 2450)
 	statuses := make([]int, 12)
 	var group sync.WaitGroup
 	for i := range statuses {
@@ -74,7 +76,7 @@ func TestBattle(t *testing.T) {
 	b := w.signUp("Nadia")
 	b.expect(400, "opponent", "POST", "/api/battles", gin.H{"opponentId": "orun"})
 	started := decode[battleAnswer](t, b.expect(201, "", "POST", "/api/battles", gin.H{"opponentId": "timir"}))
-	if started.Player.Balance.Money != 1950 || started.Battle.Status != "open" {
+	if started.Player.Balance.Money != 9500 || started.Battle.Status != "open" {
 		t.Fatalf("got %+v", started)
 	}
 	finish := fmt.Sprintf("/api/battles/%d/finish", started.Battle.ID)
@@ -90,7 +92,7 @@ func TestBattle(t *testing.T) {
 	}
 	group.Wait()
 	ended := decode[battleAnswer](t, b.expect(200, "", "POST", finish, gin.H{"outcome": "won"}))
-	if ended.Player.Balance.Money != 2950 || ended.Player.Record.Wins != 1 || ended.Player.Progress.Experience != 200 {
+	if ended.Player.Balance.Money != 10500 || ended.Player.Planet.Needs[0].Value != 95 || ended.Player.Record.Wins != 1 || ended.Player.Progress.Experience != 200 {
 		t.Fatalf("got %+v", ended.Player)
 	}
 	b.expect(409, "decided", "POST", finish, gin.H{"outcome": "lost"})
@@ -108,6 +110,31 @@ func TestLeavingABattleLosesIt(t *testing.T) {
 	history := decode[[]battleView](t, b.expect(200, "", "GET", "/api/battles", nil))
 	if len(history) != 2 || history[0].Status != "open" || history[1].Status != "lost" {
 		t.Fatalf("got %+v", history)
+	}
+}
+
+func TestHungryPeopleDoNotFight(t *testing.T) {
+	w := newWorld(t)
+	b := w.signUp("Nadia")
+	w.set("food_need", 25)
+	b.expect(201, "", "POST", "/api/battles", gin.H{"opponentId": "timir"})
+	// The next one first ends the battle before, which makes the people too hungry.
+	b.expect(409, "exhausted", "POST", "/api/battles", gin.H{"opponentId": "timir"})
+
+	w.set("food_need", 20)
+	view := decode[playerView](t, b.expect(200, "", "GET", "/api/player", nil))
+	if need := view.Planet.Needs[0]; !need.IsLow || need.Value != 20 {
+		t.Fatalf("got %+v", need)
+	}
+	id, _ := w.server.FindByEmail(t.Context(), "nadia@example.com")
+	if player, err := w.server.Describe(t.Context(), id); err != nil || player.CanFight {
+		t.Fatalf("got %+v, %v", player, err)
+	}
+	b.expect(200, "", "POST", "/api/player/planet/food/improve", nil)
+	w.server.Tire(t.Context(), id)
+	view = decode[playerView](t, b.expect(200, "", "GET", "/api/player", nil))
+	if got := view.Planet.Needs[0].Value; got != 35 {
+		t.Fatalf("food is %d", got)
 	}
 }
 

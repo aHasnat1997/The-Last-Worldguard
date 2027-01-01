@@ -9,6 +9,8 @@ type Player struct {
 	PlanetName string `json:"planetName"` // Empty for the name of the hero's planet.
 	Ground     string `json:"ground"`     // Empty for the hero's own ground.
 	Level      int    `json:"level"`
+	// CanFight is false while their people need food or care. Nobody else has to know.
+	CanFight bool `json:"-"`
 }
 
 // Directory knows the accounts.
@@ -19,6 +21,8 @@ type Directory interface {
 	FindByEmail(ctx context.Context, email string) (uint, error)
 	// Describe tells what others see of an account.
 	Describe(ctx context.Context, account uint) (Player, error)
+	// Tire takes what a fight costs the people of an account.
+	Tire(ctx context.Context, account uint)
 }
 
 // request is anything a client can send. Which fields count depends on the type.

@@ -37,7 +37,10 @@ func Open(url string) (*gorm.DB, error) {
 	if err != nil {
 		return nil, err
 	}
-	return db, db.AutoMigrate(&models.Account{}, &models.Session{}, &models.Player{}, &models.Battle{})
+	if err := db.AutoMigrate(&models.Account{}, &models.Session{}, &models.Player{}, &models.Battle{}); err != nil {
+		return nil, err
+	}
+	return db, giveFirstMatches(db)
 }
 
 // Close ends all connections.

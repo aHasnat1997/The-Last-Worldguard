@@ -12,6 +12,26 @@ export interface ServerUpgrade<Id extends string> {
   cost: ResourceAmounts;
 }
 
+/** Something the people of a planet need. */
+export type NeedId = "food" | "health" | "city";
+
+/** A building of a planet. */
+export type BuildingId = "battleground" | "farm" | "hospital";
+
+/** How well a need is met. */
+export interface ServerNeed {
+  /** Identifies the need. */
+  id: NeedId;
+  /** How well it is met, from 0 to 100. */
+  value: number;
+  /** The level, for needs that grow instead of running out. */
+  level?: number;
+  /** The price of improving it once. */
+  cost: ResourceAmounts;
+  /** Whether the player cannot fight because of it. */
+  isLow: boolean;
+}
+
 /** Everything the server knows about the player. Every change answers with it. */
 export interface ServerPlayer {
   /** What they picked in the settings. Not checked: an older version may have saved it. */
@@ -29,43 +49,14 @@ export interface ServerPlayer {
   };
   /** Their avatar. */
   avatar: {
-    /** Its current health. */
-    health: number;
-    /** Its health without wounds. */
-    maxHealth: number;
-    /** The price of healing all wounds. */
-    healCost: ResourceAmounts;
     /** Its powers. */
     powers: readonly ServerUpgrade<PowerId>[];
   };
   /** Their planet. */
   planet: {
     /** What the people need. */
-    needs: readonly {
-      /** Identifies the need. */
-      id: "food" | "health" | "city";
-      /** How well it is met, from 0 to 100. */
-      value: number;
-      /** The level, for needs that grow. */
-      level?: number;
-      /** The price of improving it once. */
-      cost: ResourceAmounts;
-    }[];
+    needs: readonly ServerNeed[];
     /** What can be upgraded. */
-    buildings: readonly ServerUpgrade<"battleground" | "farm" | "hospital">[];
+    buildings: readonly ServerUpgrade<BuildingId>[];
   };
-}
-
-/**
- * Puts the numbers of the server over entries that already have names and texts.
- *
- * @param entries - The entries of the game.
- * @param updates - The numbers of the server.
- * @returns The entries in the same order, each with the numbers of the same id.
- */
-export function overlay<T extends { id: string }>(
-  entries: readonly T[],
-  updates: readonly (Partial<T> & Pick<T, "id">)[],
-): readonly T[] {
-  return entries.map((entry) => ({ ...entry, ...updates.find(({ id }) => id === entry.id) }));
 }

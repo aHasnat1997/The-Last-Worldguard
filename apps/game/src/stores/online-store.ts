@@ -141,7 +141,8 @@ export const useOnlineStore = create<OnlineState>()((set, get) => {
         break;
       }
       case "refused":
-        set({ invitedEmail: null, notice: message.message });
+        // Also ends the wait for a rematch, which can be refused too.
+        set({ invitedEmail: null, notice: message.message, rematch: FRESH.rematch });
         break;
       case "fight":
         startFight(message);

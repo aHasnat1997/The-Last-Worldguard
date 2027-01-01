@@ -9,6 +9,7 @@ import { HERO_SUMMARIES } from "@/lib/data/heroes";
 import { sendOnline } from "@/lib/online/connection";
 import { selectIsFighting, useMatchStore } from "@/stores/match-store";
 import { useOnlineStore } from "@/stores/online-store";
+import { selectFightBlock, usePlayerStore } from "@/stores/player-store";
 import { useSessionStore } from "@/stores/session-store";
 
 const LOBBY = "/multiplayer";
@@ -59,13 +60,16 @@ export function OnlineHost() {
 }
 
 /**
- * Asks the player whether to accept the oldest challenge.
+ * Asks the player whether to accept the oldest challenge. When their people are
+ * too hungry or ill to fight, it leads to the planet instead.
  *
  * @returns The dialog.
  */
 function InvitationDialog() {
   const invitation = useOnlineStore((state) => state.invitations[0]);
   const answer = useOnlineStore((state) => state.answer);
+  const fightBlock = usePlayerStore(selectFightBlock);
+  const navigate = useNavigate();
   const id = invitation?.id;
 
   useEffect(() => onMixerReady(() => void prepareEffects(["round-start"])), []);
@@ -88,12 +92,21 @@ function InvitationDialog() {
           <HeroPortrait heroId={from.heroId} alt="" className="size-20" />
           <span>
             {HERO_SUMMARIES[from.heroId].name} of {from.planet}, level {from.level}.
-            <br />A friendly fight: nobody loses resources.
+            <br />
+            {fightBlock === undefined ? "A friendly fight: nobody loses resources." : `${fightBlock}.`}
           </span>
         </span>
       }
       actions={[
-        { label: "Accept", onSelect: () => reply(true) },
+        fightBlock === undefined
+          ? { label: "Accept", onSelect: () => reply(true) }
+          : {
+              label: "Go to my planet",
+              onSelect: () => {
+                reply(false);
+                void navigate("/planet");
+              },
+            },
         { label: "Decline", onSelect: () => reply(false) },
       ]}
     />

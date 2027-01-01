@@ -36,6 +36,8 @@ func (s *Server) failWith(c *gin.Context, err error) {
 		fail(c, known.status, known.code, known.message)
 	case errors.Is(err, game.ErrCannotAfford):
 		fail(c, http.StatusConflict, "cannot_afford", "You cannot afford this.")
+	case errors.Is(err, game.ErrExhausted):
+		fail(c, http.StatusConflict, "exhausted", "Your people need food or care before the next fight.")
 	case errors.Is(err, game.ErrNotNeeded):
 		fail(c, http.StatusConflict, "not_needed", "This is not needed right now.")
 	case errors.Is(err, game.ErrUnknown):

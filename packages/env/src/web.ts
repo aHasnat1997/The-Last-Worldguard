@@ -8,9 +8,9 @@ export const env = createEnv({
   client: {
     /**
      * Where the server is, or "/" when it has the same address as the game.
-     * Without it the game runs alone, as a demo.
+     * The game cannot do anything without a server.
      */
-    VITE_SERVER_URL: z.union([z.literal("/"), z.url()]).optional(),
+    VITE_SERVER_URL: z.union([z.literal("/"), z.url()]).default("/"),
   },
   runtimeEnv: (import.meta as ImportMeta & { env: ImportMetaEnvRecord }).env,
   emptyStringAsUndefined: true,

@@ -1,4 +1,4 @@
-import { hasServer, send } from "@/lib/api/client";
+import { send } from "@/lib/api/client";
 
 import { pickChoices, type PlayerChoices } from "./player-choices";
 import { usePlayerStore } from "./player-store";
@@ -58,9 +58,7 @@ function saveInBackground(): void {
   saveChoices().catch(() => undefined);
 }
 
-if (hasServer) {
-  usePlayerStore.subscribe((state, previous) => {
-    if (!isSame(state, previous)) saveInBackground();
-  });
-  window.addEventListener("online", saveInBackground);
-}
+usePlayerStore.subscribe((state, previous) => {
+  if (!isSame(state, previous)) saveInBackground();
+});
+window.addEventListener("online", saveInBackground);

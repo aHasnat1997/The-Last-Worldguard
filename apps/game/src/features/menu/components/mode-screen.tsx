@@ -3,7 +3,6 @@ import { useNavigate } from "react-router";
 import { GameScreen } from "@/components/game/game-screen";
 import { KeyHint } from "@/components/ui/key-hint";
 import { useMenuNavigation } from "@/hooks/use-menu-navigation";
-import { hasServer } from "@/lib/api/client";
 import { usePlayerStore } from "@/stores/player-store";
 
 import { ModeCard } from "./mode-card";
@@ -13,7 +12,7 @@ const RIVALS = ["timir", "aurelia"] as const;
 
 /**
  * Lets the player choose how to play: a battle against any planet, or against
- * a friend online, which needs a server. The demo only announces it.
+ * a friend online.
  *
  * @returns The screen.
  */
@@ -46,9 +45,9 @@ export function ModeScreen() {
         <ModeCard
           item={getItemProps(1)}
           title="Multiplayer"
-          description={hasServer ? "Challenge a friend by email." : "Fight other players online."}
+          description="Challenge a friend by email."
           heroId={rival}
-          to={hasServer ? "/multiplayer" : undefined}
+          to="/multiplayer"
         />
       </div>
       <footer className="flex items-center gap-8">

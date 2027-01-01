@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { SlantedButton } from "@/components/ui/slanted-button";
 import { TextField } from "@/components/ui/text-field";
 import { useOnlineStore } from "@/stores/online-store";
+import { selectFightBlock, usePlayerStore } from "@/stores/player-store";
 
 /** Connecting usually takes less than a second. After this many milliseconds something is wrong. */
 const PATIENCE = 4000;
@@ -36,14 +37,15 @@ function useConnectionProblem(isConnected: boolean): string | undefined {
 export function ChallengeForm() {
   const isConnected = useOnlineStore((state) => state.isConnected);
   const invite = useOnlineStore((state) => state.invite);
-  const problem = useConnectionProblem(isConnected);
+  const fightBlock = usePlayerStore(selectFightBlock);
+  const problem = useConnectionProblem(isConnected) ?? fightBlock;
   const [email, setEmail] = useState("");
 
   return (
     <form
       onSubmit={(event) => {
         event.preventDefault();
-        if (isConnected) void invite(email.trim());
+        if (problem === undefined) void invite(email.trim());
       }}
       className="flex flex-col items-start gap-5 short:gap-2"
     >
