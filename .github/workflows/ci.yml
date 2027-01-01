@@ -13,7 +13,7 @@ permissions:
 
 jobs:
   game:
-    name: Check the game
+    name: Check the game and the dashboard
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -55,6 +55,9 @@ jobs:
           - name: game
             context: .
             file: apps/game/Dockerfile.vite
+          - name: admin
+            context: .
+            file: apps/admin/Dockerfile.vite
           - name: server
             context: apps/server
             file: apps/server/Dockerfile

@@ -5,6 +5,7 @@ Bun + Nx monorepo for a browser game and its Go server. Originally created with 
 ## Layout
 
 - `apps/game`: React + Vite frontend (Tailwind, Base UI, Zustand), with Phaser installed
+- `apps/admin`: dashboard for admins (React, Vite, shadcn/ui, TanStack Query, Recharts)
 - `apps/server`: Go server (Gin, GORM, gorilla/websocket, JWT)
 - `packages/env`: typed environment variables
 - `packages/characters`: the heroes, their drawings and effects
@@ -30,13 +31,13 @@ In `apps/server/.env`, set `JWT_SECRET` to a random value (`openssl rand -hex 32
 bun run dev
 ```
 
-This starts the game app on `http://localhost:5173` and the server on `http://localhost:8080`. If one stops, the other is stopped too. Use `bun run dev:game` or `bun run dev:server` to run one.
+This starts the game on `http://localhost:5173`, the dashboard on `http://localhost:5174` and the server on `http://localhost:8080`. If one stops, the others are stopped too. Use `bun run dev:game`, `bun run dev:admin` or `bun run dev:server` to run one.
 
 | Command | What it does |
 |---|---|
 | `bun run check-types` | Type check |
-| `bun run lint` | Lint the game app |
-| `bun run build` | Build the game app |
+| `bun run lint` | Lint the game and the dashboard |
+| `bun run build` | Build the game and the dashboard |
 | `bun run test` | Frontend tests |
 | `bun run test:server` | `go mod tidy` and `go test ./...` |
 
@@ -48,6 +49,19 @@ bun run tunnel
 
 This needs [cloudflared](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/downloads/) and Node, but no Cloudflare account. It builds the game, starts its own server and prints one public address for both. The address is a new one each time. Anybody who has it can play until you press Ctrl + C. Accounts and progress are the same as in local development. Stop `bun run dev` first, because both need port 8080.
 
+## Dashboard
+
+`apps/admin` is where admins see and manage everything:
+
+- Overview: who is online, fights, traffic and the health of the server, refreshed every 5 seconds, and the growth of the last 7, 30 or 90 days. Traffic and online players are counted in the memory of the server, so they start again with it.
+- Players: search, all details, give resources, block and unblock. A blocked player is signed out at once and reads the reason.
+- Battles, and an audit log of everything admins did.
+- Analytics from PostHog, and its settings.
+
+**The first admin.** When the server starts and there is no admin, it creates `admin@worldguard.com` with the same text as its password. Everybody can read that here, so the dashboard opens only after the password has been changed. Sign in right after the first deployment, or set `ADMIN_EMAIL` and `ADMIN_PASSWORD` on the server before it. When there is an admin, nothing is created.
+
+**PostHog.** In the settings of the dashboard, enter the region, the project API key (`phc_...`), the project ID and a personal API key (`phx_...`) that only has the permission "Query Read". The server tries them before it saves them. The personal key is stored encrypted with a key made from `JWT_SECRET`, so type it again after changing that secret. The game then counts pages and battles. It sends the number of the account, never a name or email, uses no cookies, and respects "Do Not Track". Depending on where your players live, you may need their consent and a privacy notice.
+
 ## Server
 
 - `GET /health`: health check
@@ -57,7 +71,10 @@ This needs [cloudflared](https://developers.cloudflare.com/cloudflare-one/networ
 - `/api/player`: choices, balance, level, powers and planet. `GET`, `PATCH` (choices), `POST powers/:id/upgrade`, `POST planet/:id/improve`
 - `GET /api/opponents`, `GET /api/battles`, `POST /api/battles`, `POST /api/battles/:id/finish`
 
-Everything but `/health`, `/ws` and `/api/auth` needs `Authorization: Bearer <token>`. `CORS_ORIGIN` is a comma-separated list of the websites that may use the server. All settings are explained in `apps/server/.env.example`.
+- `GET /api/config`: what the game needs to know before signing in, such as where PostHog is
+- `/api/admin`: the dashboard. It has its own accounts, sessions and tokens; the token of a player never works here.
+
+Everything but `/health`, `/ws`, `/api/config` and `/api/auth` needs `Authorization: Bearer <token>`. `CORS_ORIGIN` is a comma-separated list of the websites that may use the server. All settings are explained in `apps/server/.env.example`.
 
 The game needs the server for everything; there is no demo and no mock data. `VITE_SERVER_URL` says where it is when the game is built. Without it the game looks at its own address. If game and server are on different domains, set `COOKIE_CROSS_SITE=true` on the server; some browsers block such cookies, so one address for both, as in Docker, is better.
 
@@ -76,36 +93,40 @@ The numbers are in `apps/server/internal/game` (`progress.go` and `planet.go`).
 docker compose up --build
 ```
 
-The game app is served on `http://localhost:3001`. Compose reads `apps/server/.env`. Its nginx passes `/api/` and `/ws` on to the server, so game and server share one address.
+The game is served on `http://localhost:3001` and the dashboard on `http://localhost:3002`. Compose reads `apps/server/.env`. Its nginx passes `/api/` and `/ws` on to the server, so game and server share one address.
 
 ## Deployment
 
 Merging into `main` deploys the game, in two workflows in `.github/workflows`:
 
-1. `ci.yml` runs the checks and tests, builds one image each for the game and the server, and puts them on GitHub's registry (`ghcr.io`). For a pull request it only checks.
+1. `ci.yml` runs the checks and tests, builds one image each for the game, the dashboard and the server, and puts them on GitHub's registry (`ghcr.io`). For a pull request it only checks.
 2. `cd.yml` starts when CI has succeeded on `main`, and asks Dokploy to deploy the images. When a test fails, nothing is deployed. Run it by hand from the Actions tab to deploy again without building.
 
-Dokploy has three services in one project. Only the game gets a domain: its nginx passes `/api/` and `/ws` on to the server. The images hold no settings; everything comes from the Environment tab of each service.
+Dokploy has four services in one project. The game and the dashboard each get a domain: their nginx passes requests on to the server. `/api/admin/` cannot be reached through the domain of the game. The images hold no settings; everything comes from the Environment tab of each service.
 
 | Service | Kind | Image | Domain |
 |---|---|---|---|
 | db | Database, PostgreSQL 16 | | none |
 | server | Application | `ghcr.io/<owner>/worldguard-server:latest` | none |
 | game | Application | `ghcr.io/<owner>/worldguard-game:latest` | `play.example.com`, port 3000, HTTPS |
+| admin | Application | `ghcr.io/<owner>/worldguard-admin:latest` | `admin.example.com`, port 3000, HTTPS |
 
 Environment of the server:
 
 ```sh
 DATABASE_URL=<internal connection URL of the database>?sslmode=disable
 JWT_SECRET=<openssl rand -hex 32>
-CORS_ORIGIN=https://play.example.com
+CORS_ORIGIN=https://play.example.com,https://admin.example.com
 COOKIE_SECURE=true
 LOG_LEVEL=production
 # The networks of Docker. Without them all players share one limit for signing in.
 TRUSTED_PROXIES=10.0.0.0/8,172.16.0.0/12,192.168.0.0/16
+# Optional: the first admin, see Dashboard
+ADMIN_EMAIL=you@example.com
+ADMIN_PASSWORD=<a long password>
 ```
 
-Environment of the game:
+Environment of the game, and the same for the dashboard:
 
 ```sh
 # The app name that Dokploy shows for the server, without "/" at the end
@@ -116,7 +137,7 @@ Secrets of the repository on GitHub (Settings, Secrets and variables, Actions):
 
 - `DOKPLOY_URL`: the address of the panel, such as `https://panel.example.com`
 - `DOKPLOY_API_KEY`: from the profile in Dokploy
-- `DOKPLOY_SERVER_ID` and `DOKPLOY_GAME_ID`: the `applicationId` of each, which is the last part of its address in the panel
+- `DOKPLOY_SERVER_ID`, `DOKPLOY_GAME_ID` and `DOKPLOY_ADMIN_ID`: the ID of each application. Open it in the panel: it is the part of the address after `?service=`. Without the last one, the dashboard is not deployed.
 
 Good to know:
 

@@ -48,6 +48,14 @@ func viewBattle(battle models.Battle) battleView {
 	}
 }
 
+func viewBattles(battles []models.Battle) []battleView {
+	views := make([]battleView, 0, len(battles))
+	for _, battle := range battles {
+		views = append(views, viewBattle(battle))
+	}
+	return views
+}
+
 // getOpponents tells everything a player needs to know before a battle.
 func (s *Server) getOpponents(c *gin.Context) {
 	player, err := s.findPlayer(c, accountID(c))
@@ -69,11 +77,7 @@ func (s *Server) getBattles(c *gin.Context) {
 		s.failWith(c, err)
 		return
 	}
-	views := make([]battleView, 0, len(battles))
-	for _, battle := range battles {
-		views = append(views, viewBattle(battle))
-	}
-	c.JSON(http.StatusOK, views)
+	c.JSON(http.StatusOK, viewBattles(battles))
 }
 
 // decide ends a battle and saves it. The player is saved by the caller.

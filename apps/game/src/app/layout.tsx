@@ -1,5 +1,7 @@
 import { useLayoutEffect } from "react";
 
+import { Analytics } from "@/app/analytics";
+import { BlockedDialog } from "@/app/blocked-dialog";
 import { GameSound } from "@/app/game-sound";
 import { OnlineHost } from "@/app/online-host";
 import { RouteAnnouncer } from "@/app/route-announcer";
@@ -33,6 +35,8 @@ export function Layout() {
       <RouteAnnouncer />
       <GameSound />
       <OnlineHost />
+      <BlockedDialog />
+      <Analytics />
       <AsyncView state={start}>{() => <SessionGate />}</AsyncView>
     </div>
   );

@@ -53,15 +53,20 @@ func newWorld(t *testing.T) *world {
 	if err != nil {
 		t.Fatalf("open database: %v", err)
 	}
-	if err := db.Exec("DELETE FROM accounts").Error; err != nil {
-		t.Fatal(err)
+	for _, table := range []string{"accounts", "admins", "audit_entries", "analytics_settings"} {
+		if err := db.Exec("DELETE FROM " + table).Error; err != nil {
+			t.Fatal(err)
+		}
 	}
 	origins := cors.Parse(testOrigin)
 	settings := config.Config{
 		Secret: []byte("a secret for tests"), Origins: origins,
 		SameSite: http.SameSiteLaxMode, IsProduction: true,
 	}
-	server := NewServer(db, settings, zap.NewNop())
+	server, err := NewServer(db, settings, zap.NewNop())
+	if err != nil {
+		t.Fatal(err)
+	}
 	server.shortestWin = 0
 	router, err := server.Router(ws.NewServer(origins, server))
 	if err != nil {

@@ -24,6 +24,7 @@
     "clsx": "^2.1.1",
     "dotenv": "catalog:",
     "phaser": "^4.3.0",
+    "posthog-js": "^1.469.0",
     "react": "19.2.8",
     "react-dom": "19.2.8",
     "react-router": "^8.4.0",

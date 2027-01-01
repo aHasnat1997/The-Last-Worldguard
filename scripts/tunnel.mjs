@@ -110,6 +110,15 @@ async function waitForServer() {
   fail("The server did not start.");
 }
 
+/** Whether a request is for the dashboard, also when its address is written in a tricky way. */
+function isForAdmins(url) {
+  try {
+    return decodeURIComponent(url).startsWith("/api/admin");
+  } catch {
+    return true;
+  }
+}
+
 /** Shows the built game, and passes everything for the server on to it. */
 async function serveGame(address, outDir) {
   const { resolve } = createRequire(path.join(GAME, "package.json"));
@@ -126,7 +135,12 @@ async function serveGame(address, outDir) {
       port: GAME_PORT,
       strictPort: true,
       allowedHosts: [new URL(address).hostname],
-      proxy: { "/api/": target, "/health": target, "/ws": { target, ws: true } },
+      proxy: {
+        // The dashboard stays on this computer. False means "not found".
+        "/api/": { target, bypass: ({ url }) => (isForAdmins(url) ? false : undefined) },
+        "/health": target,
+        "/ws": { target, ws: true },
+      },
     },
   });
 }

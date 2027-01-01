@@ -17,6 +17,9 @@ export interface RemotePlayer {
 /** Everything the server sends. */
 export type ServerMessage =
   | { type: "welcome" | "denied" | "pong" | "start" | "rematch" | "gone" }
+  /** An admin has given the player something. */
+  | { type: "playerChanged" }
+  | { type: "blocked"; message: string }
   | { type: "invited"; id: number }
   | { type: "invitation"; id: number; from: RemotePlayer }
   | {

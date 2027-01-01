@@ -1,5 +1,6 @@
 import { create } from "zustand";
 
+import { track } from "@/lib/analytics";
 import { connect, sendOnline } from "@/lib/online/connection";
 import { getFightLink, resetFightLink } from "@/lib/online/fight-link";
 import type { RemotePlayer, ServerMessage } from "@/lib/online/messages";
@@ -9,6 +10,8 @@ import type { Battleground, Challenge, Contender } from "@/types/match";
 import { saveChoices } from "./choices-sync";
 import { selectIsFighting, useMatchStore } from "./match-store";
 import { readChoices } from "./player-choices";
+import { fetchServerPlayer } from "./server-player";
+import { useSessionStore } from "./session-store";
 
 /** A challenge from somebody else. */
 export interface Invitation {
@@ -95,6 +98,7 @@ export const useOnlineStore = create<OnlineState>()((set, get) => {
     const right = readPlayer(players.right);
     const [own, other] = side === "left" ? [left, right] : [right, left];
     resetFightLink();
+    track("online_fight_started", { hero: own.contender.heroId, opponent: other.contender.heroId });
     set({ ...FRESH, notice: null, invitedEmail: null, invitations: [] });
     useMatchStore.getState().start({
       online: { id, side },
@@ -119,6 +123,13 @@ export const useOnlineStore = create<OnlineState>()((set, get) => {
 
   const handle = (message: ServerMessage) => {
     switch (message.type) {
+      case "blocked":
+        useSessionStore.getState().block(message.message);
+        break;
+      case "playerChanged":
+        // Without an answer, the next screen shows the new balance.
+        fetchServerPlayer().catch(() => undefined);
+        break;
       case "invitation": {
         const { id, from } = message;
         const invitation = { id, from: readPlayer(from).contender };

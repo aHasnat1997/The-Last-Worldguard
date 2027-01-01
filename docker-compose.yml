@@ -14,6 +14,19 @@ services:
       - app
     restart: unless-stopped
 
+  admin:
+    build:
+      context: .
+      dockerfile: apps/admin/Dockerfile.vite
+    ports:
+      # Only for this computer
+      - "127.0.0.1:3002:3000"
+    environment:
+      - SERVER_URL=http://app:8080
+    depends_on:
+      - app
+    restart: unless-stopped
+
   app:
     build:
       context: apps/server
@@ -23,7 +36,7 @@ services:
     ports:
       - "8080:8080"
     environment:
-      - CORS_ORIGIN=http://localhost:3001
+      - CORS_ORIGIN=http://localhost:3001,http://localhost:3002
       - HOST=0.0.0.0
       - PORT=8080
       - DATABASE_URL=postgres://postgres:postgres@db:5432/The-Last-Worldguard?sslmode=disable

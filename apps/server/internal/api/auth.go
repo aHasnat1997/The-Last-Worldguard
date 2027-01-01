@@ -12,6 +12,7 @@ import (
 
 	"github.com/gin-gonic/gin"
 	"gorm.io/gorm"
+	"gorm.io/gorm/clause"
 
 	"The-Last-Worldguard/internal/auth"
 	"The-Last-Worldguard/internal/game"
@@ -48,13 +49,14 @@ type credentials struct {
 
 // accountView is what the owner of an account sees of it.
 type accountView struct {
+	ID        uint      `json:"id"`
 	Email     string    `json:"email"`
 	Name      string    `json:"name"`
 	CreatedAt time.Time `json:"createdAt"`
 }
 
 func viewAccount(account models.Account) accountView {
-	return accountView{account.Email, account.Name, account.CreatedAt}
+	return accountView{account.ID, account.Email, account.Name, account.CreatedAt}
 }
 
 func readEmail(text string) (string, error) {
@@ -162,6 +164,11 @@ func (s *Server) login(c *gin.Context) {
 		return
 	}
 	s.loginByEmail.Reset(key)
+	// Only now, so that nobody else can find out who is blocked.
+	if err := checkBlocked(account); err != nil {
+		s.failWith(c, err)
+		return
+	}
 	s.signIn(c, account, http.StatusOK)
 }
 
@@ -180,13 +187,16 @@ func (s *Server) signIn(c *gin.Context, account models.Account, status int) {
 		s.failWith(c, err)
 		return
 	}
-	s.setCookie(c, token, sessionLifetime)
+	s.setCookie(c, cookieName, cookiePath, token, sessionLifetime)
 	s.answerSignedIn(c, account, status)
 }
 
 // answerSignedIn also sends the player, so that the game can start with one request.
 func (s *Server) answerSignedIn(c *gin.Context, account models.Account, status int) {
 	player, err := s.findPlayer(c, account.ID)
+	if err == nil {
+		err = s.noteVisit(c, account.ID)
+	}
 	if err != nil {
 		s.failWith(c, err)
 		return
@@ -199,14 +209,25 @@ func (s *Server) answerSignedIn(c *gin.Context, account models.Account, status i
 	c.JSON(status, gin.H{"token": access, "account": viewAccount(account), "player": viewPlayer(player)})
 }
 
+// noteVisit remembers that an account is here today. The game asks for a new
+// token every few minutes while somebody plays, so this is often enough.
+func (s *Server) noteVisit(c *gin.Context, id uint) error {
+	db := s.db.WithContext(c.Request.Context())
+	visit := models.Visit{AccountID: id, Day: dayAgo(0)}
+	if err := db.Clauses(clause.OnConflict{DoNothing: true}).Create(&visit).Error; err != nil {
+		return err
+	}
+	return db.Model(&models.Account{ID: id}).UpdateColumn("last_seen_at", time.Now().UTC()).Error
+}
+
 // setCookie stores the session where no script can read it. No lifetime deletes it.
-func (s *Server) setCookie(c *gin.Context, token string, lifetime time.Duration) {
+func (s *Server) setCookie(c *gin.Context, name, path, token string, lifetime time.Duration) {
 	maxAge := int(lifetime.Seconds())
 	if maxAge == 0 {
 		maxAge = -1
 	}
 	http.SetCookie(c.Writer, &http.Cookie{
-		Name: cookieName, Value: token, Path: cookiePath, MaxAge: maxAge,
+		Name: name, Value: token, Path: path, MaxAge: maxAge,
 		HttpOnly: true, Secure: s.config.SecureCookies, SameSite: s.config.SameSite,
 	})
 }
@@ -240,13 +261,17 @@ func (s *Server) refresh(c *gin.Context) {
 		s.failWith(c, err)
 		return
 	}
+	if err := checkBlocked(account); err != nil {
+		s.failWith(c, err)
+		return
+	}
 	expires := time.Now().UTC().Add(sessionLifetime)
 	if err := s.db.WithContext(c.Request.Context()).Model(&session).Update("expires_at", expires).Error; err != nil {
 		s.failWith(c, err)
 		return
 	}
 	if token, err := c.Cookie(cookieName); err == nil {
-		s.setCookie(c, token, sessionLifetime)
+		s.setCookie(c, cookieName, cookiePath, token, sessionLifetime)
 	}
 	s.answerSignedIn(c, account, http.StatusOK)
 }
@@ -260,6 +285,6 @@ func (s *Server) logout(c *gin.Context) {
 			return
 		}
 	}
-	s.setCookie(c, "", 0)
+	s.setCookie(c, cookieName, cookiePath, "", 0)
 	c.Status(http.StatusNoContent)
 }

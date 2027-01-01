@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"strconv"
+	"time"
 
 	"go.uber.org/zap"
 	"gorm.io/gorm"
@@ -17,14 +18,26 @@ import (
 // Server is also what the connections between players know the accounts from.
 var _ ws.Directory = (*Server)(nil)
 
-// Authenticate finds the account of an access token.
+// checkTime is how long a new connection may wait for the database.
+const checkTime = 5 * time.Second
+
+// Authenticate finds the account of an access token. A blocked one gets in
+// nowhere. The game then asks for a new token and hears why.
 func (s *Server) Authenticate(token string) (uint, bool) {
 	claims, err := auth.VerifyToken(s.config.Secret, token)
 	if err != nil {
 		return 0, false
 	}
 	id, err := strconv.ParseUint(claims.Subject, 10, 0)
-	return uint(id), err == nil && id != 0
+	if err != nil {
+		return 0, false
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), checkTime)
+	defer cancel()
+	var count int64
+	err = s.db.WithContext(ctx).Model(&models.Account{}).
+		Where("id = ? AND blocked_at IS NULL", id).Count(&count).Error
+	return uint(id), err == nil && count == 1
 }
 
 // FindByEmail finds an account, or returns 0.

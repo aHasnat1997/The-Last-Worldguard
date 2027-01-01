@@ -61,6 +61,6 @@ export const SERVER_PLAYER: ServerPlayer = {
 
 export const welcome = (email = "nadia@example.com", token = "first") => ({
   token,
-  account: { email, name: "Nadia", createdAt: "2026-12-31T00:00:00Z" },
+  account: { id: 7, email, name: "Nadia", createdAt: "2026-12-31T00:00:00Z" },
   player: SERVER_PLAYER,
 });

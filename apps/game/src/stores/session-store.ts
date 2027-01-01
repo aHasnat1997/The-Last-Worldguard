@@ -1,7 +1,8 @@
 import { create } from "zustand";
 
-import { ApiError, onExpiry, send, setAccess, type SignIn } from "@/lib/api/client";
+import { ApiError, onBlock, onExpiry, send, setAccess, type SignIn } from "@/lib/api/client";
 import type { ServerPlayer } from "@/lib/api/player";
+import { identifyPlayer, track } from "@/lib/analytics";
 
 import { saveChoices, trackChoices } from "./choices-sync";
 import { useMatchStore } from "./match-store";
@@ -11,6 +12,8 @@ import { acceptPlayer } from "./server-player";
 
 /** What the player's account is known by. */
 export interface Account {
+  /** Identifies the account. */
+  id: number;
   /** The address they sign in with. Only they can see it. */
   email: string;
   /** The name other players see. */
@@ -41,6 +44,12 @@ interface Welcome extends SignIn {
 export interface SessionState {
   /** The account, or null while nobody is signed in. */
   account: Account | null;
+  /** Why the account was blocked, or null. The player has to read it once. */
+  blockMessage: string | null;
+  /** Ends the session because an admin has blocked the account. */
+  block: (message: string) => void;
+  /** Closes the message about the block. */
+  acceptBlock: () => void;
   /** Continues the session this browser had, if there is one. */
   resume: () => Promise<void>;
   /** Signs in. What the account has replaces the choices on this device. */
@@ -57,6 +66,9 @@ export interface SessionState {
   deleteAccount: (password: string) => Promise<void>;
 }
 
+/** Errors that mean that nobody is signed in. */
+const ENDED: readonly string[] = ["no_session", "blocked"];
+
 /** Shares the player's account between the screens. */
 export const useSessionStore = create<SessionState>()((set) => {
   const enter = (welcome: Welcome, keepsChoices = false) => {
@@ -66,30 +78,43 @@ export const useSessionStore = create<SessionState>()((set) => {
     if (!keepsChoices) usePlayerStore.setState(choices);
     trackChoices(choices);
     set({ account: welcome.account });
+    identifyPlayer(welcome.account.id);
   };
   const leave = () => {
     // First stop, or the empty choices would be saved to the account.
     trackChoices(null);
     setAccess(null);
     set({ account: null });
+    identifyPlayer(null);
     usePlayerStore.setState(pickChoices(usePlayerStore.getInitialState()));
     useMatchStore.setState(useMatchStore.getInitialState());
   };
+  const block = (blockMessage: string) => {
+    leave();
+    set({ blockMessage });
+  };
   onExpiry(leave);
+  onBlock(block);
 
   return {
     account: null,
+    blockMessage: null,
+    block,
+    acceptBlock: () => set({ blockMessage: null }),
     resume: async () => {
       try {
         enter(await send("POST", "/api/auth/refresh"));
       } catch (error) {
-        // Not signed in is a normal start. No answer at all is not.
-        if (!(error instanceof ApiError) || error.code !== "no_session") throw error;
+        // Not signed in is a normal start, and a block has its own message.
+        // No answer at all is not normal.
+        if (!(error instanceof ApiError) || !ENDED.includes(error.code)) throw error;
       }
     },
     signIn: async (credentials) => enter(await send("POST", "/api/auth/login", credentials)),
-    register: async (registration) =>
-      enter(await send("POST", "/api/auth/register", registration), true),
+    register: async (registration) => {
+      enter(await send("POST", "/api/auth/register", registration), true);
+      track("account_created");
+    },
     signOut: async () => {
       // The last choices matter less than getting out.
       await saveChoices().catch(() => undefined);

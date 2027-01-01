@@ -9,6 +9,7 @@ import (
 	"strings"
 
 	"The-Last-Worldguard/internal/cors"
+	"The-Last-Worldguard/internal/database"
 )
 
 // minSecret is the length of a secret that cannot be guessed by trying.
@@ -31,6 +32,10 @@ type Config struct {
 	// different sites, such as two different domains.
 	SameSite     http.SameSite
 	IsProduction bool
+	// AdminEmail and AdminPassword are for the first admin. They only count
+	// while there is none.
+	AdminEmail    string
+	AdminPassword string
 }
 
 // Load reads the settings and explains what is missing.
@@ -51,6 +56,8 @@ func Load() (Config, error) {
 		SecureCookies: os.Getenv("COOKIE_SECURE") == "true",
 		SameSite:      http.SameSiteLaxMode,
 		IsProduction:  os.Getenv("LOG_LEVEL") == "production",
+		AdminEmail:    get("ADMIN_EMAIL", database.DefaultAdminEmail),
+		AdminPassword: get("ADMIN_PASSWORD", database.DefaultAdminPassword),
 	}
 	for _, proxy := range strings.Split(os.Getenv("TRUSTED_PROXIES"), ",") {
 		if proxy = strings.TrimSpace(proxy); proxy != "" {

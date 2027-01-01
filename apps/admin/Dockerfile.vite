@@ -1,0 +1,18 @@
+FROM oven/bun:1 AS base
+WORKDIR /app
+
+FROM base AS builder
+COPY . .
+RUN if [ -f bun.lock ]; then bun install --frozen-lockfile; else bun install; fi
+# Always the address of the dashboard itself, see apps/game/Dockerfile.vite.
+ENV VITE_SERVER_URL=/
+RUN bun run --filter admin build
+
+FROM nginx:alpine AS runner
+COPY --from=builder /app/apps/admin/dist /usr/share/nginx/html
+COPY apps/admin/nginx.conf /etc/nginx/templates/default.conf.template
+ENV NGINX_ENVSUBST_FILTER=^SERVER_URL$
+EXPOSE 3000
+HEALTHCHECK --interval=10s --timeout=5s --start-period=10s \
+  CMD wget -q -O /dev/null http://127.0.0.1:3000/ || exit 1
+CMD ["nginx", "-g", "daemon off;"]
