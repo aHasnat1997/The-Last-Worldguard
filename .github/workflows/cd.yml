@@ -30,9 +30,10 @@ jobs:
       SERVER_ID: ${{ secrets.DOKPLOY_SERVER_ID }}
       GAME_ID: ${{ secrets.DOKPLOY_GAME_ID }}
       ADMIN_ID: ${{ secrets.DOKPLOY_ADMIN_ID }}
+      WEB_ID: ${{ secrets.DOKPLOY_WEB_ID }}
     steps:
       # The server first, because a new game may need what is new in it.
-      - name: Ask Dokploy to deploy the server, the game and the dashboard
+      - name: Ask Dokploy to deploy the server, the game, the dashboard and the website
         run: |
           for name in DOKPLOY_URL DOKPLOY_API_KEY SERVER_ID GAME_ID; do
             if [ -z "${!name}" ]; then
@@ -43,8 +44,11 @@ jobs:
           if [ -z "$ADMIN_ID" ]; then
             echo "::warning::DOKPLOY_ADMIN_ID is missing, so the dashboard is not deployed."
           fi
-          # Without quotes, so that a missing one is left out.
-          for id in "$SERVER_ID" "$GAME_ID" $ADMIN_ID; do
+          if [ -z "$WEB_ID" ]; then
+            echo "::warning::DOKPLOY_WEB_ID is missing, so the website is not deployed."
+          fi
+          # The last two are without quotes, so that a missing one is left out.
+          for id in "$SERVER_ID" "$GAME_ID" $ADMIN_ID $WEB_ID; do
             curl --fail-with-body --silent --show-error --max-time 60 \
               -X POST "${DOKPLOY_URL%/}/api/application.deploy" \
               -H "x-api-key: $DOKPLOY_API_KEY" \

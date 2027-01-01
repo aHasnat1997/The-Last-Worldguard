@@ -1,0 +1,40 @@
+---
+import { HERO_IDS, HERO_SUMMARIES } from "@The-Last-Worldguard/characters/lore";
+
+// import Roster from "@/components/roster.astro";
+import Page from "@/layouts/page.astro";
+import { getCard } from "@/lib/pictures";
+import { describePath } from "@/lib/schema";
+import { GAME_NAME } from "@/lib/site";
+
+const site = Astro.site ?? Astro.url;
+const list = {
+  "@type": "ItemList",
+  itemListElement: HERO_IDS.map((id, index) => ({
+    "@type": "ListItem",
+    position: index + 1,
+    name: HERO_SUMMARIES[id].name,
+    url: new URL(`/heroes/${id}/`, site).href,
+  })),
+};
+---
+
+<Page
+  title={`All 10 Heroes – ${GAME_NAME}`}
+  description="Meet the ten guardians of The Last Worldguard: a shaman, a magma executioner, a queen of shadow, a buried king and six more. Read their stories and powers."
+  card={getCard("game")}
+  cardText="Raktima, Orun, Aurelia, Kankal and Timir"
+  schemas={[describePath(site, [{ name: "Home", path: "/" }, { name: "Heroes", path: "/heroes/" }]), list]}
+>
+  <section class="plain">
+    <!-- <h1 class="heading is-huge">Ten heroes</h1>
+    <p class="lead intro">Every planet has one guardian, made from the same fire, ice or storm as the world itself. Choose one and read how they became the last.</p>
+    <Roster level="h2" /> -->
+  </section>
+</Page>
+
+<style>
+  .intro {
+    margin-block: 1.5rem 3rem;
+  }
+</style>

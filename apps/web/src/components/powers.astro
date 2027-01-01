@@ -1,0 +1,119 @@
+---
+import { HERO_SUMMARIES, type HeroId } from "@The-Last-Worldguard/characters/lore";
+import { Image } from "astro:assets";
+
+import { POWER_KINDS } from "@/lib/guide";
+import { getPowerPicture } from "@/lib/pictures";
+
+interface Props {
+  /** Whose powers. */
+  heroId: HeroId;
+}
+
+const { heroId } = Astro.props;
+const { name, powers } = HERO_SUMMARIES[heroId];
+---
+
+<section class="plain" aria-labelledby="powers">
+  <h2 id="powers" class="heading">Four powers</h2>
+  <ul>
+    {
+      POWER_KINDS.map(({ id, kind, keys, text }) => (
+        <li>
+          <div class="picture">
+            <Image src={getPowerPicture(heroId, id)} alt={`${name} uses ${powers[id]}`} quality={88} />
+          </div>
+          <p class="kicker">{kind}</p>
+          <h3>{powers[id]}</h3>
+          <p class="muted">{text}</p>
+          <p class="keys">{keys}</p>
+        </li>
+      ))
+    }
+  </ul>
+</section>
+
+<style>
+  ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr));
+    gap: 2.5rem clamp(1.25rem, 3vw, 3rem);
+    margin-top: 2.5rem;
+  }
+
+  .picture {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    height: 19rem;
+    margin-bottom: 1rem;
+  }
+
+  .picture::before {
+    content: "";
+    position: absolute;
+    inset: 12% 4% 0;
+    transform: skewX(-10deg);
+    background: linear-gradient(var(--color-accent-dark), var(--color-panel));
+  }
+
+  /* As large as it was drawn, and not larger, so it stays sharp. */
+  .picture img {
+    position: relative;
+    width: auto;
+    max-width: 100%;
+    height: auto;
+    max-height: 100%;
+  }
+
+  h3 {
+    font-size: var(--size-lead);
+    font-weight: 800;
+    line-height: 1.15;
+  }
+
+  .keys {
+    display: inline-block;
+    margin-top: 0.6rem;
+    padding: 0.1rem 0.8rem;
+    background: var(--color-iron);
+    color: var(--color-brass-light);
+    font-size: var(--size-small);
+    font-weight: 800;
+  }
+
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .picture img {
+        animation: strike linear both;
+        animation-timeline: view();
+        animation-range: entry 0% cover 45%;
+      }
+
+      .picture::before {
+        animation: open linear both;
+        animation-timeline: view();
+        animation-range: entry 0% cover 35%;
+      }
+    }
+  }
+
+  @keyframes strike {
+    from {
+      opacity: 0;
+      transform: translateX(-35%) scale(0.75);
+    }
+  }
+
+  @keyframes open {
+    from {
+      transform: skewX(-10deg) scaleY(0);
+      transform-origin: bottom;
+    }
+    to {
+      transform: skewX(-10deg);
+      transform-origin: bottom;
+    }
+  }
+</style>

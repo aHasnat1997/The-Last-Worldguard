@@ -1,0 +1,111 @@
+---
+import "@/styles/global.css";
+
+import claimFont from "@fontsource/barlow-condensed/files/barlow-condensed-latin-800-italic.woff2?url";
+import textFont from "@fontsource/barlow-condensed/files/barlow-condensed-latin-500-italic.woff2?url";
+import headingFont from "@fontsource/bowlby-one/files/bowlby-one-latin-400-normal.woff2?url";
+
+import type { HeroId } from "@The-Last-Worldguard/characters/lore";
+import type { ImageMetadata } from "astro";
+
+import Footer from "@/components/footer.astro";
+import TopBar from "@/components/top-bar.astro";
+import type { Schema } from "@/lib/schema";
+import { GAME_NAME } from "@/lib/site";
+
+interface Props {
+  /** The title in search results. About 60 letters are shown. */
+  title: string;
+  /** The text in search results. About 155 letters are shown. */
+  description: string;
+  /** The picture for shared links, 1200 by 630. */
+  card: ImageMetadata;
+  /** What can be seen on that picture. */
+  cardText: string;
+  /** What search engines should know about the page. */
+  schemas?: readonly Schema[];
+  /** The hero whose colors the page has. */
+  heroId?: HeroId;
+  /** The chapter with this id has no top bar. The bar catches fire and appears when the reader leaves it. */
+  barAfter?: string;
+  /** Keeps the page out of search engines. */
+  isHidden?: boolean;
+}
+
+const { title, description, card, cardText, schemas = [], heroId = "gorath", barAfter, isHidden = false } = Astro.props;
+const address = new URL(Astro.url.pathname, Astro.site).href;
+const picture = new URL(card.src, Astro.site).href;
+const graph = JSON.stringify({ "@context": "https://schema.org", "@graph": schemas }).replaceAll("<", "\\u003c");
+---
+
+<!doctype html>
+<html lang="en" data-hero={heroId}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {
+      isHidden ? (
+        <meta name="robots" content="noindex" />
+      ) : (
+        <>
+          <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+          <link rel="canonical" href={address} />
+        </>
+      )
+    }
+    <meta name="theme-color" content="#0d0b0a" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={GAME_NAME} />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={address} />
+    <meta property="og:image" content={picture} />
+    <meta property="og:image:width" content={String(card.width)} />
+    <meta property="og:image:height" content={String(card.height)} />
+    <meta property="og:image:alt" content={cardText} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    {[claimFont, textFont, headingFont].map((font) => <link rel="preload" href={font} as="font" type="font/woff2" crossorigin />)}
+    <script is:inline src="/boot.js"></script>
+    {schemas.length > 0 && <script is:inline type="application/ld+json" set:html={graph} />}
+  </head>
+  <body>
+    <a class="skip" href="#content">Skip to content</a>
+    <canvas id="stage" class="stage" aria-hidden="true"></canvas>
+    <TopBar after={barAfter} />
+    <main id="content">
+      <slot />
+    </main>
+    <Footer />
+    <script>
+      import "@/cinema/start";
+
+      // Nobody who asked for less motion has to load it.
+      if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        void import("@/lib/smooth-scroll").then(({ startSmoothScroll }) => startSmoothScroll());
+      }
+    </script>
+  </body>
+</html>
+
+<style>
+  .skip {
+    position: fixed;
+    top: 0.5rem;
+    left: 0.5rem;
+    z-index: 20;
+    padding: 0.75rem 1.25rem;
+    background: var(--color-ink);
+    transform: translateY(-200%);
+  }
+
+  .skip:focus {
+    transform: none;
+  }
+</style>

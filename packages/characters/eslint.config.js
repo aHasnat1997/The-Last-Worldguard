@@ -27,7 +27,7 @@ export default defineConfig(
     },
   },
   {
-    files: ["src/index.ts"],
+    files: ["src/index.ts", "src/lore/index.ts"],
     // The typed preset calls @module redundant, but every public entry has one.
     rules: { "jsdoc/check-tag-names": ["error", { typed: false }] },
   },

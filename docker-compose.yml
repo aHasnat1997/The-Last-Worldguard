@@ -27,6 +27,18 @@ services:
       - app
     restart: unless-stopped
 
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile.astro
+    ports:
+      - "3003:3000"
+    environment:
+      # Written into the pages when it starts.
+      - SITE_URL=http://localhost:3003
+      - GAME_URL=http://localhost:3001
+    restart: unless-stopped
+
   app:
     build:
       context: apps/server

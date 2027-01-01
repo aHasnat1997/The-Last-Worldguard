@@ -1,0 +1,99 @@
+---
+interface Props {
+  /** The parts of the page, from top to bottom. */
+  stops: readonly { id: string; label: string }[];
+}
+
+const { stops } = Astro.props;
+---
+
+<nav class="rail" aria-label="Chapters">
+  <ol>
+    {
+      stops.map((stop) => (
+        <li>
+          <a href={`#${stop.id}`}>
+            <span class="label">{stop.label}</span>
+            <span class="dot" />
+          </a>
+        </li>
+      ))
+    }
+  </ol>
+</nav>
+
+<script>
+  const links = new Map(
+    [...document.querySelectorAll<HTMLAnchorElement>(".rail a")].map((link) => [link.hash.slice(1), link]),
+  );
+  // A chapter is the current one while it covers the middle of the window.
+  const observer = new IntersectionObserver(
+    (entries) => {
+      for (const { target, isIntersecting } of entries) {
+        const link = links.get(target.querySelector(".landing")?.id ?? "");
+        if (isIntersecting) link?.setAttribute("aria-current", "true");
+        else link?.removeAttribute("aria-current");
+      }
+    },
+    { rootMargin: "-50% 0px" },
+  );
+  for (const chapter of document.querySelectorAll(".chapter")) observer.observe(chapter);
+</script>
+
+<style>
+  .rail {
+    display: none;
+  }
+
+  /* Only where there is room for it and a mouse to point with. */
+  @media (min-width: 64rem) and (min-height: 42rem) and (hover: hover) {
+    :global(.cinema) .rail {
+      display: block;
+      position: fixed;
+      top: 50%;
+      right: 0.5rem;
+      z-index: 9;
+      transform: translateY(-50%);
+    }
+  }
+
+  a {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.75rem;
+    height: min(2.5rem, 5svh);
+    padding-inline: 0.75rem;
+  }
+
+  .dot {
+    width: 0.5rem;
+    height: 0.5rem;
+    transform: skewX(-10deg);
+    background: var(--color-muted);
+    transition:
+      height 180ms ease-out,
+      background-color 180ms ease-out;
+  }
+
+  .label {
+    padding: 0.1rem 0.7rem;
+    background: var(--color-ink);
+    font-size: var(--size-small);
+    font-weight: 800;
+    text-transform: uppercase;
+    opacity: 0;
+    transition: opacity 180ms ease-out;
+    pointer-events: none;
+  }
+
+  a:hover .label,
+  a:focus-visible .label {
+    opacity: 1;
+  }
+
+  a[aria-current] .dot {
+    height: 1.6rem;
+    background: var(--color-brass);
+  }
+</style>

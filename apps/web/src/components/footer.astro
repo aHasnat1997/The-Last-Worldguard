@@ -1,0 +1,238 @@
+---
+import { HERO_IDS, HERO_SUMMARIES } from "@The-Last-Worldguard/characters/lore";
+import { Image } from "astro:assets";
+
+import { getGround, getHeroPictures } from "@/lib/pictures";
+import { GAME_NAME, GAME_URL, NAV_LINKS } from "@/lib/site";
+---
+
+<footer class="footer">
+  <Image class="ground" src={getGround("Agnis")} alt="" widths={[800, 1280, 1672]} sizes="max(100vw, 60rem)" />
+  <div class="embers" aria-hidden="true"></div>
+
+  <div class="call">
+    <p class="heading">Ten stand guard. Which one are you?</p>
+    <a class="action" href={`${GAME_URL}/`}>Play free</a>
+  </div>
+
+  <nav aria-label="Heroes">
+    <ul class="line">
+      {
+        HERO_IDS.map((id) => (
+          <li data-hero={id}>
+            <a href={`/heroes/${id}/`}>
+              <Image class="figure" src={getHeroPictures(id).figure} alt="" widths={[260, 520]} sizes="(max-width: 60rem) 32vw, 20rem" />
+              <span class="name">{HERO_SUMMARIES[id].name}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+
+  <div class="end">
+    <p>{GAME_NAME}. One planet. One avatar. No one else is coming.</p>
+    <nav aria-label="More">
+      <ul class="links">
+        <li><a href="/">The story</a></li>
+        {
+          NAV_LINKS.map((link) => (
+            <li>
+              <a href={link.path}>{link.label}</a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    position: relative;
+    z-index: 1;
+    isolation: isolate;
+    overflow: hidden;
+    padding-top: clamp(8.5rem, 14vw, 11rem);
+    background: var(--color-ink);
+  }
+
+  /* The page above is black, so the burning sky comes out of the dark. */
+  .ground {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 100%;
+    mask-image: linear-gradient(transparent, #000 45%);
+  }
+
+  /* One small tile of sparks that rises by its own height, so it can go on forever. */
+  .embers {
+    --tile: 26rem;
+    position: absolute;
+    inset: 0 0 calc(-1 * var(--tile));
+    z-index: -1;
+    background:
+      radial-gradient(circle at 12% 20%, #ffb35c 0 1.5px, transparent 3px),
+      radial-gradient(circle at 34% 72%, #ff7a2c 0 2px, transparent 4px),
+      radial-gradient(circle at 58% 38%, #ffcf80 0 1px, transparent 2.5px),
+      radial-gradient(circle at 76% 88%, #ff7a2c 0 1.5px, transparent 3.5px),
+      radial-gradient(circle at 91% 55%, #ffb35c 0 2px, transparent 4px);
+    background-size: 31rem var(--tile);
+    mask-image: linear-gradient(transparent 15%, #000 60%);
+    animation: ascend 16s linear infinite;
+  }
+
+  @keyframes ascend {
+    to {
+      background-position-y: calc(-1 * var(--tile));
+    }
+  }
+
+  .call {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.75rem;
+    padding-inline: var(--edge);
+    text-align: center;
+  }
+
+  .call .heading {
+    max-width: 52rem;
+    transform-origin: center;
+  }
+
+  .line {
+    display: grid;
+    grid-template-columns: repeat(10, minmax(0, 1fr));
+    max-width: 110rem;
+    margin: clamp(1.5rem, 3vw, 3rem) auto 0;
+    padding-inline: clamp(1.5rem, 4vw, 5rem);
+  }
+
+  .line a {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  /* Their own light, behind them. */
+  .line a::before {
+    content: "";
+    position: absolute;
+    inset: 0 -45% 10%;
+    z-index: -1;
+    background: radial-gradient(closest-side, var(--color-accent-glow), transparent);
+    opacity: 0;
+    transition: opacity 300ms ease-out;
+  }
+
+  /* Wider than their column, so that they stand shoulder to shoulder. */
+  .figure {
+    width: 168%;
+    max-width: none;
+    height: auto;
+    filter: brightness(0.42);
+    transform-origin: 50% 100%;
+    transition:
+      filter 300ms ease-out,
+      transform 420ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .line li:nth-child(even) .figure {
+    transform: scale(0.9);
+  }
+
+  .line li:nth-child(odd) a {
+    z-index: 1;
+  }
+
+  .line a:hover,
+  .line a:focus-visible {
+    z-index: 2;
+  }
+
+  .line a:hover::before,
+  .line a:focus-visible::before {
+    opacity: 0.85;
+  }
+
+  .line a:is(:hover, :focus-visible) .figure {
+    filter: none;
+    transform: scale(1.08);
+  }
+
+  .name {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    font-size: var(--size-text);
+    font-weight: 800;
+    line-height: 1;
+    text-align: center;
+    text-transform: uppercase;
+    text-shadow: 0 2px 10px var(--color-ink);
+    transition: color 300ms ease-out;
+  }
+
+  .line a:is(:hover, :focus-visible) .name {
+    color: var(--color-accent-glow);
+  }
+
+  .end {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 3rem;
+    margin-top: 1.5rem;
+    padding: 1rem var(--edge);
+    background: rgb(13 11 10 / 0.82);
+    font-size: var(--size-small);
+  }
+
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 2rem;
+  }
+
+  .links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-weight: 800;
+    text-transform: uppercase;
+  }
+
+  .links a:hover {
+    color: var(--color-brass-light);
+  }
+
+  @media (max-width: 60rem) {
+    .name {
+      font-size: 1rem;
+    }
+  }
+
+  /* Two rows of five. */
+  @media (max-width: 60rem) and (orientation: portrait) {
+    .line {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      row-gap: 1rem;
+    }
+  }
+
+  /* Nobody can point at them on a touch screen, so there they are in the light already. */
+  @media (hover: none) {
+    .figure {
+      filter: brightness(0.85);
+    }
+  }
+</style>

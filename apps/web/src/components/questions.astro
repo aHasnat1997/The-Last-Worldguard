@@ -1,0 +1,58 @@
+---
+import { QUESTIONS } from "@/lib/guide";
+---
+
+<section class="plain" aria-labelledby="questions">
+  <h2 id="questions" class="heading">Questions</h2>
+  <div class="list">
+    {
+      QUESTIONS.map(({ question, answer }) => (
+        <details>
+          <summary>{question}</summary>
+          <p>{answer}</p>
+        </details>
+      ))
+    }
+  </div>
+</section>
+
+<style>
+  .list {
+    margin-top: 2.5rem;
+    border-top: 1px solid var(--color-steel);
+  }
+
+  details {
+    border-bottom: 1px solid var(--color-steel);
+  }
+
+  summary {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block: 1.1rem;
+    font-size: var(--size-lead);
+    font-weight: 800;
+    line-height: 1.2;
+    cursor: pointer;
+  }
+
+  summary::after {
+    content: "+";
+    color: var(--color-brass);
+  }
+
+  details[open] summary::after {
+    content: "–";
+  }
+
+  summary:hover {
+    color: var(--color-brass-light);
+  }
+
+  p {
+    max-width: 46rem;
+    padding-bottom: 1.5rem;
+    color: var(--color-muted);
+  }
+</style>

@@ -1,3 +1,5 @@
+import type { PlanetName } from "@The-Last-Worldguard/characters/lore";
+
 import agnis from "@/assets/planets/agnis.webp";
 import celestia from "@/assets/planets/celestia.webp";
 import himara from "@/assets/planets/himara.webp";
@@ -31,7 +33,7 @@ export const PLANET_LOOKS = {
   Celestia: { name: "Cloud", details: "white land between golden clouds", source: celestia },
   Vajra: { name: "Storm", details: "bronze islands under a dark storm", source: vajra },
   Sanctum: { name: "Holy", details: "pale, with veins of gold", source: sanctum },
-} as const satisfies Record<string, PlanetLook>;
+} as const satisfies Record<PlanetName, PlanetLook>;
 
 /** Identifies one of the {@link PLANET_LOOKS}. */
 export type PlanetLookId = keyof typeof PLANET_LOOKS;

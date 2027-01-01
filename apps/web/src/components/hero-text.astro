@@ -1,0 +1,53 @@
+---
+import { HERO_PROFILES, HERO_SUMMARIES, PLANET_STORIES, type HeroId } from "@The-Last-Worldguard/characters/lore";
+
+import type { Piece } from "@/lib/hero-layouts";
+
+interface Props {
+  /** Whom it is about. */
+  heroId: HeroId;
+  /** What it says, from top to bottom. */
+  pieces: readonly Piece[];
+}
+
+const { heroId, pieces } = Astro.props;
+const hero = HERO_SUMMARIES[heroId];
+---
+
+{
+  pieces.map((piece) => {
+    switch (piece) {
+      case "name":
+        return (
+          <>
+            <p class="kicker">{hero.planet} · {hero.element}</p>
+            <h3 class="heading">{hero.name}</h3>
+            <p class="lead">{hero.title}</p>
+          </>
+        );
+      case "motto":
+        return <p class="heading motto">“{hero.quote}”</p>;
+      case "quote":
+        return <p class="quote">“{hero.quote}”</p>;
+      case "story":
+        return <p class="lead">{HERO_PROFILES[heroId].story}</p>;
+      case "planet":
+        return <p>{PLANET_STORIES[hero.planet]}</p>;
+      case "link":
+        return <p><a class="action" href={`/heroes/${heroId}/`}>{hero.name}’s story</a></p>;
+    }
+  })
+}
+
+<style>
+  .motto,
+  .quote {
+    color: var(--color-accent-glow);
+  }
+
+  .quote {
+    font-size: var(--size-lead);
+    font-weight: 800;
+    line-height: 1.2;
+  }
+</style>

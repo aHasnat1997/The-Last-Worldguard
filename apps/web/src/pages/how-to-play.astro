@@ -1,0 +1,186 @@
+---
+import { Image } from "astro:assets";
+
+import Questions from "@/components/questions.astro";
+import Page from "@/layouts/page.astro";
+import { CONTROLS, POWER_KINDS, QUESTIONS } from "@/lib/guide";
+import { getCard, getGround } from "@/lib/pictures";
+import { describePath, describeQuestions } from "@/lib/schema";
+import { GAME_NAME, GAME_URL } from "@/lib/site";
+
+const site = Astro.site ?? Astro.url;
+const steps = [
+  { title: "Make a free account", text: "An email address and a password are enough. Nothing is downloaded." },
+  { title: "Choose your hero", text: "All ten are there from the start. Name your planet and give it a look." },
+  { title: "Fight", text: "Pick a planet to challenge, or invite a friend by email." },
+];
+const rules = [
+  { title: "Two rounds", text: "The first round is on the challenger’s planet, the second on the opponent’s. Win both to win the fight. If each of you wins one, a last round on Umbra decides." },
+  { title: "The stake", text: "Both planets put something forward before a battle. The winner takes the whole stake, and nothing else." },
+  { title: "Your people", text: "They need food and medicine. Every match makes them a little hungrier, and a planet that is too weak cannot fight. Use what you win to help them." },
+  { title: "Your power", text: "Hitting, guarding and getting hit all fill the power bar. When it is full, the super is ready." },
+];
+---
+
+<Page
+  title={`How to Play – Controls and Rules – ${GAME_NAME}`}
+  description="All controls for keyboard and touch, the four powers, rounds, stakes and online fights with friends. Learn to play the free browser fighting game in two minutes."
+  card={getCard("game")}
+  cardText="Raktima, Orun, Aurelia, Kankal and Timir"
+  heroId="kankal"
+  schemas={[describePath(site, [{ name: "Home", path: "/" }, { name: "How to play", path: "/how-to-play/" }]), describeQuestions(QUESTIONS)]}
+>
+  <section class="plain top">
+    <Image class="ground" src={getGround("Kharun")} alt="" widths={[640, 1100, 1600]} sizes="100vw" loading="eager" />
+    <h1 class="heading is-huge">How to play</h1>
+    <ol class="cards">
+      {
+        steps.map(({ title, text }) => (
+          <li>
+            <h2 class="lead">{title}</h2>
+            <p>{text}</p>
+          </li>
+        ))
+      }
+    </ol>
+    <p><a class="action" href={`${GAME_URL}/`}>Play free</a></p>
+  </section>
+
+  <section class="plain" aria-labelledby="controls">
+    <h2 id="controls" class="heading">Controls</h2>
+    <div class="scroller">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Move</th>
+            <th scope="col">Keyboard</th>
+            <th scope="col">Touch screen</th>
+          </tr>
+        </thead>
+        <tbody>
+          {
+            CONTROLS.map(({ action, keys, touch }) => (
+              <tr>
+                <th scope="row">{action}</th>
+                <td class="keys">{keys}</td>
+                <td>{touch}</td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+    <p class="muted note">Forward is towards your opponent, back is away from them.</p>
+  </section>
+
+  <section class="plain" aria-labelledby="powers">
+    <h2 id="powers" class="heading">Four powers</h2>
+    <p class="intro">Every hero has the same four kinds, each in their own way. <a class="link" href="/heroes/">See them on the pages of the heroes.</a></p>
+    <ul class="cards">
+      {
+        POWER_KINDS.map(({ kind, keys, text }) => (
+          <li>
+            <h3 class="lead">{kind}</h3>
+            <p>{text}</p>
+            <p class="keys">{keys}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section class="plain" aria-labelledby="rules">
+    <h2 id="rules" class="heading">Rules</h2>
+    <ul class="cards">
+      {
+        rules.map(({ title, text }) => (
+          <li>
+            <h3 class="lead">{title}</h3>
+            <p>{text}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <Questions />
+</Page>
+
+<style>
+  .top {
+    isolation: isolate;
+    padding-top: calc(var(--bar) + 12svh);
+  }
+
+  .ground {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0.4;
+    mask-image: linear-gradient(black 55%, transparent);
+  }
+
+  .plain + .plain {
+    padding-top: 0;
+  }
+
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(17rem, 100%), 1fr));
+    gap: 2rem clamp(1.5rem, 4vw, 3.5rem);
+    margin-block: 2.5rem;
+  }
+
+  .cards .lead {
+    margin-bottom: 0.4rem;
+    color: var(--color-brass-light);
+    font-weight: 800;
+  }
+
+  .scroller {
+    margin-top: 2.5rem;
+    overflow-x: auto;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+  }
+
+  thead th {
+    color: var(--color-accent-glow);
+    font-size: var(--size-small);
+    font-weight: 800;
+    text-transform: uppercase;
+  }
+
+  th,
+  td {
+    padding: 0.7rem 1.25rem 0.7rem 0;
+    border-bottom: 1px solid var(--color-iron);
+    font-weight: 500;
+  }
+
+  .keys {
+    color: var(--color-brass-light);
+    font-weight: 800;
+  }
+
+  .note {
+    margin-top: 1rem;
+  }
+
+  .intro {
+    margin-top: 1rem;
+  }
+
+  .link {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+</style>

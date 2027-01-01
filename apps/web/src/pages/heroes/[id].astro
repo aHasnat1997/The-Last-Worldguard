@@ -1,0 +1,157 @@
+---
+import { HERO_HISTORIES, HERO_IDS, HERO_PROFILES, HERO_SUMMARIES, PLANET_STORIES, type HeroId } from "@The-Last-Worldguard/characters/lore";
+
+import Chapter from "@/components/chapter.astro";
+import Cue from "@/components/cue.astro";
+import Powers from "@/components/powers.astro";
+import Page from "@/layouts/page.astro";
+import { HERO_LAYOUTS } from "@/lib/hero-layouts";
+import { getCard, getGround, getHeroPictures } from "@/lib/pictures";
+import { getCloseUps, getGlobeArt, getHeroArt, getPlaceArt, getWinArt } from "@/lib/scenes";
+import { describePath } from "@/lib/schema";
+import { GAME_NAME, GAME_URL } from "@/lib/site";
+
+/** One page for each hero. */
+export function getStaticPaths() {
+  return HERO_IDS.map((id) => ({ params: { id }, props: { heroId: id } }));
+}
+
+interface Props {
+  heroId: HeroId;
+}
+
+const { heroId } = Astro.props;
+const site = Astro.site ?? Astro.url;
+const hero = HERO_SUMMARIES[heroId];
+const profile = HERO_PROFILES[heroId];
+const [first, second, third] = HERO_HISTORIES[heroId];
+if (!first || !second || !third) throw new Error(`The story of ${heroId} needs three chapters.`);
+
+const { figure } = getHeroPictures(heroId);
+const figureText = `${hero.name}, ${hero.title}, guardian of ${hero.planet}`;
+const portrait = {
+  kind: "portrait",
+  hero: await getHeroArt(heroId),
+  place: await getPlaceArt(hero.planet),
+  closeUps: getCloseUps(heroId),
+} as const;
+const { staging, texts } = HERO_LAYOUTS[heroId];
+const lastPlace = texts.at(-1)?.at ?? "left";
+const triumph = { kind: "hero", hero: await getWinArt(heroId), place: portrait.place, staging } as const;
+const planet = { kind: "birth", globe: getGlobeArt(heroId), hero: null } as const;
+
+const index = HERO_IDS.indexOf(heroId);
+const next = HERO_IDS[(index + 1) % HERO_IDS.length] ?? heroId;
+const previous = HERO_IDS[(index + HERO_IDS.length - 1) % HERO_IDS.length] ?? heroId;
+---
+
+<Page
+  title={`${hero.name}, ${hero.title} – ${GAME_NAME}`}
+  description={`${hero.name} is the guardian of ${hero.planet} and fights with ${hero.element.toLowerCase()} in the free browser game ${GAME_NAME}. Read the whole story and all four powers.`}
+  card={getCard(heroId)}
+  cardText={figureText}
+  heroId={heroId}
+  schemas={[
+    describePath(site, [
+      { name: "Home", path: "/" },
+      { name: "Heroes", path: "/heroes/" },
+      { name: hero.name, path: `/heroes/${heroId}/` },
+    ]),
+  ]}
+>
+  <Chapter id="story" scene={portrait} length={6} land={0} ground={getGround(hero.planet)} figure={figure} figureText={figureText}>
+    <Cue from={0} to={0.24}>
+      <p class="kicker">{hero.planet} · {hero.element}</p>
+      <h1>
+        <span class="heading is-huge">{hero.name}</span>
+        <span class="lead">{hero.title}</span>
+      </h1>
+      <p>{profile.story}</p>
+    </Cue>
+    <Cue from={0.34} to={0.59}>
+      <h2 class="heading">{first.title}</h2>
+      <p>{first.text}</p>
+    </Cue>
+    <Cue from={0.65} to={0.9}>
+      <h2 class="heading">{second.title}</h2>
+      <p>{second.text}</p>
+    </Cue>
+  </Chapter>
+
+  <Chapter id="planet" scene={planet} length={3.6}>
+    <Cue from={0.02} to={0.46}>
+      <p class="kicker">The planet</p>
+      <h2 class="heading">{hero.planet}</h2>
+      <p class="lead">{PLANET_STORIES[hero.planet]}</p>
+    </Cue>
+    <Cue from={0.54} to={1}>
+      <h2 class="heading">{third.title}</h2>
+      <p>{third.text}</p>
+    </Cue>
+  </Chapter>
+
+  <Powers heroId={heroId} />
+
+  <Chapter id="triumph" scene={triumph} length={3.2} ground={getGround(hero.planet)}>
+    <Cue from={0.1} to={1} at={lastPlace === "split" ? "bottom" : lastPlace} isHigh={staging.isTextAbove}>
+      <p class="heading quote">“{hero.quote}”</p>
+    </Cue>
+  </Chapter>
+
+  <section class="plain facts" aria-labelledby="facts">
+    <h2 id="facts" class="heading">How {hero.name} fights</h2>
+    <dl>
+      {
+        profile.traits.map(({ label, value }) => (
+          <div>
+            <dt class="kicker">{label}</dt>
+            <dd>{value}</dd>
+          </div>
+        ))
+      }
+    </dl>
+    <p><a class="action" href={`${GAME_URL}/`}>Play as {hero.name}</a></p>
+    <nav aria-label="More heroes">
+      <a class="action is-quiet" href={`/heroes/${previous}/`}>← {HERO_SUMMARIES[previous].name}</a>
+      <a class="action is-quiet" href="/heroes/">All heroes</a>
+      <a class="action is-quiet" href={`/heroes/${next}/`}>{HERO_SUMMARIES[next].name} →</a>
+    </nav>
+  </section>
+</Page>
+
+<style>
+  h1 span {
+    display: block;
+  }
+
+  h1 .lead {
+    margin-top: 0.6rem;
+  }
+
+  .facts {
+    padding-top: 0;
+  }
+
+  dl {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr));
+    gap: 1.5rem 2.5rem;
+    margin-block: 2.5rem;
+  }
+
+  dd {
+    font-size: var(--size-lead);
+    line-height: 1.2;
+  }
+
+  .quote {
+    color: var(--color-accent-glow);
+  }
+
+  nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem 1.5rem;
+    margin-top: 4rem;
+  }
+</style>

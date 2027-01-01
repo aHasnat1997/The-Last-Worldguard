@@ -1,0 +1,136 @@
+---
+import { Image } from "astro:assets";
+
+import logo from "@/assets/brand/logo.png";
+import { GAME_NAME, GAME_URL, NAV_LINKS } from "@/lib/site";
+
+import SoundSwitch from "./sound-switch.astro";
+
+interface Props {
+  /** The chapter with this id has no bar. Without it, the bar is always there. */
+  after?: string;
+}
+
+const { after } = Astro.props;
+const path = Astro.url.pathname;
+---
+
+<header class="bar" data-after={after}>
+  <a class="home" href="/" aria-label={`${GAME_NAME}, start page`}>
+    <Image src={logo} alt="logo" width={120} loading="eager" />
+  </a>
+  <nav aria-label="Main">
+    {
+      NAV_LINKS.map((link) => (
+        <a href={link.path} aria-current={path.startsWith(link.path) ? "page" : undefined}>
+          {link.label}
+        </a>
+      ))
+    }
+  </nav>
+  <SoundSwitch />
+  <a class="action play" href={`${GAME_URL}/`}>Play free</a>
+</header>
+
+<script>
+  import { watchBar } from "@/cinema/late-bar";
+
+  const bar = document.querySelector<HTMLElement>(".bar[data-after]");
+  if (bar) watchBar(bar);
+</script>
+
+<style>
+  .bar {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    gap: clamp(0.5rem, 2vw, 2rem);
+    height: var(--bar);
+    padding-inline: var(--edge);
+    background: linear-gradient(rgb(13 11 10 / 0.88), rgb(13 11 10 / 0.5) 65%, transparent) top / 100% var(--bar) no-repeat;
+  }
+
+  /* `late-bar.ts` lights it. Without scripts nobody could, so then it is always there. */
+  @media (scripting: enabled) {
+    .bar[data-after] {
+      visibility: hidden;
+      opacity: 0;
+      transition:
+        opacity 300ms ease-out,
+        visibility 300ms;
+    }
+
+    .bar[data-after].is-lit,
+    .bar[data-after].is-burning {
+      visibility: visible;
+      opacity: 1;
+    }
+
+    /* Only what the fire has passed can be seen. A mask cuts off what hangs out of its box,
+     * as the logo does, so the box reaches further down for as long as it burns. */
+    .bar[data-after].is-burning {
+      height: calc(var(--bar) + 7rem);
+      padding-bottom: 7rem;
+      mask-image: linear-gradient(to right, #000 calc(var(--front) - 3rem), transparent var(--front));
+      transition: none;
+    }
+  }
+
+  .home {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    margin-right: auto;
+  }
+
+  .home img {
+    width: clamp(6.2rem, 14vw, 9.5rem);
+    height: auto;
+    margin-top: 5rem;
+  }
+
+  nav {
+    display: flex;
+    gap: clamp(0.75rem, 2vw, 2rem);
+  }
+
+  nav a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    font-size: clamp(1.05rem, 0.95rem + 0.5vw, 1.4rem);
+    font-weight: 800;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  nav a:hover,
+  nav a[aria-current] {
+    color: var(--color-brass-light);
+  }
+
+  .play {
+    min-height: 2.75rem;
+    padding: 0.25rem 1.3rem;
+    font-size: clamp(1.05rem, 0.95rem + 0.5vw, 1.4rem);
+    white-space: nowrap;
+  }
+
+  /* On a phone held sideways the logo would cover the texts, so there it stays inside the bar. */
+  @media (max-height: 30rem) {
+    .home img {
+      width: auto;
+      height: calc(var(--bar) - 0.5rem);
+      margin-top: 0;
+    }
+  }
+
+  /* The links are in the footer as well. */
+  @media (max-width: 40rem) {
+    nav a:last-child {
+      display: none;
+    }
+  }
+</style>

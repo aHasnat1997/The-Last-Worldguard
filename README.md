@@ -6,6 +6,7 @@ Bun + Nx monorepo for a browser game and its Go server. Originally created with 
 
 - `apps/game`: React + Vite frontend (Tailwind, Base UI, Zustand), with Phaser installed
 - `apps/admin`: dashboard for admins (React, Vite, shadcn/ui, TanStack Query, Recharts)
+- `apps/web`: website with the story and the heroes (Astro, three.js)
 - `apps/server`: Go server (Gin, GORM, gorilla/websocket, JWT)
 - `packages/env`: typed environment variables
 - `packages/characters`: the heroes, their drawings and effects
@@ -31,13 +32,13 @@ In `apps/server/.env`, set `JWT_SECRET` to a random value (`openssl rand -hex 32
 bun run dev
 ```
 
-This starts the game on `http://localhost:5173`, the dashboard on `http://localhost:5174` and the server on `http://localhost:8080`. If one stops, the others are stopped too. Use `bun run dev:game`, `bun run dev:admin` or `bun run dev:server` to run one.
+This starts the game on `http://localhost:5173`, the dashboard on `http://localhost:5174`, the website on `http://localhost:5175` and the server on `http://localhost:8080`. If one stops, the others are stopped too. Use `bun run dev:game`, `bun run dev:admin`, `bun run dev:web` or `bun run dev:server` to run one.
 
 | Command | What it does |
 |---|---|
 | `bun run check-types` | Type check |
-| `bun run lint` | Lint the game and the dashboard |
-| `bun run build` | Build the game and the dashboard |
+| `bun run lint` | Lint the game, the dashboard and the website |
+| `bun run build` | Build the game, the dashboard and the website |
 | `bun run test` | Frontend tests |
 | `bun run test:server` | `go mod tidy` and `go test ./...` |
 
@@ -61,6 +62,41 @@ This needs [cloudflared](https://developers.cloudflare.com/cloudflare-one/networ
 **The first admin.** When the server starts and there is no admin, it creates `admin@worldguard.com` with the same text as its password. Everybody can read that here, so the dashboard opens only after the password has been changed. Sign in right after the first deployment, or set `ADMIN_EMAIL` and `ADMIN_PASSWORD` on the server before it. When there is an admin, nothing is created.
 
 **PostHog.** In the settings of the dashboard, enter the region, the project API key (`phc_...`), the project ID and a personal API key (`phx_...`) that only has the permission "Query Read". The server tries them before it saves them. The personal key is stored encrypted with a key made from `JWT_SECRET`, so type it again after changing that secret. The game then counts pages and battles. It sends the number of the account, never a name or email, uses no cookies, and respects "Do Not Track". Depending on where your players live, you may need their consent and a privacy notice.
+
+## Website
+
+`apps/web` tells the story of the game while the reader scrolls, and sends players to it. It is made of plain files, so it needs no server and no database. To change a text, look here:
+
+- the story on the start page: `apps/web/src/pages/index.astro`
+- names, stories and histories of the heroes: `packages/characters/src/lore` (the game uses them too)
+- controls and questions: `apps/web/src/lib/guide.ts`
+
+After changing a hero, a planet or a battleground, make the pictures of the website again (Python with numpy and Pillow):
+
+```sh
+python3 apps/web/scripts/make-heroes.py
+python3 apps/web/scripts/make-globes.py
+python3 apps/web/scripts/make-cards.py
+```
+
+**On Cloudflare Pages.** The website can run there instead of in Dokploy. Then leave `DOKPLOY_WEB_ID` empty. Settings of the Pages project:
+
+| Setting | Value |
+| --- | --- |
+| Production branch | `main` |
+| Framework preset | None |
+| Build command | `bun install && bun run --filter web build` |
+| Build output directory | `apps/web/dist` |
+| Root directory | empty |
+| `SITE_URL` | address of the website, without "/" at the end |
+| `GAME_URL` | address of the game, without "/" at the end |
+| `SKIP_DEPENDENCY_INSTALL` | `true` (Cloudflare would use npm, which cannot read this workspace) |
+| `BUN_VERSION` | `1.4.4` |
+| `NODE_VERSION` | `26.10.0` (Astro needs 22.23.4 or newer) |
+
+Here the addresses are written while building, so a new one needs a new deployment. The security headers are in `apps/web/public/_headers`; `nginx.conf` has the same for Docker, so change both.
+
+**Being found.** Every page has a title, a description, a picture for shared links and data for search engines, and there is a `sitemap-index.xml`. After the first deployment, add the domain in [Google Search Console](https://search.google.com/search-console) and [Bing Webmaster Tools](https://www.bing.com/webmasters) and hand in the address of the sitemap there.
 
 ## Server
 
@@ -99,10 +135,10 @@ The game is served on `http://localhost:3001` and the dashboard on `http://local
 
 Merging into `main` deploys the game, in two workflows in `.github/workflows`:
 
-1. `ci.yml` runs the checks and tests, builds one image each for the game, the dashboard and the server, and puts them on GitHub's registry (`ghcr.io`). For a pull request it only checks.
+1. `ci.yml` runs the checks and tests, builds one image each for the game, the dashboard, the website and the server, and puts them on GitHub's registry (`ghcr.io`). For a pull request it only checks.
 2. `cd.yml` starts when CI has succeeded on `main`, and asks Dokploy to deploy the images. When a test fails, nothing is deployed. Run it by hand from the Actions tab to deploy again without building.
 
-Dokploy has four services in one project. The game and the dashboard each get a domain: their nginx passes requests on to the server. `/api/admin/` cannot be reached through the domain of the game. The images hold no settings; everything comes from the Environment tab of each service.
+Dokploy has five services in one project. The game and the dashboard each get a domain: their nginx passes requests on to the server. `/api/admin/` cannot be reached through the domain of the game. The images hold no settings; everything comes from the Environment tab of each service.
 
 | Service | Kind | Image | Domain |
 |---|---|---|---|
@@ -110,6 +146,7 @@ Dokploy has four services in one project. The game and the dashboard each get a 
 | server | Application | `ghcr.io/<owner>/worldguard-server:latest` | none |
 | game | Application | `ghcr.io/<owner>/worldguard-game:latest` | `play.example.com`, port 3000, HTTPS |
 | admin | Application | `ghcr.io/<owner>/worldguard-admin:latest` | `admin.example.com`, port 3000, HTTPS |
+| web | Application | `ghcr.io/<owner>/worldguard-web:latest` | `example.com`, port 3000, HTTPS |
 
 Environment of the server:
 
@@ -133,11 +170,18 @@ Environment of the game, and the same for the dashboard:
 SERVER_URL=http://<app name of the server>:8080
 ```
 
+Environment of the website, both without "/" at the end. It does not start without them:
+
+```sh
+SITE_URL=https://example.com
+GAME_URL=https://play.example.com
+```
+
 Secrets of the repository on GitHub (Settings, Secrets and variables, Actions):
 
 - `DOKPLOY_URL`: the address of the panel, such as `https://panel.example.com`
 - `DOKPLOY_API_KEY`: from the profile in Dokploy
-- `DOKPLOY_SERVER_ID`, `DOKPLOY_GAME_ID` and `DOKPLOY_ADMIN_ID`: the ID of each application. Open it in the panel: it is the part of the address after `?service=`. Without the last one, the dashboard is not deployed.
+- `DOKPLOY_SERVER_ID`, `DOKPLOY_GAME_ID`, `DOKPLOY_ADMIN_ID` and `DOKPLOY_WEB_ID`: the ID of each application. Open it in the panel: it is the part of the address after `?service=`. Without one of the last two, the dashboard or the website is not deployed.
 
 Good to know:
 

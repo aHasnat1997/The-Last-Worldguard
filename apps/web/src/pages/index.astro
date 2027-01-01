@@ -1,0 +1,228 @@
+---
+import { HERO_IDS, HERO_SUMMARIES } from "@The-Last-Worldguard/characters/lore";
+import { getImage, Image } from "astro:assets";
+
+import logo from "@/assets/brand/logo.png";
+import Chapter from "@/components/chapter.astro";
+import Cue from "@/components/cue.astro";
+import HeroChapter from "@/components/hero-chapter.astro";
+import Questions from "@/components/questions.astro";
+import Rail from "@/components/rail.astro";
+import Page from "@/layouts/page.astro";
+import { QUESTIONS } from "@/lib/guide";
+import { getCard, getGround, getHeroPictures } from "@/lib/pictures";
+import { getGlobeArt, getHeroArt, getPlaceArt, getSheetArt } from "@/lib/scenes";
+import { describeGame, describeQuestions, describeSite } from "@/lib/schema";
+import { GAME_DESCRIPTION, GAME_NAME, GAME_URL } from "@/lib/site";
+
+const site = Astro.site ?? Astro.url;
+const card = getCard("game");
+const globes = HERO_IDS.map(getGlobeArt);
+const logoPicture = (width: number) => getImage({ src: logo, width, format: "webp" }).then(({ src }) => src);
+const opening = { kind: "opening", logo: { picture: await logoPicture(1128), small: await logoPicture(750) }, globes } as const;
+const birth = { kind: "birth", globe: getGlobeArt("orun"), hero: await getHeroArt("orun") } as const;
+const fight = {
+  kind: "fight",
+  place: await getPlaceArt("Kharun"),
+  left: getSheetArt("himani"),
+  right: getSheetArt("kankal"),
+} as const;
+const dawn = {
+  kind: "dawn",
+  globe: getGlobeArt("orun"),
+  heroes: await Promise.all((["gorath", "kallista", "himani"] as const).map(getHeroArt)),
+} as const;
+const stops = [
+  { id: "start", label: "Start" },
+  { id: "galaxy", label: "The galaxy" },
+  { id: "birth", label: "The birth" },
+  { id: "fading", label: "The Fading" },
+  { id: "law", label: "The law" },
+  ...HERO_IDS.map((id) => ({ id, label: HERO_SUMMARIES[id].name })),
+  { id: "you", label: "You" },
+];
+---
+
+<Page
+  title={`${GAME_NAME} – Free Fighting Game in Your Browser`}
+  description={GAME_DESCRIPTION}
+  card={card}
+  barAfter="start"
+  cardText="Raktima, Orun, Aurelia, Kankal and Timir in front of a dark sky"
+  schemas={[describeSite(site), describeGame(site, new URL(card.src, site).href), describeQuestions(QUESTIONS)]}
+>
+  <Chapter id="start" scene={opening} length={2.6} land={0} ground={getGround("Umbra")}>
+    <Cue from={0} to={0.36} at="center" isNearing>
+      <h1>
+        <Image class="logo" data-emblem src={logo} alt={GAME_NAME} widths={[400, 750, 1128]} sizes="(max-aspect-ratio: 1/1) 100vw, 100vh" loading="eager" fetchpriority="high" />
+        <!-- <span class="claim">A free fighting game in your browser</span> -->
+      </h1>
+      <p class="buttons is-centered">
+        <a class="action" href={`${GAME_URL}/`}>Play free</a>
+        <a class="action is-quiet" href="#galaxy">The story</a>
+      </p>
+    </Cue>
+    <Cue from={0.42} to={0.86} at="center">
+      <p class="heading">One planet. <br />One avatar. <br />No one else is coming.</p>
+    </Cue>
+  </Chapter>
+
+  <Chapter id="galaxy" scene={{ kind: "galaxy", globes, isFading: false }} length={4.2} ground={getGround("Noctis")}>
+    <Cue from={0.02} to={0.34}>
+      <p class="kicker">The galaxy</p>
+      <h2 class="heading">There is a galaxy crowded with planets</h2>
+      <p class="lead">No two are alike. Each has its own people, its own sky, and its own troubles.</p>
+    </Cue>
+    <Cue from={0.42} to={0.72} at="right">
+      <p class="lead">For a long time the planets left each other alone.</p>
+      <p>There was enough food, enough medicine, and enough coin for everyone.</p>
+    </Cue>
+    <Cue from={0.78} to={1}>
+      <p class="lead">And whenever a planet was born, somebody was born with it.</p>
+    </Cue>
+  </Chapter>
+
+  <Chapter id="birth" scene={birth} length={4} heroId="orun" ground={getGround("Verdara")} figure={getHeroPictures("orun").figure} figureText="Orun, the First Shaman, is born with the planet Verdara">
+    <Cue from={0.02} to={0.34}>
+      <p class="kicker">The birth of an avatar</p>
+      <h2 class="heading">Made from the same fire, ice or storm as the world itself</h2>
+      <p>The avatar is not a king and not a soldier. The avatar is the planet’s savior.</p>
+    </Cue>
+    <Cue from={0.4} to={0.68}>
+      <p class="lead">When the people are hungry, the avatar finds food. When they are sick, the avatar finds a cure. When an enemy comes, the avatar stands in front.</p>
+    </Cue>
+    <Cue from={0.73} to={1}>
+      <p class="lead">The people call their avatar</p>
+      <p class="heading">the Worldguard</p>
+      <p>A planet gets only one. The first Worldguard is also the last.</p>
+    </Cue>
+  </Chapter>
+
+  <Chapter id="fading" scene={{ kind: "galaxy", globes, isFading: true }} length={4} ground={getGround("Umbra")}>
+    <Cue from={0.02} to={0.34} at="right">
+      <p class="kicker">The Fading</p>
+      <h2 class="heading">Then the resources began to run out</h2>
+      <p>Fields gave less food each season. Medicine ran low. Cities stopped growing.</p>
+    </Cue>
+    <Cue from={0.4} to={0.68}>
+      <p class="lead">It happened on every planet at once, and nobody could stop it.</p>
+    </Cue>
+    <Cue from={0.74} to={1} at="center">
+      <p class="lead">No planet had enough to save itself. But every planet could see its neighbors, and every neighbor still had something left.</p>
+    </Cue>
+  </Chapter>
+
+  <Chapter id="law" scene={fight} length={6.5} land={0.05} heroId="kankal" ground={getGround("Kharun")} figure={getHeroPictures("kankal").figure} figureText="Kankal, King of the Buried Sun, fights for Kharun">
+    <Cue from={0.01} to={0.23} at="top">
+      <p class="kicker">The one law</p>
+      <h2 class="heading">Planets do not go to war. Avatars do.</h2>
+    </Cue>
+    <Cue from={0.27} to={0.47} at="top">
+      <p class="lead">Both planets put some of their own resources forward as the stake. Then their avatars meet, one against one.</p>
+    </Cue>
+    <Cue from={0.5} to={0.72} at="top">
+      <p class="lead">The first round is fought on the challenger’s ground, the second on the opponent’s.</p>
+    </Cue>
+    <Cue from={0.76} to={1} at="top">
+      <p class="heading">The winner carries the whole stake home</p>
+      <p>The rest of the loser’s planet is never touched. Their avatar lives to fight again.</p>
+    </Cue>
+  </Chapter>
+
+  <section class="heroes" aria-labelledby="ten">
+    <h2 id="ten" class="sr-only">Ten heroes, ten planets</h2>
+    {HERO_IDS.map((id) => <HeroChapter heroId={id} />)}
+  </section>
+
+  <Chapter id="you" scene={dawn} length={4.2} heroId="kankal" land={0.1} ground={getGround("Celestia")}>
+    <Cue from={0.02} to={0.34}>
+      <p class="kicker">You</p>
+      <h2 class="heading">Tonight a new planet opens its eyes</h2>
+      <p>Its people are few, its stores are almost empty, and its battleground is bare stone.</p>
+    </Cue>
+    <Cue from={0.4} to={0.68}>
+      <p class="lead">Beside it, an avatar wakes for the first time. That avatar is you. Name your world. Choose your hero. Learn your power.</p>
+    </Cue>
+    <Cue from={0.74} to={1}>
+      <p class="heading">You are the first. You are also the last.</p>
+      <p class="buttons">
+        <a class="action" href={`${GAME_URL}/`}>Play free</a>
+        <a class="action is-quiet" href="/how-to-play/">How to play</a>
+      </p>
+    </Cue>
+  </Chapter>
+
+  <section class="plain" aria-labelledby="modes">
+    <h2 id="modes" class="heading">Fight alone or against a friend</h2>
+    <div class="modes">
+      <div>
+        <h3 class="lead">Battle</h3>
+        <p class="muted">Choose any planet and fight its guardian. Win food, medicine and coin, and keep your people alive.</p>
+      </div>
+      <div>
+        <h3 class="lead">Multiplayer</h3>
+        <p class="muted">Challenge a friend by email and meet in the same fight, each on your own device.</p>
+      </div>
+      <div>
+        <h3 class="lead">Nothing to install</h3>
+        <p class="muted">It runs in the browser of a computer, tablet or phone, with a keyboard or with your thumbs.</p>
+      </div>
+    </div>
+  </section>
+
+  <Questions />
+  <Rail stops={stops} />
+</Page>
+
+<style>
+  /* Without the stage, the logo stands in the middle as well. */
+  :global(html:not(.cinema)) :global(.cue[data-nearing]) {
+    max-width: none;
+  }
+
+  .logo {
+    width: min(100vw, 100svh);
+    height: auto;
+    margin-inline: auto;
+    /* The reader flies into the planet of the logo: slowly at first, and then very fast. */
+    transform-origin: 50% 38%;
+    transform: scale(calc(1 + 7 * var(--near, 0) * var(--near, 0) * var(--near, 0)));
+  }
+
+  .claim,
+  .is-centered {
+    opacity: calc(1 - 2.5 * var(--near, 0));
+    text-align: center;
+  }
+
+  .claim {
+    display: block;
+    margin-top: 0.75rem;
+    font-size: var(--size-lead);
+    font-weight: 800;
+    line-height: 1.15;
+  }
+
+  .buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem 1.5rem;
+  }
+
+  .is-centered {
+    justify-content: center;
+  }
+
+  .modes {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr));
+    gap: 2rem clamp(1.5rem, 4vw, 4rem);
+    margin-top: 2.5rem;
+  }
+
+  .modes h3 {
+    margin-bottom: 0.4rem;
+    color: var(--color-brass-light);
+    font-weight: 800;
+  }
+</style>
