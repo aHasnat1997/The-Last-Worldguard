@@ -54,3 +54,6 @@ temp/
 
 # Python
 __pycache__/
+
+# Astro
+.astro/

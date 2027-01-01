@@ -1,0 +1,126 @@
+---
+import { HERO_IDS, HERO_SUMMARIES } from "@The-Last-Worldguard/characters/lore";
+import { Image } from "astro:assets";
+
+import { getGround, getHeroPictures } from "@/lib/pictures";
+
+interface Props {
+  /** The level of the names as headings. */
+  level?: "h2" | "h3";
+}
+
+const { level: Name = "h3" } = Astro.props;
+---
+
+<ul class="roster">
+  {
+    HERO_IDS.map((id) => {
+      const hero = HERO_SUMMARIES[id];
+      return (
+        <li data-hero={id}>
+          <a href={`/heroes/${id}/`}>
+            <Image class="ground" src={getGround(hero.planet)} alt="" widths={[480, 800]} sizes="(max-width: 40rem) 90vw, 20rem" />
+            <Image
+              class="figure"
+              src={getHeroPictures(id).figure}
+              alt={`${hero.name}, ${hero.title}`}
+              widths={[400, 700]}
+              sizes="(max-width: 40rem) 90vw, 22rem"
+            />
+            <span class="text">
+              <Name class="name">{hero.name}</Name>
+              <span>{hero.title}</span>
+              <span class="kicker">
+                {hero.planet} · {hero.element}
+              </span>
+            </span>
+          </a>
+        </li>
+      );
+    })
+  }
+</ul>
+
+<style>
+  .roster {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(15rem, 100%), 1fr));
+    gap: clamp(1rem, 2vw, 1.75rem);
+  }
+
+  li {
+    perspective: 60rem;
+  }
+
+  a {
+    position: relative;
+    display: block;
+    height: 27rem;
+    overflow: hidden;
+    background: var(--color-panel);
+    transform-style: preserve-3d;
+    transition: transform 420ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .ground {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0.5;
+    transition:
+      opacity 420ms ease-out,
+      transform 600ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .figure {
+    position: absolute;
+    top: 1rem;
+    left: 50%;
+    width: auto;
+    max-width: none;
+    height: 24rem;
+    translate: -50% 0;
+    transition: transform 600ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .text {
+    position: absolute;
+    inset: auto 0 0;
+    display: flex;
+    flex-direction: column;
+    padding: 5rem 1.25rem 1rem;
+    background: linear-gradient(transparent, rgb(13 11 10 / 0.9) 55%);
+    line-height: 1.2;
+  }
+
+  .name {
+    font-family: var(--font-display);
+    font-size: 1.7rem;
+    font-style: normal;
+    line-height: 1.1;
+    text-transform: uppercase;
+    transform: skewX(-8deg);
+    transform-origin: left bottom;
+  }
+
+  .text .kicker {
+    margin-top: 0.4rem;
+    letter-spacing: 0.08em;
+  }
+
+  a:hover,
+  a:focus-visible {
+    transform: rotateX(4deg) rotateY(-7deg);
+  }
+
+  a:hover .ground {
+    opacity: 0.85;
+    transform: scale(1.1);
+  }
+
+  a:hover .figure {
+    transform: scale(1.07) translateY(-0.5rem);
+  }
+</style>

@@ -1,0 +1,160 @@
+@import "@fontsource/barlow-condensed/latin-300-italic.css";
+@import "@fontsource/barlow-condensed/latin-500-italic.css";
+@import "@fontsource/barlow-condensed/latin-800-italic.css";
+@import "@fontsource/barlow-condensed/latin-600.css";
+@import "@fontsource/bowlby-one/latin-400.css";
+@import "lenis/dist/lenis.css";
+@import "tailwindcss";
+/* The colors and letters of the game. "static" keeps those that only the
+ * styles inside of components use. */
+@import "../../../game/src/styles/tokens.css" theme(static);
+@import "./cinema.css";
+
+/* Sizes of this website. It is read, not played, so text is set for reading. */
+:root {
+  --size-small: clamp(1rem, 0.95rem + 0.25vw, 1.15rem);
+  --size-text: clamp(1.2rem, 1.1rem + 0.5vw, 1.55rem);
+  --size-lead: clamp(1.45rem, 1.2rem + 1.2vw, 2.3rem);
+  --size-heading: clamp(2.1rem, 1.5rem + 2.8vw, 4.2rem);
+  --size-huge: clamp(2.9rem, 1.6rem + 6.2vw, 7.5rem);
+  --edge: clamp(1.25rem, 5vw, 6rem);
+  --bar: 4.25rem;
+  --column: 34rem;
+}
+
+@layer base {
+  html {
+    background: var(--color-ink);
+    color: var(--color-white);
+    color-scheme: dark;
+    scroll-padding-top: var(--bar);
+    /* No scroll bar, because it cuts into the scenes. Wheel, touch and keys scroll as always. */
+    scrollbar-width: none;
+  }
+
+  /* Safari before version 18.2 */
+  html::-webkit-scrollbar {
+    display: none;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    font-size: var(--size-text);
+    font-style: italic;
+    font-weight: 500;
+    line-height: 1.42;
+    overflow-x: clip;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  a,
+  button {
+    touch-action: manipulation;
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-white);
+    outline-offset: 4px;
+  }
+}
+
+@layer components {
+  .heading {
+    font-family: var(--font-display);
+    font-size: var(--size-heading);
+    font-style: normal;
+    line-height: 1;
+    text-transform: uppercase;
+    transform: skewX(-8deg);
+    transform-origin: left bottom;
+    text-wrap: balance;
+  }
+
+  .heading.is-huge {
+    font-size: var(--size-huge);
+    line-height: 0.92;
+  }
+
+  .kicker {
+    color: var(--color-accent-glow);
+    font-size: var(--size-small);
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  .lead {
+    font-size: var(--size-lead);
+    font-weight: 300;
+    line-height: 1.25;
+    text-wrap: pretty;
+  }
+
+  .muted {
+    color: var(--color-muted);
+  }
+
+  .action {
+    --surface: var(--color-accent);
+    position: relative;
+    isolation: isolate;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 3.4rem;
+    padding: 0.5rem 2.2rem;
+    font-size: clamp(1.35rem, 1.1rem + 0.8vw, 1.9rem);
+    font-weight: 800;
+    line-height: 1;
+    text-transform: uppercase;
+  }
+
+  .action::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    transform: skewX(-10deg);
+    background: var(--surface);
+    transition:
+      background-color 180ms ease-out,
+      transform 180ms ease-out;
+  }
+
+  .action:hover::before {
+    background: var(--hover, var(--color-accent-light));
+    transform: skewX(-10deg) scale(1.04);
+  }
+
+  .action.is-quiet {
+    --surface: color-mix(in srgb, var(--color-iron) 88%, transparent);
+    --hover: var(--color-steel);
+  }
+
+  /* A part of the page without a scene behind it. */
+  .plain {
+    position: relative;
+    z-index: 1;
+    background: var(--color-ink);
+    padding: clamp(4rem, 10vw, 8rem) var(--edge);
+  }
+
+  .plain > * {
+    max-width: 78rem;
+    margin-inline: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

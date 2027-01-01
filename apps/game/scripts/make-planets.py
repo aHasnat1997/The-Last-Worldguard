@@ -75,6 +75,33 @@ def sample(piece, x, y):
     return piece[row.astype(int), column.astype(int)]
 
 
+def paint_surface(turned, counted, land, sea, share, glow, seed, turns=(1.7, 1.3)):
+    """Paints the skin of a planet at points of a ball.
+
+    counted: the points that count for the share of land. turns: how often the
+    pieces repeat on the way around. Even numbers leave no seam at the back.
+    """
+    around = np.arctan2(turned[..., 0], turned[..., 2]) / np.pi
+    up = np.arcsin(np.clip(turned[..., 1], -1, 1)) / np.pi
+
+    height = make_noise(turned, seed, 1.7)
+    middle = np.quantile(height[counted], 1 - share)
+    bend = make_noise(turned, seed + 1, 3) * 0.35
+    ground = sample(land, around * turns[0] + bend, up * 2.6 + bend)
+    water = sample(sea, around * turns[1] + bend, up * 1.8 + bend)
+    is_land = smooth(-0.004, 0.004, height - middle)[..., None]
+    surface = water * (1 - is_land) * 0.85 + ground * is_land * 1.12
+    # A coast of ink, like the outlines of the heroes, and light on the land behind it.
+    coast = np.exp(-(((height - middle) / 0.0045) ** 2))[..., None]
+    surface = surface * (1 - 0.75 * coast)
+    lit_coast = np.exp(-(((height - middle - 0.014) / 0.007) ** 2))[..., None]
+    surface = surface + glow * lit_coast * 0.22
+    # Thin clouds that follow the turning of the planet.
+    streams = make_noise(turned * [1, 3.2, 1], seed + 2, 2.1)
+    clouds = smooth(0.56, 0.68, streams)[..., None] * 0.35
+    return surface * (1 - clouds) + (glow * 0.5 + 0.5) * clouds
+
+
 def make_planet(name, land, sea, share, glow, seed):
     painting = Image.open(next(PACK.glob(f"*-{name}-*.webp"))).convert("RGB")
     cut = lambda box: np.asarray(painting.crop(box), float) / 255
@@ -97,25 +124,7 @@ def make_planet(name, land, sea, share, glow, seed):
         ],
         axis=-1,
     )
-    around = np.arctan2(turned[..., 0], turned[..., 2]) / np.pi
-    up = np.arcsin(np.clip(turned[..., 1], -1, 1)) / np.pi
-
-    height = make_noise(turned, seed, 1.7)
-    middle = np.quantile(height[far < 1], 1 - share)
-    bend = make_noise(turned, seed + 1, 3) * 0.35
-    ground = sample(cut(land), around * 1.7 + bend, up * 2.6 + bend)
-    water = sample(cut(sea), around * 1.3 + bend, up * 1.8 + bend)
-    is_land = smooth(-0.004, 0.004, height - middle)[..., None]
-    surface = water * (1 - is_land) * 0.85 + ground * is_land * 1.12
-    # A coast of ink, like the outlines of the heroes, and light on the land behind it.
-    coast = np.exp(-(((height - middle) / 0.0045) ** 2))[..., None]
-    surface = surface * (1 - 0.75 * coast)
-    lit_coast = np.exp(-(((height - middle - 0.014) / 0.007) ** 2))[..., None]
-    surface = surface + glow * lit_coast * 0.22
-    # Thin clouds that follow the turning of the planet.
-    streams = make_noise(turned * [1, 3.2, 1], seed + 2, 2.1)
-    clouds = smooth(0.56, 0.68, streams)[..., None] * 0.35
-    surface = surface * (1 - clouds) + (glow * 0.5 + 0.5) * clouds
+    surface = paint_surface(turned, far < 1, cut(land), cut(sea), share, glow, seed)
 
     lamp = np.clip((ball * LIGHT).sum(-1), -1, 1)
     # Two soft steps instead of an even fall, like the painted shadows.

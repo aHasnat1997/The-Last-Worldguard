@@ -1,0 +1,62 @@
+---
+import theme from "../../../game/src/assets/music/theme.mp3?url";
+---
+
+<button class="sound" type="button" aria-pressed="false" aria-label="Music" data-song={theme} hidden>
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <path class="horn" d="M4 9v6h4l5 4V5L8 9z"></path>
+    <path class="wave" d="M16 8.5a5 5 0 0 1 0 7M18.6 6a8.5 8.5 0 0 1 0 12"></path>
+    <path class="cross" d="m16 9.5 5 5m0-5-5 5"></path>
+  </svg>
+</button>
+
+<script>
+  const VOLUME = 0.45;
+  const button = document.querySelector<HTMLButtonElement>(".sound");
+
+  // The song is loaded with the first press and not before: most visitors never hear it.
+  let song: HTMLAudioElement | null = null;
+
+  button?.addEventListener("click", () => {
+    song ??= Object.assign(new Audio(button.dataset.song), { loop: true, volume: VOLUME });
+    const isOn = song.paused;
+    button.setAttribute("aria-pressed", String(isOn));
+    if (!isOn) {
+      song.pause();
+      return;
+    }
+    song.play().catch(() => button.setAttribute("aria-pressed", "false"));
+  });
+  button?.removeAttribute("hidden");
+</script>
+
+<style>
+  .sound {
+    width: 44px;
+    height: 44px;
+    padding: 10px;
+  }
+
+  .sound:hover {
+    color: var(--color-brass-light);
+  }
+
+  svg {
+    width: 100%;
+    height: 100%;
+    fill: none;
+    stroke: currentcolor;
+    stroke-width: 2;
+    stroke-linecap: round;
+  }
+
+  .horn {
+    fill: currentcolor;
+    stroke: none;
+  }
+
+  [aria-pressed="false"] .wave,
+  [aria-pressed="true"] .cross {
+    display: none;
+  }
+</style>

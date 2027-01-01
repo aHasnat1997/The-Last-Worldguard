@@ -1,0 +1,48 @@
+---
+import { HERO_SUMMARIES, type HeroId } from "@The-Last-Worldguard/characters/lore";
+
+import { HERO_LAYOUTS } from "@/lib/hero-layouts";
+import { getGround, getHeroPictures } from "@/lib/pictures";
+import { getPlaceArt, getWinArt } from "@/lib/scenes";
+
+import Chapter from "./chapter.astro";
+import Cue from "./cue.astro";
+import HeroText from "./hero-text.astro";
+
+interface Props {
+  /** Whom it shows. */
+  heroId: HeroId;
+}
+
+const { heroId } = Astro.props;
+const hero = HERO_SUMMARIES[heroId];
+const { staging, texts } = HERO_LAYOUTS[heroId];
+const scene = { kind: "hero", hero: await getWinArt(heroId), place: await getPlaceArt(hero.planet), staging } as const;
+---
+
+<Chapter
+  id={heroId}
+  scene={scene}
+  length={3.8}
+  land={0.2}
+  heroId={heroId}
+  ground={getGround(hero.planet)}
+  figure={getHeroPictures(heroId).figure}
+  figureText={`${hero.name}, ${hero.title}, guardian of ${hero.planet}`}
+>
+  {
+    texts.map(({ from, to, at, indent, columns }) => (
+      <Cue from={from} to={to} at={at} indent={indent} isHigh={staging.isTextAbove}>
+        {columns.length === 1 ? (
+          <HeroText heroId={heroId} pieces={columns[0] ?? []} />
+        ) : (
+          columns.map((pieces) => (
+            <div class="column">
+              <HeroText heroId={heroId} pieces={pieces} />
+            </div>
+          ))
+        )}
+      </Cue>
+    ))
+  }
+</Chapter>

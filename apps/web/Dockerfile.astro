@@ -1,0 +1,19 @@
+FROM oven/bun:1 AS base
+WORKDIR /app
+
+FROM base AS builder
+COPY . .
+RUN if [ -f bun.lock ]; then bun install --frozen-lockfile; else bun install; fi
+# The addresses are not known yet. docker-entry.sh replaces these.
+ENV SITE_URL=https://website.invalid GAME_URL=https://game.invalid
+RUN bun run --filter web build
+
+FROM nginx:alpine AS runner
+COPY --from=builder /app/apps/web/dist /usr/share/nginx/html
+COPY apps/web/nginx.conf /etc/nginx/conf.d/default.conf
+# nginx runs everything in this folder before it starts.
+COPY --chmod=755 apps/web/docker-entry.sh /docker-entrypoint.d/10-addresses.sh
+EXPOSE 3000
+HEALTHCHECK --interval=10s --timeout=5s --start-period=10s \
+  CMD wget -q -O /dev/null http://127.0.0.1:3000/ || exit 1
+CMD ["nginx", "-g", "daemon off;"]

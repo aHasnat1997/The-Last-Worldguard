@@ -1,0 +1,294 @@
+/* Parts of a page with a 3D scene behind them. `boot.js` sets "cinema" on the
+ * page when the device can show it. Without it, every chapter is a plain part
+ * of the page with a still picture, and all its texts below each other. */
+
+.stage {
+  display: none;
+}
+
+.chapter {
+  position: relative;
+  z-index: 1;
+}
+
+.chapter .still {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+}
+
+.chapter .still > .ground {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.45;
+}
+
+.chapter .still > .figure {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: auto;
+  height: min(92%, 56rem);
+  max-width: none;
+}
+
+.chapter .frame {
+  display: flex;
+  flex-direction: column;
+  gap: 3rem;
+  justify-content: center;
+  min-height: 100svh;
+  /* The logo hangs out of the top bar. */
+  padding: calc(var(--bar) + 6rem) var(--edge) 3rem;
+}
+
+.chapter .cue {
+  position: relative;
+  max-width: var(--column);
+}
+
+.chapter .cue > * + * {
+  margin-top: 1rem;
+}
+
+@media (max-width: 52rem) {
+  .chapter .still > .figure {
+    left: auto;
+    right: -4rem;
+    opacity: 0.35;
+  }
+}
+
+.landing {
+  position: absolute;
+  top: 0;
+}
+
+/* With the stage */
+
+/* The fire that brings the top bar. It is in front of the bar, and lets every click through. */
+.flames {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 11;
+  width: 100%;
+  height: 13rem;
+  pointer-events: none;
+}
+
+.cinema .stage {
+  display: block;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100lvh;
+  opacity: 0;
+  transition: opacity 900ms ease-out;
+}
+
+.cinema .stage.is-running {
+  opacity: 1;
+}
+
+.cinema .chapter {
+  height: calc(var(--length) * 100svh);
+}
+
+.cinema .chapter .still {
+  display: none;
+}
+
+/* A little after the start, where the first text can be read. */
+.cinema .landing {
+  top: calc((var(--length) - 1) * 100svh * var(--land, 0.16));
+}
+
+.cinema .chapter .frame {
+  display: block;
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  min-height: 0;
+  padding: 0;
+  overflow: clip;
+}
+
+.cinema .chapter .cue {
+  position: absolute;
+  left: calc(var(--edge) + var(--indent, 0vw));
+  top: 50%;
+  width: min(var(--column), 100vw - 2 * var(--edge));
+  opacity: var(--shown, 0);
+  pointer-events: none;
+  transform: translateY(calc(-50% + (1 - var(--shown, 0)) * var(--side, 1) * 4rem));
+  text-shadow: 0 2px 14px rgb(13 11 10 / 0.75);
+}
+
+/* Something dark behind the words. It comes and goes with them. */
+.cinema .chapter .cue::before {
+  content: "";
+  position: absolute;
+  inset: -35% -30%;
+  z-index: -1;
+  background: radial-gradient(closest-side, rgb(13 11 10 / 0.9), rgb(13 11 10 / 0.72) 55%, transparent);
+}
+
+.cinema .chapter .cue[data-nearing]::before {
+  display: none;
+}
+
+.cinema .chapter .cue.at-right {
+  left: auto;
+  right: calc(var(--edge) + 1.5rem + var(--indent, 0vw));
+}
+
+.cinema .chapter .cue.at-center {
+  left: 50%;
+  width: min(56rem, 100vw - 2 * var(--edge));
+  max-width: none;
+  text-align: center;
+  translate: -50% 0;
+}
+
+.cinema .chapter .cue.at-center .heading {
+  transform-origin: center;
+}
+
+.cinema .chapter .cue.at-top {
+  top: calc(var(--bar) + 15svh);
+}
+
+.cinema .chapter .cue.at-bottom {
+  top: auto;
+  bottom: 5svh;
+  transform: translateY(calc((1 - var(--shown, 0)) * var(--side, 1) * 4rem));
+}
+
+/* Places that only a wide window has room for. */
+@media not all and (max-aspect-ratio: 19/20) {
+  .cinema .chapter .cue.at-high,
+  .cinema .chapter .cue.at-low,
+  .cinema .chapter .cue.at-base {
+    transform: translateY(calc((1 - var(--shown, 0)) * var(--side, 1) * 4rem));
+  }
+
+  /* The logo hangs out of the top bar on the left. */
+  .cinema .chapter .cue.at-high {
+    top: calc(var(--bar) + 6rem);
+  }
+
+  .cinema .chapter .cue.at-low,
+  .cinema .chapter .cue.at-base {
+    top: auto;
+    bottom: 7svh;
+  }
+
+  .cinema .chapter .cue.at-low {
+    width: min(28rem, 33vw);
+  }
+
+  .cinema .chapter .cue:is(.at-split, .at-base) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    max-width: none;
+  }
+
+  /* One column on each side of the hero. */
+  .cinema .chapter .cue.at-split {
+    gap: 36vw;
+    align-items: center;
+    width: calc(100vw - 2 * var(--edge) - 1.5rem);
+  }
+
+  .cinema .chapter .cue.at-base {
+    gap: 3rem;
+    align-items: end;
+    width: min(60rem, 58vw);
+  }
+
+  .cinema .chapter .cue .column > * + * {
+    margin-top: 1rem;
+  }
+
+  .cinema .chapter .cue.at-split > * + * {
+    margin-top: 0;
+  }
+
+  .cinema .chapter .cue.at-base > * + * {
+    margin-top: 0;
+  }
+
+  /* The dark behind the words would cover the hero between them, so each column has its own. */
+  .cinema .chapter .cue.at-split::before {
+    display: none;
+  }
+
+  .cinema .chapter .cue.at-split .column {
+    position: relative;
+  }
+
+  .cinema .chapter .cue.at-split .column::before {
+    content: "";
+    position: absolute;
+    inset: -35% -18%;
+    z-index: -1;
+    background: radial-gradient(closest-side, rgb(13 11 10 / 0.85), rgb(13 11 10 / 0.6) 55%, transparent);
+  }
+}
+
+/* On phones the picture is above and the words are below. */
+@media (max-aspect-ratio: 19/20) {
+  .cinema .chapter .cue:not(.at-center, .at-top) {
+    top: auto;
+    bottom: 4svh;
+    left: var(--edge);
+    right: var(--edge);
+    width: auto;
+    max-width: none;
+    transform: translateY(calc((1 - var(--shown, 0)) * var(--side, 1) * 3rem));
+  }
+
+  .cinema .chapter .cue:not(.at-center, .at-top)::before {
+    inset: -4rem calc(-1 * var(--edge)) -6svh;
+    background: linear-gradient(transparent, rgb(13 11 10 / 0.84) 4rem);
+  }
+}
+
+/* Or the other way round, for heroes who look better at the bottom. */
+@media (max-aspect-ratio: 19/20) {
+  .cinema .chapter .cue.is-high:not(.at-center) {
+    top: calc(var(--bar) + 3.5rem);
+    bottom: auto;
+  }
+
+  .cinema .chapter .cue.is-high:not(.at-center)::before {
+    inset: -8rem calc(-1 * var(--edge)) -4rem;
+    background: linear-gradient(rgb(13 11 10 / 0.84) calc(100% - 4rem), transparent);
+  }
+
+  .cinema .chapter .cue .column > * + *,
+  .cinema .chapter .cue .column + .column {
+    margin-top: 0.75rem;
+  }
+}
+
+/* Phones held sideways */
+@media (max-height: 30rem) {
+  :root {
+    --size-text: 1.05rem;
+    --size-lead: 1.25rem;
+    --size-heading: 1.9rem;
+    --size-huge: 2.6rem;
+  }
+
+  .cinema .chapter .cue > * + * {
+    margin-top: 0.4rem;
+  }
+
+  .cinema .chapter .cue.at-top {
+    top: calc(var(--bar) + 1.5rem);
+  }
+}

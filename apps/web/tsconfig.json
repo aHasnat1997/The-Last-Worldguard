@@ -1,0 +1,14 @@
+{
+  "extends": "@The-Last-Worldguard/config/tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
+    "lib": ["ESNext", "DOM", "DOM.Iterable"],
+    "types": ["node", "astro/client"],
+    "paths": {
+      "@/*": ["./src/*"]
+    }
+  },
+  "include": ["src", ".astro/types.d.ts", "astro.config.ts", "vitest.config.ts"],
+  "exclude": ["dist"]
+}

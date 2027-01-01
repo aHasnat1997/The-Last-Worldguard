@@ -1,0 +1,339 @@
+{
+ "width": 4096,
+ "height": 1607,
+ "frames": {
+  "leap": {
+   "x": 0,
+   "y": 0,
+   "width": 294,
+   "height": 507,
+   "scale": 1.0417,
+   "left": -158.3,
+   "top": -521.3
+  },
+  "win_2": {
+   "x": 298,
+   "y": 0,
+   "width": 387,
+   "height": 490,
+   "scale": 1.1628,
+   "left": -159.3,
+   "top": -567.4
+  },
+  "burst": {
+   "x": 689,
+   "y": 0,
+   "width": 412,
+   "height": 471,
+   "scale": 1.2821,
+   "left": -196.2,
+   "top": -601.3
+  },
+  "burst_load": {
+   "x": 1105,
+   "y": 0,
+   "width": 320,
+   "height": 467,
+   "scale": 1.2821,
+   "left": -156.4,
+   "top": -596.2
+  },
+  "idle": {
+   "x": 1429,
+   "y": 0,
+   "width": 280,
+   "height": 459,
+   "scale": 1.0,
+   "left": -131.0,
+   "top": -457.0
+  },
+  "burst_leap": {
+   "x": 1713,
+   "y": 0,
+   "width": 308,
+   "height": 457,
+   "scale": 1.2821,
+   "left": -153.8,
+   "top": -541.7
+  },
+  "walk_far": {
+   "x": 2025,
+   "y": 0,
+   "width": 325,
+   "height": 447,
+   "scale": 1.0,
+   "left": -168.0,
+   "top": -446.0
+  },
+  "burst_dive": {
+   "x": 2354,
+   "y": 0,
+   "width": 376,
+   "height": 447,
+   "scale": 1.2821,
+   "left": -152.6,
+   "top": -462.9
+  },
+  "walk": {
+   "x": 2734,
+   "y": 0,
+   "width": 327,
+   "height": 446,
+   "scale": 1.0,
+   "left": -168.0,
+   "top": -445.0
+  },
+  "win_7": {
+   "x": 3065,
+   "y": 0,
+   "width": 350,
+   "height": 439,
+   "scale": 1.1364,
+   "left": -180.7,
+   "top": -496.6
+  },
+  "flinch": {
+   "x": 3419,
+   "y": 0,
+   "width": 271,
+   "height": 430,
+   "scale": 1.0526,
+   "left": -137.9,
+   "top": -449.5
+  },
+  "ultimate": {
+   "x": 0,
+   "y": 511,
+   "width": 406,
+   "height": 423,
+   "scale": 1,
+   "left": -203.0,
+   "top": -423
+  },
+  "win_4": {
+   "x": 410,
+   "y": 511,
+   "width": 392,
+   "height": 422,
+   "scale": 1.1364,
+   "left": -196.6,
+   "top": -477.3
+  },
+  "shot_load": {
+   "x": 806,
+   "y": 511,
+   "width": 328,
+   "height": 411,
+   "scale": 1.25,
+   "left": -155.0,
+   "top": -512.5
+  },
+  "tumble": {
+   "x": 1138,
+   "y": 511,
+   "width": 317,
+   "height": 405,
+   "scale": 1.1111,
+   "left": -130.0,
+   "top": -399.9
+  },
+  "flinch_hard": {
+   "x": 1459,
+   "y": 511,
+   "width": 390,
+   "height": 401,
+   "scale": 1.0526,
+   "left": -183.2,
+   "top": -420.0
+  },
+  "win_0": {
+   "x": 1853,
+   "y": 511,
+   "width": 292,
+   "height": 397,
+   "scale": 1.1628,
+   "left": -140.7,
+   "top": -459.3
+  },
+  "guard": {
+   "x": 2149,
+   "y": 511,
+   "width": 281,
+   "height": 388,
+   "scale": 1.0,
+   "left": -105.3,
+   "top": -385.8
+  },
+  "cross_end": {
+   "x": 2434,
+   "y": 511,
+   "width": 227,
+   "height": 380,
+   "scale": 1.1628,
+   "left": -131.4,
+   "top": -439.5
+  },
+  "cross_hit": {
+   "x": 2665,
+   "y": 511,
+   "width": 469,
+   "height": 373,
+   "scale": 1.1628,
+   "left": -196.5,
+   "top": -431.4
+  },
+  "recoil": {
+   "x": 3138,
+   "y": 511,
+   "width": 377,
+   "height": 368,
+   "scale": 1.1111,
+   "left": -174.4,
+   "top": -405.6
+  },
+  "high_kick": {
+   "x": 3519,
+   "y": 511,
+   "width": 462,
+   "height": 356,
+   "scale": 1.1364,
+   "left": -179.5,
+   "top": -400.0
+  },
+  "cross_load": {
+   "x": 0,
+   "y": 938,
+   "width": 279,
+   "height": 355,
+   "scale": 1.1628,
+   "left": -172.1,
+   "top": -410.5
+  },
+  "impact": {
+   "x": 283,
+   "y": 938,
+   "width": 348,
+   "height": 354,
+   "scale": 1,
+   "left": -174.0,
+   "top": -177.0
+  },
+  "high_turn": {
+   "x": 635,
+   "y": 938,
+   "width": 358,
+   "height": 348,
+   "scale": 1.1364,
+   "left": -163.6,
+   "top": -378.4
+  },
+  "thrown": {
+   "x": 997,
+   "y": 938,
+   "width": 347,
+   "height": 335,
+   "scale": 1.1111,
+   "left": -148.9,
+   "top": -400.2
+  },
+  "dash": {
+   "x": 1348,
+   "y": 938,
+   "width": 491,
+   "height": 334,
+   "scale": 1.0204,
+   "left": -287.8,
+   "top": -336.7
+  },
+  "kneel": {
+   "x": 1843,
+   "y": 938,
+   "width": 392,
+   "height": 334,
+   "scale": 1.0526,
+   "left": -171.6,
+   "top": -346.3
+  },
+  "stance": {
+   "x": 2239,
+   "y": 938,
+   "width": 310,
+   "height": 331,
+   "scale": 1.0,
+   "left": -173.5,
+   "top": -330.1
+  },
+  "projectile": {
+   "x": 2553,
+   "y": 938,
+   "width": 369,
+   "height": 319,
+   "scale": 1,
+   "left": -184.5,
+   "top": -159.5
+  },
+  "crash": {
+   "x": 2926,
+   "y": 938,
+   "width": 385,
+   "height": 314,
+   "scale": 1.0526,
+   "left": -183.2,
+   "top": -329.5
+  },
+  "charge": {
+   "x": 3315,
+   "y": 938,
+   "width": 331,
+   "height": 313,
+   "scale": 1.4286,
+   "left": -178.6,
+   "top": -422.9
+  },
+  "shot": {
+   "x": 0,
+   "y": 1297,
+   "width": 482,
+   "height": 310,
+   "scale": 1.2048,
+   "left": -132.5,
+   "top": -371.1
+  },
+  "slam_end": {
+   "x": 486,
+   "y": 1297,
+   "width": 351,
+   "height": 305,
+   "scale": 1.0417,
+   "left": -166.7,
+   "top": -315.6
+  },
+  "high_end": {
+   "x": 841,
+   "y": 1297,
+   "width": 329,
+   "height": 304,
+   "scale": 1.1364,
+   "left": -154.5,
+   "top": -343.2
+  },
+  "high_load": {
+   "x": 1174,
+   "y": 1297,
+   "width": 321,
+   "height": 295,
+   "scale": 1.1364,
+   "left": -143.2,
+   "top": -334.1
+  },
+  "lying": {
+   "x": 1499,
+   "y": 1297,
+   "width": 399,
+   "height": 208,
+   "scale": 1.1111,
+   "left": -207.8,
+   "top": -227.8
+  }
+ }
+}

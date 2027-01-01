@@ -1,0 +1,39 @@
+---
+import type { TextPlace } from "@/lib/hero-layouts";
+
+interface Props {
+  /** When it comes, as a share of the chapter. 0 means that it is there from the start. */
+  from: number;
+  /** When it goes. 1 means that it stays until the end. */
+  to: number;
+  /** Where it stands in the window. On phones everything but "center" and "top" is at the bottom. */
+  at?: TextPlace;
+  /** How far it is moved in from the edge, in hundredths of the window. Not on phones. */
+  indent?: number;
+  /** On phones it is at the top and not at the bottom. */
+  isHigh?: boolean;
+  /** Gives its content `--near`, from 0 to 1, for a flight through it. It also has nothing dark behind it. */
+  isNearing?: boolean;
+}
+
+const { from, to, at = "left", indent = 0, isHigh = false, isNearing = false } = Astro.props;
+// The side and the height are separate classes, and the top one is in the middle as well.
+const places: Readonly<Record<TextPlace, string>> = {
+  left: "",
+  right: "at-right",
+  center: "at-center",
+  top: "at-center at-top",
+  bottom: "at-center at-bottom",
+  "top-left": "at-high",
+  "top-right": "at-right at-high",
+  "low-left": "at-low",
+  "low-right": "at-right at-low",
+  split: "at-split",
+  base: "at-base",
+};
+const style = [from === 0 && "--shown:1;pointer-events:auto", indent > 0 && `--indent:${String(indent)}vw`].filter(Boolean).join(";");
+---
+
+<div class:list={["cue", places[at], isHigh && "is-high"]} data-nearing={isNearing ? "" : undefined} data-cue={`${String(from)} ${String(to)}`} style={style || undefined}>
+  <slot />
+</div>

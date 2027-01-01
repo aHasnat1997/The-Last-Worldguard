@@ -1,0 +1,44 @@
+---
+import type { HeroId } from "@The-Last-Worldguard/characters/lore";
+import type { ImageMetadata } from "astro";
+import { Image } from "astro:assets";
+
+import type { SceneData } from "@/lib/scene-data";
+
+interface Props {
+  /** The name for links to this part of the page. */
+  id: string;
+  /** What the stage shows behind it. */
+  scene: SceneData;
+  /** How long it is, in windows. One of them is the window itself. */
+  length: number;
+  /** Where a link to it lands, as a share of the way. */
+  land?: number;
+  /** The place, for devices without the stage. */
+  ground?: ImageMetadata;
+  /** The hero, for devices without the stage. */
+  figure?: ImageMetadata;
+  /** What can be seen on that picture. */
+  figureText?: string;
+  /** The hero whose colors it has. */
+  heroId?: HeroId;
+}
+
+const { id, scene, length, land = 0.16, ground, figure, figureText = "", heroId } = Astro.props;
+---
+
+<section
+  class="chapter"
+  data-scene={JSON.stringify(scene)}
+  data-hero={heroId}
+  style={`--length:${String(length)};--land:${String(land)}`}
+>
+  <span id={id} class="landing"></span>
+  <div class="still">
+    {ground && <Image class="ground" src={ground} alt="" widths={[640, 1100, 1600]} sizes="100vw" />}
+    {figure && <Image class="figure" src={figure} alt={figureText} widths={[400, 776, 1035]} sizes="50vw" />}
+  </div>
+  <div class="frame">
+    <slot />
+  </div>
+</section>
