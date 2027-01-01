@@ -1,20 +1,25 @@
 import { useLayoutEffect } from "react";
-import { Outlet } from "react-router";
 
 import { GameSound } from "@/app/game-sound";
+import { OnlineHost } from "@/app/online-host";
 import { RouteAnnouncer } from "@/app/route-announcer";
+import { SessionGate } from "@/app/session-gate";
 import { AsyncView } from "@/components/ui/async-view";
 import { useAsyncData } from "@/hooks/use-async-data";
+import { hasServer } from "@/lib/api/client";
 import { usePlayerStore } from "@/stores/player-store";
+import { useSessionStore } from "@/stores/session-store";
 
 /**
- * Loads what every screen needs, then shows the current route. The interface
+ * Loads what every screen needs, such as who is signed in, then shows the current route. The interface
  * takes the colors of the player's hero.
  *
  * @returns The app's frame.
  */
 export function Layout() {
-  const balance = useAsyncData(usePlayerStore((state) => state.loadBalance));
+  const loadBalance = usePlayerStore((state) => state.loadBalance);
+  const resume = useSessionStore((state) => state.resume);
+  const start = useAsyncData<unknown>(hasServer ? resume : loadBalance);
   const heroId = usePlayerStore((state) => state.heroId);
 
   // On the page itself, because dialogs open outside of this component.
@@ -29,7 +34,8 @@ export function Layout() {
       </p>
       <RouteAnnouncer />
       <GameSound />
-      <AsyncView state={balance}>{() => <Outlet />}</AsyncView>
+      {hasServer && <OnlineHost />}
+      <AsyncView state={start}>{() => <SessionGate />}</AsyncView>
     </div>
   );
 }

@@ -5,14 +5,15 @@ import { SlantedButton } from "@/components/ui/slanted-button";
 import { useMenuNavigation } from "@/hooks/use-menu-navigation";
 import { HERO_SUMMARIES } from "@/lib/data/heroes";
 import { selectPlanetName, usePlayerStore } from "@/stores/player-store";
+import { useSessionStore } from "@/stores/session-store";
 
 import { MENU_ENTRIES, PLAY_ENTRY } from "../data/menu-entries";
 import { HeroPoster } from "./hero-poster";
 import { MenuLink } from "./menu-link";
 import { SoundSwitches } from "./sound-switches";
 
-/** The sound buttons come last for the keyboard, so that one step back from Play reaches them. */
-const SWITCHES_AT = MENU_ENTRIES.length + 1;
+/** The account comes after the row of links for the keyboard. Only players who are signed in have it. */
+const ACCOUNT_AT = MENU_ENTRIES.length + 1;
 /** How many of them there are. */
 const SWITCH_COUNT = 2;
 
@@ -28,8 +29,11 @@ export function MainMenu() {
   const { name, title } =
     HERO_SUMMARIES[usePlayerStore((state) => state.heroId)];
   const planetName = usePlayerStore(selectPlanetName);
+  const accountName = useSessionStore((state) => state.account?.name);
+  // The sound buttons come last, so that one step back from Play reaches them.
+  const switchesAt = ACCOUNT_AT + (accountName === undefined ? 0 : 1);
   const { getItemProps } = useMenuNavigation({
-    count: SWITCHES_AT + SWITCH_COUNT,
+    count: switchesAt + SWITCH_COUNT,
     orientation: "both",
   });
 
@@ -63,14 +67,25 @@ export function MainMenu() {
             <p className="text-note font-medium text-muted">
               Worldguard of {planetName}
             </p>
+            {accountName !== undefined && (
+              <SlantedButton
+                {...getItemProps(ACCOUNT_AT)}
+                variant="panel"
+                to="/account"
+                className="mt-2.5 px-4 py-1.5 text-note normal-case short:mt-1 short:py-0.5"
+              >
+                <span className="font-medium">Account:&nbsp;</span>
+                {accountName}
+              </SlantedButton>
+            )}
           </section>
           <div className="flex items-center gap-5">
             <KeyHint keyName="Enter" className="max-md:hidden short:hidden">
               Select
             </KeyHint>
             <SoundSwitches
-              musicItem={getItemProps(SWITCHES_AT)}
-              effectsItem={getItemProps(SWITCHES_AT + 1)}
+              musicItem={getItemProps(switchesAt)}
+              effectsItem={getItemProps(switchesAt + 1)}
             />
             <SlantedButton
               {...getItemProps(0)}

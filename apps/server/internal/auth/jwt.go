@@ -1,10 +1,8 @@
-// Package auth creates and verifies JSON Web Tokens.
+// Package auth checks who somebody is: passwords, sessions and access tokens.
 package auth
 
 import (
-	"errors"
 	"net/http"
-	"os"
 	"strings"
 	"time"
 
@@ -14,15 +12,6 @@ import (
 
 // SubjectKey is the Gin context key under which Middleware stores the token subject.
 const SubjectKey = "auth.subject"
-
-// SecretFromEnv reads JWT_SECRET and fails if it is missing.
-func SecretFromEnv() ([]byte, error) {
-	secret := strings.TrimSpace(os.Getenv("JWT_SECRET"))
-	if secret == "" {
-		return nil, errors.New("JWT_SECRET is not set")
-	}
-	return []byte(secret), nil
-}
 
 // CreateToken returns a signed token for subject that expires after ttl.
 func CreateToken(secret []byte, subject string, ttl time.Duration) (string, error) {
@@ -59,6 +48,8 @@ func Middleware(secret []byte) gin.HandlerFunc {
 				return
 			}
 		}
-		c.AbortWithStatusJSON(http.StatusUnauthorized, gin.H{"error": "unauthorized"})
+		c.AbortWithStatusJSON(http.StatusUnauthorized, gin.H{"error": gin.H{
+			"code": "unauthorized", "message": "Please sign in.",
+		}})
 	}
 }

@@ -1,3 +1,6 @@
+import { hasServer } from "@/lib/api/client";
+import { overlay, type ServerPlayer } from "@/lib/api/player";
+import { changeServerPlayer, fetchServerPlayer } from "@/stores/server-player";
 import type { HeroId } from "@/types/hero";
 
 import type { Need, Planet, Upgrade } from "../types";
@@ -8,7 +11,7 @@ const FULL = 100;
 /** How much more each level costs than the one before. */
 const PRICE_GROWTH = 1.5;
 
-/** Mock data. It lives here so that changes survive a visit to another screen. */
+/** The planet of the demo. With a server, the server's numbers replace these. */
 let planet: Planet = {
   name: "Verdara",
   heroId: "orun",
@@ -59,22 +62,39 @@ function raiseLevel(upgrade: Upgrade): Upgrade {
  * @param name - What the player calls it.
  * @returns The planet.
  */
-export function fetchPlanet(heroId: HeroId, name: string): Promise<Planet> {
+export async function fetchPlanet(heroId: HeroId, name: string): Promise<Planet> {
   planet = { ...planet, heroId, name };
-  return Promise.resolve(planet);
+  return hasServer ? update(await fetchServerPlayer()) : planet;
 }
 
 /**
- * Improves one need or building. Paying for it is up to the caller.
+ * Takes over the numbers of the server.
+ *
+ * @param player - The player as the server knows them.
+ * @returns The planet with these numbers.
+ */
+function update({ progress, planet: { needs, buildings } }: ServerPlayer): Planet {
+  planet = {
+    ...planet,
+    level: progress.level,
+    needs: overlay(planet.needs, needs),
+    upgrades: overlay(planet.upgrades, buildings),
+  };
+  return planet;
+}
+
+/**
+ * Improves one need or building. In the demo, paying for it is up to the caller.
  *
  * @param id - The need or building.
  * @returns The planet after the change.
  */
-export function improvePlanet(id: Need["id"] | Upgrade["id"]): Promise<Planet> {
+export async function improvePlanet(id: Need["id"] | Upgrade["id"]): Promise<Planet> {
+  if (hasServer) return update(await changeServerPlayer(`planet/${id}/improve`));
   planet = {
     ...planet,
     needs: planet.needs.map((need) => (need.id === id ? meetNeed(need) : need)),
     upgrades: planet.upgrades.map((upgrade) => (upgrade.id === id ? raiseLevel(upgrade) : upgrade)),
   };
-  return Promise.resolve(planet);
+  return planet;
 }

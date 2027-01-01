@@ -2,6 +2,7 @@ import { useCallback } from "react";
 import { useNavigate } from "react-router";
 
 import { HeroShowcase } from "@/components/game/hero-showcase";
+import { LevelProgress } from "@/components/game/level-progress";
 import { ScreenHeader } from "@/components/game/screen-header";
 import { AsyncView } from "@/components/ui/async-view";
 import { KeyHint } from "@/components/ui/key-hint";
@@ -12,7 +13,6 @@ import { HERO_SUMMARIES } from "@/lib/data/heroes";
 import type { Challenge, Outcome } from "@/types/match";
 
 import { fetchProgress } from "../data/result-api";
-import { LevelProgress } from "./level-progress";
 import { StakeTable } from "./stake-table";
 
 /** Props for {@link ResultView}. */
@@ -35,7 +35,7 @@ export function ResultView({ challenge, outcome }: ResultViewProps) {
   const winner = HERO_SUMMARIES[hasWon ? player.heroId : opponent.heroId];
   const rematch = `/battle/${opponent.heroId}`;
   const navigate = useNavigate();
-  const progress = useAsyncData(useCallback(() => fetchProgress(outcome), [outcome]));
+  const progress = useAsyncData(useCallback(() => fetchProgress(challenge, outcome), [challenge, outcome]));
   const { getItemProps } = useMenuNavigation({
     count: 1,
     onBack: () => void navigate("/planet"),

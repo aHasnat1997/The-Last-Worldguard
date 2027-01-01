@@ -1,7 +1,6 @@
 import { StatBar } from "@/components/ui/stat-bar";
 import { formatAmount } from "@/lib/format";
-
-import type { Progress } from "../types";
+import type { Progress } from "@/types/progress";
 
 /** Props for {@link LevelProgress}. */
 export interface LevelProgressProps {
@@ -14,6 +13,8 @@ export interface LevelProgressProps {
  *
  * @param props - See {@link LevelProgressProps}.
  * @returns The level with its bar.
+ * @example
+ * <LevelProgress progress={{ level: 3, experience: 120, goal: 600 }} />
  */
 export function LevelProgress({ progress }: LevelProgressProps) {
   const { level, experience, goal } = progress;

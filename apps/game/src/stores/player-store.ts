@@ -2,6 +2,7 @@ import { create } from "zustand";
 import { persist } from "zustand/middleware";
 
 import { getShortfall } from "@/lib/affordability";
+import { hasServer } from "@/lib/api/client";
 import { HERO_SUMMARIES } from "@/lib/data/heroes";
 import type { PlanetLookId } from "@/lib/data/planet-looks";
 import { fetchBalance } from "@/lib/data/player";
@@ -10,7 +11,7 @@ import { listResources } from "@/lib/resources";
 import type { HeroId } from "@/types/hero";
 import type { ResourceAmounts, ResourceBalance } from "@/types/resource";
 
-import { DEFAULT_CHOICES, readChoices, type PlayerChoices } from "./player-choices";
+import { DEFAULT_CHOICES, pickChoices, readChoices, type PlayerChoices } from "./player-choices";
 
 /** The name under which the browser keeps the player's choices. */
 const STORAGE_KEY = "worldguard-player";
@@ -29,9 +30,12 @@ export interface PlayerState extends PlayerChoices {
   balance: ResourceBalance;
   /** Loads the balance from the data layer. */
   loadBalance: () => Promise<ResourceBalance>;
-  /** Pays a price. Returns false and changes nothing when the player cannot afford it. */
+  /**
+   * Pays a price. Returns false and changes nothing when the player cannot afford it.
+   * With a server it only returns true: the server has already taken the price.
+   */
   spend: (cost: ResourceAmounts) => boolean;
-  /** Adds resources, such as the stakes of a won fight. */
+  /** Adds resources, such as the stakes of a won fight. With a server, the server does it. */
   earn: (amounts: ResourceAmounts) => void;
 }
 
@@ -55,6 +59,7 @@ export const usePlayerStore = create<PlayerState>()(
         return balance;
       },
       spend: (cost) => {
+        if (hasServer) return true;
         const { balance } = get();
         if (listResources(getShortfall(cost, balance)).length > 0) return false;
 
@@ -64,6 +69,7 @@ export const usePlayerStore = create<PlayerState>()(
         return true;
       },
       earn: (amounts) => {
+        if (hasServer) return;
         const next = { ...get().balance };
         for (const [kind, amount] of listResources(amounts)) next[kind] += amount;
         set({ balance: next });
@@ -71,12 +77,7 @@ export const usePlayerStore = create<PlayerState>()(
     }),
     {
       name: STORAGE_KEY,
-      partialize: ({ heroId, planetName, ground, planetLook }): PlayerChoices => ({
-        heroId,
-        planetName,
-        ground,
-        planetLook,
-      }),
+      partialize: (state): PlayerChoices => pickChoices(state),
       merge: (saved, current) => ({ ...current, ...readChoices(saved) }),
     },
   ),

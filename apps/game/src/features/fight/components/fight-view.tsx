@@ -5,10 +5,12 @@ import { useMenuNavigation } from "@/hooks/use-menu-navigation";
 import { LAST_GROUND } from "@/lib/data/grounds";
 import { HERO_SUMMARIES } from "@/lib/data/heroes";
 import { useMatchStore } from "@/stores/match-store";
-import type { Challenge } from "@/types/match";
+import { useOnlineStore } from "@/stores/online-store";
+import type { Challenge, Contender } from "@/types/match";
 
 import { usePause } from "../hooks/use-pause";
 import { useStage } from "../hooks/use-stage";
+import { getSides } from "../sides";
 import type { StartStage } from "../stage/create-stage";
 import { Announcement } from "./announcement";
 import { FighterHud } from "./fighter-hud";
@@ -24,6 +26,18 @@ const KEY_HINTS = [
   { keyName: "D", action: "Power" },
   { keyName: "E", action: "Super" },
 ] as const;
+
+/**
+ * Tells what to write next to a fighter's name.
+ *
+ * @param contender - The fighter.
+ * @param isOwn - Whether the player controls them.
+ * @returns The person who plays in an online fight, or else the planet.
+ */
+function getLabel({ name, planet }: Contender, isOwn: boolean): string {
+  if (name === undefined) return planet;
+  return isOwn ? `${name} (you)` : name;
+}
 
 /** Props for {@link FightView}. */
 export interface FightViewProps {
@@ -41,9 +55,13 @@ export interface FightViewProps {
  */
 export function FightView({ challenge, start }: FightViewProps) {
   const { grounds } = challenge;
-  const heroes = { left: challenge.player.heroId, right: challenge.opponent.heroId };
+  const isOnline = challenge.online !== undefined;
+  const { own, ...sides } = getSides(challenge);
+  const heroes = { left: sides.left.heroId, right: sides.right.heroId };
+  const labels = { left: getLabel(sides.left, own === "left"), right: getLabel(sides.right, own === "right") };
   const names = { left: HERO_SUMMARIES[heroes.left].name, right: HERO_SUMMARIES[heroes.right].name };
   const finish = useMatchStore((state) => state.finish);
+  const leaveOnline = useOnlineStore((state) => state.leave);
   const controls = usePause();
   const { parentRef, status, press } = useStage({
     start,
@@ -52,7 +70,7 @@ export function FightView({ challenge, start }: FightViewProps) {
   useMenuNavigation({ count: 0, onBack: controls.pause });
 
   const pauseWhenHidden = useEffectEvent(() => {
-    if (document.hidden && controls.step === "running") controls.pause();
+    if (document.hidden && !isOnline && controls.step === "running") controls.pause();
   });
   useEffect(() => {
     const listener = () => pauseWhenHidden();
@@ -74,7 +92,7 @@ export function FightView({ challenge, start }: FightViewProps) {
           <div className="grid grid-cols-[1fr_10.5rem_1fr] items-start max-sm:grid-cols-[1fr_7rem_1fr]">
             <FighterHud
               heroId={heroes.left}
-              planet={challenge.player.planet}
+              planet={labels.left}
               status={status.fighters.left}
               totalRounds={grounds.length}
               side="left"
@@ -86,7 +104,7 @@ export function FightView({ challenge, start }: FightViewProps) {
             />
             <FighterHud
               heroId={heroes.right}
-              planet={challenge.opponent.planet}
+              planet={labels.right}
               status={status.fighters.right}
               totalRounds={grounds.length}
               side="right"
@@ -107,7 +125,7 @@ export function FightView({ challenge, start }: FightViewProps) {
                 </KeyHint>
               ))}
               <KeyHint keyName="Esc" onClick={controls.pause}>
-                Pause
+                {isOnline ? "Menu" : "Pause"}
               </KeyHint>
             </div>
             <PowerMeter name={names.right} power={status.fighters.right.power} side="right" />
@@ -117,8 +135,9 @@ export function FightView({ challenge, start }: FightViewProps) {
       <TouchControls onPress={press} />
       <PauseMenu
         controls={controls}
-        heroId={heroes.left}
-        onLeave={() => finish("lost")}
+        heroId={challenge.player.heroId}
+        isOnline={isOnline}
+        onLeave={() => (isOnline ? leaveOnline() : finish("lost"))}
       />
     </>
   );

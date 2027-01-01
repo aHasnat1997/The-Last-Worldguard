@@ -24,6 +24,16 @@ export const DEFAULT_CHOICES: PlayerChoices = {
   planetLook: null,
 };
 
+/**
+ * Takes the choices out of a larger state.
+ *
+ * @param state - Anything that has the choices.
+ * @returns Only the choices.
+ */
+export function pickChoices({ heroId, planetName, ground, planetLook }: PlayerChoices): PlayerChoices {
+  return { heroId, planetName, ground, planetLook };
+}
+
 /** Heroes of earlier versions and who took their place, with the same way of fighting. */
 const HEIRS: ReadonlyMap<string, HeroId> = new Map([
   ["surjo", "orun"],

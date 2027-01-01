@@ -10,7 +10,7 @@ import type { FightStatus } from "../types";
 export interface UseStageOptions {
   /** Starts the loaded fight. */
   start: StartStage;
-  /** Whether a menu is open. */
+  /** Whether a menu is open. Stops the fight, unless it is online. */
   isPaused: boolean;
 }
 

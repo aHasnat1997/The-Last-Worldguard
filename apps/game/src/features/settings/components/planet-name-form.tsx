@@ -1,6 +1,7 @@
-import { useId, useState } from "react";
+import { useState } from "react";
 
 import { SlantedButton } from "@/components/ui/slanted-button";
+import { TextField } from "@/components/ui/text-field";
 import { useMenuNavigation } from "@/hooks/use-menu-navigation";
 import { HERO_SUMMARIES } from "@/lib/data/heroes";
 import { cleanPlanetName, MAX_PLANET_NAME } from "@/lib/planet-name";
@@ -19,7 +20,6 @@ export interface PlanetNameFormProps {
  * @returns The form.
  */
 export function PlanetNameForm({ onBack }: PlanetNameFormProps) {
-  const fieldId = useId();
   const name = usePlayerStore(selectPlanetName);
   const isRenamed = usePlayerStore((player) => player.planetName !== null);
   const originalName = usePlayerStore((player) => HERO_SUMMARIES[player.heroId].planet);
@@ -48,11 +48,8 @@ export function PlanetNameForm({ onBack }: PlanetNameFormProps) {
       }}
       className="flex flex-col items-start"
     >
-      <label htmlFor={fieldId} className="text-body font-extrabold">
-        Planet name
-      </label>
-      <input
-        id={fieldId}
+      <TextField
+        label="Planet name"
         value={draft}
         onChange={(event) => {
           setDraft(event.target.value);
@@ -60,14 +57,9 @@ export function PlanetNameForm({ onBack }: PlanetNameFormProps) {
         }}
         maxLength={MAX_PLANET_NAME}
         autoComplete="off"
-        spellCheck={false}
-        aria-invalid={isEmpty}
-        aria-describedby={`${fieldId}-hint`}
-        className="touch-target mt-1.5 w-full max-w-110 border-4 border-steel bg-ink px-4 py-2 text-title font-medium text-white transition-colors hover:border-ash focus:border-brass"
+        isInvalid={isEmpty}
+        hint={isEmpty ? "Type a name first." : `Up to ${String(MAX_PLANET_NAME)} characters.`}
       />
-      <p id={`${fieldId}-hint`} className="mt-1.5 text-caption text-muted">
-        {isEmpty ? "Type a name first." : `Up to ${String(MAX_PLANET_NAME)} characters.`}
-      </p>
       <div className="mt-5 flex flex-wrap gap-4 short:mt-2">
         <SlantedButton disabled={isEmpty || cleaned === name} onClick={save}>
           Save name

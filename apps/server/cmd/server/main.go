@@ -1,3 +1,4 @@
+// Command server runs the server of The Last Worldguard.
 package main
 
 import (
@@ -13,136 +14,81 @@ import (
 	"github.com/joho/godotenv"
 	"go.uber.org/zap"
 
-	"The-Last-Worldguard/internal/auth"
-	"The-Last-Worldguard/internal/cors"
+	"The-Last-Worldguard/internal/api"
+	"The-Last-Worldguard/internal/config"
 	"The-Last-Worldguard/internal/database"
-	"The-Last-Worldguard/internal/handlers"
 	"The-Last-Worldguard/internal/ws"
 )
 
-var logger *zap.Logger
+const shutdownTime = 5 * time.Second
 
-func initLogger() {
-	var err error
-	logLevel := os.Getenv("LOG_LEVEL")
-	if logLevel == "production" {
-		logger, err = zap.NewProduction()
-	} else {
-		logger, err = zap.NewDevelopment()
-	}
-	if err != nil {
-		panic(err)
+func main() {
+	// The file is only for development. Its absence is normal.
+	_ = godotenv.Load()
+	logger := newLogger()
+	defer func() { _ = logger.Sync() }()
+	if err := run(logger); err != nil {
+		logger.Fatal("The server stopped", zap.Error(err))
 	}
 }
 
-func main() {
-	// Load environment variables
-	godotenv.Load()
-
-	// Initialize logger
-	initLogger()
-	defer logger.Sync()
-
-	logger.Info("Starting The-Last-Worldguard server")
-
-	// Refuse to start without a signing secret. No route requires a token yet.
-	if _, err := auth.SecretFromEnv(); err != nil {
-		logger.Fatal("Invalid configuration", zap.Error(err))
+func newLogger() *zap.Logger {
+	create := zap.NewDevelopment
+	if os.Getenv("LOG_LEVEL") == "production" {
+		create = zap.NewProduction
 	}
+	return zap.Must(create())
+}
 
-	// Initialize database
-	db, err := database.InitDB()
+// run serves the game until Ctrl+C or SIGTERM.
+func run(logger *zap.Logger) error {
+	settings, err := config.Load()
 	if err != nil {
-		logger.Fatal("Failed to connect to database", zap.Error(err))
+		return err
 	}
-	logger.Info("Database connected successfully")
-	_ = db // Use db in your handlers
-
-	// Get host from environment
-	host := os.Getenv("HOST")
-	if host == "" {
-		host = "0.0.0.0"
+	if settings.IsProduction {
+		gin.SetMode(gin.ReleaseMode)
 	}
-	// Get HTTP port from environment
-	port := os.Getenv("PORT")
-	if port == "" {
-		port = "8080"
+	if len(settings.Origins) == 0 {
+		logger.Warn("CORS_ORIGIN is not set, so no website can use this server")
 	}
-	addr := host + ":" + port
+	db, err := database.Open(settings.DatabaseURL)
+	if err != nil {
+		return err
+	}
+	defer func() { _ = database.Close(db) }()
 
-	logger.Info("Starting HTTP server", zap.String("address", addr))
+	game := api.NewServer(db, settings, logger)
+	sockets := ws.NewServer(settings.Origins, game)
+	router, err := game.Router(sockets)
+	if err != nil {
+		return err
+	}
+	server := &http.Server{
+		Addr:              settings.Address,
+		Handler:           router,
+		ReadHeaderTimeout: 5 * time.Second,
+		ReadTimeout:       15 * time.Second,
+		IdleTimeout:       2 * time.Minute,
+	}
 
-	// CORS_ORIGIN is a comma-separated list. When unset, HTTP CORS is permissive
-	// and every WebSocket upgrade is rejected.
-	origins := cors.Parse(os.Getenv("CORS_ORIGIN"))
-
-	// Create Gin router
-	r := gin.Default()
-	r.Use(func(c *gin.Context) {
-		if len(origins) == 0 {
-			c.Writer.Header().Set("Access-Control-Allow-Origin", "*")
-		} else {
-			c.Writer.Header().Add("Vary", "Origin")
-			if origin := c.GetHeader("Origin"); origins.Allows(origin) {
-				c.Writer.Header().Set("Access-Control-Allow-Origin", origin)
-			}
-		}
-		c.Writer.Header().Set("Access-Control-Allow-Methods", "GET, POST, PUT, PATCH, DELETE, OPTIONS")
-		c.Writer.Header().Set("Access-Control-Allow-Headers", "Content-Type, Authorization")
-		if c.Request.Method == http.MethodOptions {
-			c.AbortWithStatus(http.StatusNoContent)
-			return
-		}
-		c.Next()
-	})
-
-	// Health check endpoint
-	r.GET("/health", func(c *gin.Context) {
-		c.JSON(http.StatusOK, gin.H{
-			"status":  "ok",
-			"message": "Server is running",
-		})
-	})
-
-	// Root endpoint
-	r.GET("/", func(c *gin.Context) {
-		c.JSON(http.StatusOK, gin.H{
-			"message": "Welcome to The-Last-Worldguard!",
-		})
-	})
-
-	sockets := ws.NewServer(origins)
-	r.GET("/ws", sockets.Handle)
-
-	api := r.Group("/api")
-	api.GET("/users", handlers.GetUsers)
-	api.POST("/users", handlers.CreateUser)
-	api.GET("/users/:id", handlers.GetUser)
-	api.PUT("/users/:id", handlers.UpdateUser)
-	api.DELETE("/users/:id", handlers.DeleteUser)
-	api.GET("/posts", handlers.GetPosts)
-	api.POST("/posts", handlers.CreatePost)
-	api.GET("/posts/:id", handlers.GetPost)
-	api.PUT("/posts/:id", handlers.UpdatePost)
-	api.DELETE("/posts/:id", handlers.DeletePost)
-
-	// Start server and shut down cleanly on Ctrl+C or SIGTERM
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
+	failed := make(chan error, 1)
+	go func() { failed <- server.ListenAndServe() }()
+	logger.Info("The server is ready", zap.String("address", settings.Address))
 
-	server := &http.Server{Addr: addr, Handler: r}
-	go func() {
-		if err := server.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
-			logger.Fatal("Failed to start server", zap.Error(err))
-		}
-	}()
-
-	<-ctx.Done()
+	select {
+	case err := <-failed:
+		return err
+	case <-ctx.Done():
+	}
 	// Shutdown does not close upgraded connections, so close them first.
 	sockets.Close()
-	shutdownCtx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	shutdownCtx, cancel := context.WithTimeout(context.Background(), shutdownTime)
 	defer cancel()
-	if err := server.Shutdown(shutdownCtx); err != nil {
-		logger.Error("Failed to shut down server", zap.Error(err))
+	if err := server.Shutdown(shutdownCtx); err != nil && !errors.Is(err, http.ErrServerClosed) {
+		return err
 	}
+	return nil
 }

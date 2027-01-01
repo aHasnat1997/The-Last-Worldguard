@@ -25,6 +25,7 @@
     "lint": "nx run-many -t lint",
     "dev:game": "nx run game:dev",
     "dev:server": "bash scripts/native/task-1.sh",
+    "tunnel": "node scripts/tunnel.mjs",
     "setup:server": "bash scripts/native/task-2.sh",
     "check:server": "bash scripts/native/task-3.sh",
     "test:server": "bash scripts/native/task-3.sh",

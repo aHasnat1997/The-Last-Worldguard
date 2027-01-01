@@ -1,18 +1,23 @@
 import * as Phaser from "phaser";
 
+import { createLockstep, type StepControls } from "../engine/lockstep";
+import { createMatch, type Match } from "../engine/match";
 import { getStatus } from "../engine/status";
-import { createMatch } from "../engine/match";
 import type { Control } from "../engine/types";
+import { getSides } from "../sides";
 import type { FightStatus } from "../types";
 import { calmMusic } from "@/lib/audio/mixer";
 import { LAST_GROUND } from "@/lib/data/grounds";
 import { wantsLessMotion } from "@/lib/motion";
+import { getLatency, sendOnline } from "@/lib/online/connection";
+import { getFightLink } from "@/lib/online/fight-link";
+import type { Side } from "@/types/hero";
 import type { Challenge, Outcome } from "@/types/match";
 
 import { drawEffects } from "./effect-art";
 import { FightScene, type StageAssets } from "./fight-scene";
 import { loadGround } from "./grounds";
-import { createPlayerControls } from "./keyboard";
+import { createPlayerControls, type PlayerControls } from "./keyboard";
 import { loadFrameArt } from "../frames/frame-loader";
 import { createFightSounds, prepareFightSounds } from "./fight-sounds";
 
@@ -20,6 +25,9 @@ import { createFightSounds, prepareFightSounds } from "./fight-sounds";
 const MAX_DENSITY = 2;
 /** How good an opponent of the player's own level is, and what a level adds. */
 const SKILL = { base: 0.42, perLevel: 0.08, min: 0.15, max: 0.9 } as const;
+
+/** Milliseconds without news from the opponent before the player is told. */
+const PATIENCE = 500;
 
 /** What a fight needs to start. */
 export interface StageOptions {
@@ -50,12 +58,13 @@ export type StartStage = (options: StageOptions) => Stage;
  * @param challenge - Who fights, and where.
  * @returns The pictures.
  */
-async function loadAssets({ player, opponent, grounds: places }: Challenge): Promise<StageAssets> {
+async function loadAssets(challenge: Challenge): Promise<StageAssets> {
+  const { left: first, right: second } = getSides(challenge);
   const [left, right, effects, ...grounds] = await Promise.all([
-    loadFrameArt(player.heroId),
-    loadFrameArt(opponent.heroId),
-    drawEffects([player.heroId, opponent.heroId]),
-    ...places.map(({ scenery }) => loadGround(scenery)),
+    loadFrameArt(first.heroId),
+    loadFrameArt(second.heroId),
+    drawEffects([...new Set([first.heroId, second.heroId])]),
+    ...challenge.grounds.map(({ scenery }) => loadGround(scenery)),
     loadGround(LAST_GROUND),
   ]);
   return { heroes: { left, right }, effects, grounds };
@@ -73,6 +82,29 @@ export async function prepareStage(challenge: Challenge): Promise<StartStage> {
 }
 
 /**
+ * Connects a fight with the opponent's device. Both run the same rules and
+ * only tell each other what is held.
+ *
+ * @param match - The fight.
+ * @param side - Where the player stands.
+ * @param sample - Reads what the player holds.
+ * @returns Reads what both hold, and checks after each step that both fights are equal.
+ */
+function connectFight(match: Match, side: Side, sample: PlayerControls["read"]) {
+  const lockstep = createLockstep({
+    side,
+    latency: getLatency(),
+    link: getFightLink(),
+    sample,
+    sendSteps: (steps) => sendOnline({ type: "steps", steps }),
+    sendCheck: (step, sum) => sendOnline({ type: "check", step, sum }),
+    onBroken: () => sendOnline({ type: "broken" }),
+  });
+  sendOnline({ type: "ready" });
+  return { read: lockstep.read, confirm: () => lockstep.confirm(match) };
+}
+
+/**
  * Starts a fight.
  *
  * @param challenge - Who fights, and where.
@@ -85,32 +117,52 @@ function startStage(
   assets: StageAssets,
   { parent, onStatus, onFinish }: StageOptions,
 ): Stage {
-  const { player, opponent } = challenge;
+  const { player, opponent, online } = challenge;
+  const sides = getSides(challenge);
   const skill = SKILL.base + (opponent.level - player.level) * SKILL.perLevel;
   const match = createMatch({
-    heroes: { left: player.heroId, right: opponent.heroId },
+    heroes: { left: sides.left.heroId, right: sides.right.heroId },
     skill: Math.min(SKILL.max, Math.max(SKILL.min, skill)),
     seed: Date.now(),
   });
 
   let isPaused = false;
   let shown = "";
+  const show = (status: FightStatus) => {
+    const text = JSON.stringify(status);
+    if (text === shown) return;
+    shown = text;
+    onStatus(status);
+  };
   const playSounds = createFightSounds(match, challenge);
   const controls = createPlayerControls(() => !isPaused);
+  const link = online ? connectFight(match, online.side, controls.read) : null;
+  let waitingSince: number | null = null;
+  const readControls = (): StepControls | null => {
+    if (!link) return { left: controls.read() };
+    const held = link.read();
+    const now = performance.now();
+    waitingSince = held ? null : (waitingSince ?? now);
+    if (waitingSince !== null && now - waitingSince > PATIENCE) {
+      const message = `Waiting for ${opponent.name ?? "opponent"}`;
+      show({ ...getStatus(match, sides.own), message });
+    }
+    return held;
+  };
   const scene = new FightScene({
     match,
     assets,
-    readControls: controls.read,
+    readControls,
     isCalm: wantsLessMotion(),
     onStep: (events) => {
       playSounds(events);
-      const status = getStatus(match);
-      const text = JSON.stringify(status);
-      if (text !== shown) {
-        shown = text;
-        onStatus(status);
-      }
-      if (match.outcome) onFinish(match.outcome);
+      link?.confirm();
+      show(getStatus(match, sides.own));
+      if (!match.outcome) return;
+      if (link) sendOnline({ type: "finished" });
+      // The rules see the fight from the left.
+      const hasWon = (match.outcome === "won") === (sides.own === "left");
+      onFinish(hasWon ? "won" : "lost");
     },
   });
 
@@ -139,8 +191,9 @@ function startStage(
     setPaused: (value) => {
       isPaused = value;
       controls.release();
-      scene.setPaused(value);
       calmMusic(value);
+      // An opponent elsewhere fights on. The menu then only takes the controls.
+      if (!link) scene.setPaused(value);
     },
     press: controls.set,
     destroy: () => {

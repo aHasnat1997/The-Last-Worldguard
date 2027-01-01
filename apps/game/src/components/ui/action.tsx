@@ -13,6 +13,8 @@ export interface ActionProps extends NativeProps {
   ref?: Ref<HTMLElement> | undefined;
   /** Route to open. Renders a link instead of a button. */
   to?: string | undefined;
+  /** Use "submit" for the button that sends a form. */
+  type?: "submit" | undefined;
   /** Replaces the current page in the browser history instead of adding one. */
   replace?: boolean | undefined;
   /** Blocks the action. It can still be focused, so its explanation can be read. */
@@ -33,6 +35,7 @@ export interface ActionProps extends NativeProps {
 export function Action({
   ref,
   to,
+  type,
   replace = false,
   disabled = false,
   selected = false,
@@ -52,6 +55,13 @@ export function Action({
     );
   }
   return (
-    <Button ref={ref} disabled={disabled} focusableWhenDisabled {...selection} {...props} />
+    <Button
+      ref={ref}
+      type={type ?? "button"}
+      disabled={disabled}
+      focusableWhenDisabled
+      {...selection}
+      {...props}
+    />
   );
 }

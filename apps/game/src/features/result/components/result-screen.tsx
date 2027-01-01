@@ -2,6 +2,7 @@ import { GameScreen } from "@/components/game/game-screen";
 import { NoFight } from "@/components/game/no-fight";
 import { useMatchStore } from "@/stores/match-store";
 
+import { OnlineResultView } from "./online-result-view";
 import { ResultView } from "./result-view";
 
 /**
@@ -14,9 +15,10 @@ export function ResultScreen() {
   const outcome = useMatchStore((state) => state.outcome);
 
   if (!challenge || !outcome) return <NoFight />;
+  const View = challenge.online ? OnlineResultView : ResultView;
   return (
     <GameScreen title={outcome === "won" ? "Victory" : "Defeat"} backdrop="space" dimmed>
-      <ResultView challenge={challenge} outcome={outcome} />
+      <View challenge={challenge} outcome={outcome} />
     </GameScreen>
   );
 }

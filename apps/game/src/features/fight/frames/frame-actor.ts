@@ -62,6 +62,9 @@ export interface Moment {
   intro: number | null;
 }
 
+
+/** Cooler light on the second of two equal heroes, so that players know who they are. */
+const TWIN_TINT = 0x8fa6ff;
 /** A fighter on the stage. */
 export interface Actor {
   /** Holds the fighter's pictures. */
@@ -99,7 +102,9 @@ function isRushing({ mode, moveId, heroId, age }: Fighter): boolean {
  *
  * @param scene - The scene.
  * @param art - The hero's sheets.
- * @param side - Which fighter it is.
+ * @param who - Which fighter it is.
+ * @param who.side - Their side.
+ * @param who.isTwin - Whether both players have this hero. The right one is then tinted.
  * @param shadowColor - The color of the ground in shadow.
  * @param isCalm - Whether the player asked for less motion.
  * @returns The fighter on the stage.
@@ -107,7 +112,7 @@ function isRushing({ mode, moveId, heroId, age }: Fighter): boolean {
 export function createFrameActor(
   scene: Phaser.Scene,
   art: FrameArt,
-  side: Side,
+  { side, isTwin }: { side: Side; isTwin: boolean },
   shadowColor: () => number,
   isCalm: boolean,
 ): Actor {
@@ -125,6 +130,7 @@ export function createFrameActor(
     Phaser.GameObjects.Image,
   ];
   const container = scene.add.container(0, 0, [body, glow, old, flash]);
+  if (isTwin && side === "right") for (const image of [body, old]) image.setTint(TWIN_TINT);
   flash.setTintMode(FILL_TINT);
   dark.setTintMode(FILL_TINT);
   shadowBody.add(dark);

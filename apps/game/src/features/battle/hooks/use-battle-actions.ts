@@ -2,6 +2,8 @@ import { usePurchase, type Purchase } from "@/hooks/use-purchase";
 import { useMatchStore } from "@/stores/match-store";
 import type { Challenge } from "@/types/match";
 
+import { acceptBattle } from "../data/battle-api";
+
 /** What {@link useBattleActions} returns. */
 export interface BattleActions {
   /** The stake being confirmed. */
@@ -30,10 +32,7 @@ export function useBattleActions(battle: Challenge): BattleActions {
         confirmLabel: "Stake and fight",
         cost: battle.player.stake,
         note: "The winner takes both stakes. If you lose or leave, your stake is gone.",
-        deliver: () => {
-          start(battle);
-          return Promise.resolve();
-        },
+        deliver: async () => start(await acceptBattle(battle)),
       }),
   };
 }

@@ -234,17 +234,19 @@ function stepFighters(match: Match, events: FightEvent[]): void {
  * Moves the whole fight forward by one step, a sixtieth of a second.
  *
  * @param match - The fight. It is changed.
- * @param controls - What the player holds.
+ * @param controls - What the player on the left holds.
+ * @param rival - What the player on the right holds. The computer plays when left out.
  * @returns What happened, for the picture and the sound.
  */
-export function stepMatch(match: Match, controls: Controls): FightEvent[] {
+export function stepMatch(match: Match, controls: Controls, rival?: Controls): FightEvent[] {
   const events: FightEvent[] = [];
   const { left, right } = match.fighters;
   if (match.phase === "over") return events;
 
   const isFighting = match.phase === "fight";
   readInput(left, isFighting ? controls : NO_CONTROLS);
-  readInput(right, isFighting ? chooseControls(match.brain, right, left, match.shots) : NO_CONTROLS);
+  const answer = () => rival ?? chooseControls(match.brain, right, left, match.shots);
+  readInput(right, isFighting ? answer() : NO_CONTROLS);
   // Buttons pressed while everything stands still wait, so they are not lost.
   if (match.freeze > 0) {
     match.freeze -= 1;

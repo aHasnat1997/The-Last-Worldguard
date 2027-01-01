@@ -1,7 +1,8 @@
 import * as Phaser from "phaser";
 
 import { getMove } from "../engine/moves";
-import type { Controls, Fighter, FightEvent, Weight } from "../engine/types";
+import type { StepControls } from "../engine/lockstep";
+import type { Fighter, FightEvent, Weight } from "../engine/types";
 import { stepMatch, type Match } from "../engine/match";
 import { STEPS_PER_SECOND, TIMING } from "../engine/constants";
 import type { Side } from "@/types/hero";
@@ -38,8 +39,8 @@ export interface FightSceneOptions {
   match: Match;
   /** The pictures. */
   assets: StageAssets;
-  /** Reads what the player holds. */
-  readControls: () => Controls;
+  /** Reads what is held in the next step. Null while an opponent elsewhere is behind. */
+  readControls: () => StepControls | null;
   /** Called after every step with what happened. */
   onStep: (events: readonly FightEvent[]) => void;
   /** Whether the player asked for less motion. */
@@ -106,8 +107,10 @@ export class FightScene extends Phaser.Scene {
     this.shadows = this.add.graphics();
     const back = this.add.container();
     const getShadow = () => this.getGround().shadow;
+    const { left, right } = this.options.match.fighters;
+    const isTwin = left.heroId === right.heroId;
     const createHero = (side: Side) =>
-      createFrameActor(this, assets.heroes[side], side, getShadow, isCalm);
+      createFrameActor(this, assets.heroes[side], { side, isTwin }, getShadow, isCalm);
     this.actors = { right: createHero("right"), left: createHero("left") };
     // Both shadows lie under both fighters.
     for (const side of SIDES) this.children.bringToTop(this.actors[side].container);
@@ -147,10 +150,16 @@ export class FightScene extends Phaser.Scene {
     const passed = Math.min(delta, MAX_FRAME_MS) * (isSlow ? SLOW.speed : 1);
     this.waiting += passed;
     while (this.waiting >= STEP_MS) {
+      const controls = readControls();
+      if (!controls) {
+        // Hold the last moment, and do not rush afterwards.
+        this.waiting = STEP_MS;
+        break;
+      }
       this.waiting -= STEP_MS;
       for (const side of SIDES) this.actors[side].remember(match.fighters[side]);
       const round = match.round;
-      const events = stepMatch(match, readControls());
+      const events = stepMatch(match, controls.left, controls.right);
       if (match.round !== round) {
         for (const side of SIDES) this.actors[side].remember(match.fighters[side]);
       }

@@ -1,4 +1,6 @@
 import { HERO_SUMMARIES } from "@/lib/data/heroes";
+import type { Side } from "@/types/hero";
+
 import type { FighterStatus, FightStatus } from "../types";
 
 import { FULL, STEPS_PER_SECOND, TIMING } from "./constants";
@@ -50,14 +52,15 @@ function summarize({ health, healthBefore, power, roundsWon }: Fighter): Fighter
  * Reduces a fight to what the interface shows.
  *
  * @param match - The fight.
+ * @param own - The side of the player.
  * @returns The status.
  */
-export function getStatus(match: Match): FightStatus {
+export function getStatus(match: Match, own: Side = "left"): FightStatus {
   const { left, right } = match.fighters;
   return {
     round: match.round,
     secondsLeft: Math.ceil(match.time / STEPS_PER_SECOND),
-    hits: right.comboTaken,
+    hits: (own === "left" ? right : left).comboTaken,
     message: getMessage(match),
     fighters: { left: summarize(left), right: summarize(right) },
   };

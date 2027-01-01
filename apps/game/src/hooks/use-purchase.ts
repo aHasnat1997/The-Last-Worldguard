@@ -36,7 +36,8 @@ export interface Purchase {
 type Status = "closed" | "asking" | "busy" | "failed";
 
 /**
- * Runs the steps of spending resources: ask, deliver, then pay.
+ * Runs the steps of spending resources: ask, deliver, then pay. With a server,
+ * delivering and paying are one step there.
  *
  * @returns State and actions, ready for `PurchaseDialog`.
  * @example

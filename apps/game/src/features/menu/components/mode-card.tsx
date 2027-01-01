@@ -17,7 +17,7 @@ export interface ModeCardProps {
   /** The hero on the card, in front of their planet. */
   heroId: HeroId;
   /** The route it opens. Without one the mode is announced, but cannot be played yet. */
-  to?: string;
+  to?: string | undefined;
 }
 
 /**

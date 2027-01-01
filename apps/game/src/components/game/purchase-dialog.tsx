@@ -1,6 +1,7 @@
 import { ResourceList } from "@/components/game/resource-list";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import type { Purchase } from "@/hooks/use-purchase";
+import { listResources } from "@/lib/resources";
 
 /** Props for {@link PurchaseDialog}. */
 export interface PurchaseDialogProps {
@@ -26,7 +27,13 @@ export function PurchaseDialog({ purchase }: PurchaseDialogProps) {
       description={
         <>
           <span className="flex flex-wrap items-center gap-3">
-            This costs <ResourceList amounts={offer?.cost ?? {}} className="text-white" />
+            {offer && listResources(offer.cost).length === 0 ? (
+              "You have nothing left to give, so this is free."
+            ) : (
+              <>
+                This costs <ResourceList amounts={offer?.cost ?? {}} className="text-white" />
+              </>
+            )}
           </span>
           {offer?.note !== undefined && <p className="mt-1">{offer.note}</p>}
           {hasFailed && (
