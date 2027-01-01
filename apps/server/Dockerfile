@@ -4,7 +4,7 @@ WORKDIR /app
 
 RUN apk add --no-cache build-base ca-certificates git
 
-COPY go.mod ./
+COPY go.mod go.sum ./
 RUN go mod download
 
 COPY . .
@@ -22,5 +22,9 @@ ENV HOST=0.0.0.0 \
     PORT=8080
 
 EXPOSE 8080
+
+# Also fails without the database, so a wrong DATABASE_URL is noticed.
+HEALTHCHECK --interval=10s --timeout=5s --start-period=20s \
+  CMD wget -q -O /dev/null "http://127.0.0.1:${PORT}/health" || exit 1
 
 CMD ["/app/server"]

@@ -40,6 +40,12 @@ This file provides context about the project for AI assistants.
 - The game never sends prices or balances, only what the player wants. The server cannot see a fight, so it believes who won: once per battle, and never within 8 seconds. A battle left open counts as lost when the next one starts
 - Errors are `{"error":{"code","message"}}`; the game shows the message to the player. Always pass `c.Request.Context()` to the database, never the Gin context, which Gin uses again for the next request
 
+### Hosting
+
+- Merging into `main` deploys: `.github/workflows/ci.yml` tests, builds the images of the game and the server and pushes them to `ghcr.io`; when it succeeds, `cd.yml` calls the API of Dokploy. CD finds CI by its name, so keep `name: CI`. There the game, the server and PostgreSQL are three services (steps and settings in the README). Only the game is public; its `nginx.conf` passes `/api/` and `/ws` to `SERVER_URL`
+- The images hold no settings: both read them when they start. The game is built with `VITE_SERVER_URL=/`, which means "the address of the page", so never put a domain into a build. `docker-compose.yml` runs the same images locally
+- The Content-Security-Policy is in `apps/game/nginx.conf` and only counts in Docker, not in `bun run dev`. Anything loaded from a new place needs an entry there
+
 ### Database
 
 - Database: postgres, or an SQLite file without `DATABASE_URL`. The server creates its tables when it starts. Its tests use SQLite, or the PostgreSQL database in `TEST_DATABASE_URL`, whose accounts they delete

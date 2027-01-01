@@ -1,6 +1,9 @@
 import { env } from "@The-Last-Worldguard/env/web";
 
-const SERVER_URL = env.VITE_SERVER_URL?.replace(/\/+$/, "");
+/** "/" means the address of the page, so that one build works under every domain. */
+const SERVER_URL = (
+  env.VITE_SERVER_URL === "/" ? window.location.origin : env.VITE_SERVER_URL
+)?.replace(/\/+$/, "");
 /** Where players are connected with each other. */
 export const SOCKET_URL = SERVER_URL === undefined ? undefined : `${SERVER_URL.replace(/^http/, "ws")}/ws`;
 /** A server that takes longer than this many milliseconds counts as unreachable. */

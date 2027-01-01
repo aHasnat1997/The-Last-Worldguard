@@ -1,14 +1,16 @@
-node_modules
+# "**/" also finds them in apps/ and packages/
+**/node_modules
+**/.env*
+**/dist
+**/dev-dist
+**/.nx
+**/*.log
+**/*.tsbuildinfo
+**/__pycache__
 .git
-.env*
-*.log
-dist
-.next
 .turbo
 .venv
-__pycache__
-*.pyc
-target
-build
-.gradle
-out
+.vercel
+# Not needed to build the game. The server is built from its own folder.
+apps/server
+resources

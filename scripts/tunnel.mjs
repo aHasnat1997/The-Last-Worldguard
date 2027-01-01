@@ -6,6 +6,7 @@
 import { spawn, spawnSync } from "node:child_process";
 import { mkdtempSync, rmSync } from "node:fs";
 import { createRequire } from "node:module";
+import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
@@ -13,9 +14,9 @@ import { pathToFileURL } from "node:url";
 const ROOT = path.resolve(import.meta.dirname, "..");
 const GAME = path.join(ROOT, "apps/game");
 const SERVER = path.join(ROOT, "apps/server");
-/** Not the ports of `bun run dev`, so that both can run. */
 const GAME_PORT = 4173;
-const SERVER_PORT = 8090;
+/** The server always has this port, so this cannot run next to `bun run dev`. */
+const SERVER_PORT = 8080;
 /** Seconds that a step may take before something must be wrong. */
 const PATIENCE = 40;
 
@@ -87,6 +88,16 @@ function openTunnel() {
   });
 }
 
+/** Whether no other program uses a port. */
+function isFree(port) {
+  return new Promise((resolve) => {
+    const probe = createServer();
+    probe.once("error", () => resolve(false));
+    // On all addresses, like the server of `bun run dev`.
+    probe.listen(port, () => probe.close(() => resolve(true)));
+  });
+}
+
 async function waitForServer() {
   for (let tries = 0; tries < PATIENCE * 4; tries += 1) {
     const isUp = await fetch(`http://127.0.0.1:${SERVER_PORT}/health`).then(
@@ -128,6 +139,11 @@ if (spawnSync("cloudflared", ["--version"]).error) {
     "cloudflared is not installed. On Arch and CachyOS: sudo pacman -S cloudflared\n" +
       "  Other systems: https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/downloads/",
   );
+}
+
+// Before the tunnel opens, or visitors would reach the other program.
+if (!(await isFree(SERVER_PORT))) {
+  fail(`Port ${SERVER_PORT} is in use. Stop "bun run dev" first, then try again.`);
 }
 
 console.log("1/3 Opening the tunnel...");
