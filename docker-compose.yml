@@ -5,14 +5,11 @@ services:
     build:
       context: .
       dockerfile: apps/game/Dockerfile.vite
-      args:
-        VITE_SERVER_URL: http://localhost:8080
-    env_file:
-      - apps/game/.env
     ports:
       - "3001:3000"
     environment:
-      - NODE_ENV=production
+      # nginx passes /api/ and /ws on to it.
+      - SERVER_URL=http://app:8080
     depends_on:
       - app
     restart: unless-stopped

@@ -1,57 +1,94 @@
+// Package models describes the tables of the database.
 package models
 
-import (
-	"time"
+import "time"
 
-	"gorm.io/gorm"
+// Account is a person who can sign in. Never send it to a client as it is.
+type Account struct {
+	ID        uint `gorm:"primaryKey"`
+	CreatedAt time.Time
+	UpdatedAt time.Time
+	// Email is in lower case, so that everybody has only one account.
+	Email string `gorm:"size:254;uniqueIndex;not null"`
+	// Name is what other players see.
+	Name string `gorm:"size:20;not null"`
+	// NameKey is the name in lower case. Nobody can take a name that looks the same.
+	NameKey      string `gorm:"size:80;uniqueIndex;not null"`
+	PasswordHash string `gorm:"size:100;not null"`
+
+	Sessions []Session `gorm:"constraint:OnDelete:CASCADE"`
+	Battles  []Battle  `gorm:"constraint:OnDelete:CASCADE"`
+	Player   *Player   `gorm:"constraint:OnDelete:CASCADE"`
+}
+
+// Session is one browser in which an account is signed in.
+type Session struct {
+	ID        uint `gorm:"primaryKey"`
+	CreatedAt time.Time
+	AccountID uint `gorm:"index;not null"`
+	// TokenHash is the SHA-256 of the cookie. A stolen database signs nobody in.
+	TokenHash string    `gorm:"size:64;uniqueIndex;not null"`
+	ExpiresAt time.Time `gorm:"index;not null"`
+}
+
+// Player is the progress of an account in the game.
+type Player struct {
+	AccountID uint `gorm:"primaryKey;autoIncrement:false"`
+	UpdatedAt time.Time
+
+	// What the player picked. Empty texts mean that it follows the hero.
+	HeroID     string `gorm:"size:20;not null"`
+	PlanetName string `gorm:"size:60;not null"`
+	Ground     string `gorm:"size:20;not null"`
+	PlanetLook string `gorm:"size:20;not null"`
+
+	Food     int `gorm:"not null"`
+	Medicine int `gorm:"not null"`
+	Money    int `gorm:"not null"`
+	Coins    int `gorm:"not null"`
+
+	Level      int `gorm:"not null"`
+	Experience int `gorm:"not null"`
+	Wins       int `gorm:"not null"`
+	Losses     int `gorm:"not null"`
+
+	Health      int `gorm:"not null"`
+	ShotLevel   int `gorm:"not null"`
+	RisingLevel int `gorm:"not null"`
+	RushLevel   int `gorm:"not null"`
+	SuperLevel  int `gorm:"not null"`
+
+	FoodNeed          int `gorm:"not null"`
+	HealthNeed        int `gorm:"not null"`
+	CityNeed          int `gorm:"not null"`
+	CityLevel         int `gorm:"not null"`
+	BattlegroundLevel int `gorm:"not null"`
+	FarmLevel         int `gorm:"not null"`
+	HospitalLevel     int `gorm:"not null"`
+}
+
+// How a battle stands.
+const (
+	BattleOpen = "open"
+	BattleWon  = "won"
+	BattleLost = "lost"
 )
 
-// User represents a user in the system
-type User struct {
-	ID        uint           `gorm:"primarykey" json:"id"`
-	CreatedAt time.Time      `json:"created_at"`
-	UpdatedAt time.Time      `json:"updated_at"`
-	DeletedAt gorm.DeletedAt `gorm:"index" json:"-"`
-	Name      string         `gorm:"size:255;not null" json:"name"`
-	Email     string         `gorm:"size:255;uniqueIndex;not null" json:"email"`
-	Posts     []Post         `gorm:"foreignKey:AuthorID" json:"posts,omitempty"`
-}
+// Battle is one fight. The stake is taken when it starts.
+type Battle struct {
+	ID         uint      `gorm:"primaryKey"`
+	CreatedAt  time.Time `gorm:"not null"`
+	AccountID  uint      `gorm:"index:idx_battle_account_status,priority:1;not null"`
+	Status     string    `gorm:"size:10;index:idx_battle_account_status,priority:2;not null"`
+	FinishedAt *time.Time
 
-// Post represents a blog post
-type Post struct {
-	ID        uint           `gorm:"primarykey" json:"id"`
-	CreatedAt time.Time      `json:"created_at"`
-	UpdatedAt time.Time      `json:"updated_at"`
-	DeletedAt gorm.DeletedAt `gorm:"index" json:"-"`
-	Title     string         `gorm:"size:255;not null" json:"title"`
-	Content   string         `gorm:"type:text" json:"content"`
-	Published bool           `gorm:"default:false" json:"published"`
-	AuthorID  uint           `gorm:"not null" json:"author_id"`
-	Author    *User          `gorm:"foreignKey:AuthorID" json:"author,omitempty"`
-}
+	HeroID        string `gorm:"size:20;not null"`
+	OpponentID    string `gorm:"size:20;not null"`
+	PlayerLevel   int    `gorm:"not null"`
+	OpponentLevel int    `gorm:"not null"`
 
-// UserCreate is used for creating a new user
-type UserCreate struct {
-	Name  string `json:"name" binding:"required"`
-	Email string `json:"email" binding:"required,email"`
-}
-
-// UserUpdate is used for updating a user
-type UserUpdate struct {
-	Name  *string `json:"name,omitempty"`
-	Email *string `json:"email,omitempty"`
-}
-
-// PostCreate is used for creating a new post
-type PostCreate struct {
-	Title    string `json:"title" binding:"required"`
-	Content  string `json:"content"`
-	AuthorID uint   `json:"author_id" binding:"required"`
-}
-
-// PostUpdate is used for updating a post
-type PostUpdate struct {
-	Title     *string `json:"title,omitempty"`
-	Content   *string `json:"content,omitempty"`
-	Published *bool   `json:"published,omitempty"`
+	// What the player put in, which can be less than what the opponent put in.
+	Food     int `gorm:"not null"`
+	Medicine int `gorm:"not null"`
+	Money    int `gorm:"not null"`
 }

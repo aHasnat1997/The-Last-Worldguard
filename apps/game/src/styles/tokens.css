@@ -1,0 +1,310 @@
+/*
+ * Design tokens. Sizes are in rem, and 1rem is 16px on the 1280x720 design,
+ * so a 28px design value is 1.75rem.
+ */
+@theme {
+  /* Drop Tailwind's default palette so only design tokens can be used. */
+  --color-*: initial;
+  /* Worn bone, warm black, dried blood and tarnished brass, taken from the
+   * heroes' own pictures. */
+  --color-white: #f2ede4;
+  --color-ink: #0d0b0a;
+  --color-panel: #161210;
+  --color-iron: #29231f;
+  --color-steel: #463e38;
+  --color-ash: #574e47;
+  --color-muted: #bdb2a4;
+  /* The one color that says "act here". Light text goes on it. It belongs to
+   * the player's hero, see the end of this file. */
+  --color-accent: #1f6a45;
+  --color-accent-light: #27784f;
+  --color-accent-dark: color-mix(in srgb, var(--color-accent) 68%, var(--color-ink));
+  /* The light of the hero's power. For large shapes, not for text. */
+  --color-accent-glow: var(--color-jade-glow);
+  /* Highlighted text, numbers and full bars. Dark text goes on it. */
+  --color-brass: #d3a55b;
+  --color-brass-light: #ecd09a;
+
+  --color-food: #9db368;
+  --color-medicine: #d9646a;
+  --color-money: #9db7c2;
+  --color-frostbite: #7d97a6;
+
+  /* The heroes' own colors: mid tones, so that dark figures stand out from
+   * them. "-light" is for huge letters on the color itself, "-glow" for small
+   * text on dark panels and for frames behind silhouettes. */
+  --color-rust: #6e3b28;
+  --color-rust-glow: #dc9c74;
+  --color-frost: #3f5565;
+  --color-frost-glow: #a9c2cf;
+  --color-void: #37306a;
+  --color-void-glow: #b3a4f2;
+  --color-ember: #7c4a22;
+  --color-ember-glow: #f0ae6c;
+  --color-bone: #595144;
+  --color-bone-glow: #ddd0b6;
+  --color-jade: #345549;
+  --color-jade-glow: #96c2b0;
+  --color-gold: #6a5330;
+  --color-gold-glow: #dcc188;
+  --color-crimson: #6a232a;
+  --color-crimson-glow: #dd8f8b;
+  --color-violet: #51396b;
+  --color-violet-glow: #c8a9ec;
+  --color-sky: #4c5a64;
+  --color-sky-glow: #cfdde2;
+
+  --font-sans: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --font-display: "Bowlby One", "Arial Black", sans-serif;
+
+  --text-*: initial;
+  --text-key: 1.1875rem;
+  --text-key--line-height: 1.875rem;
+  --text-caption: 1.3125rem;
+  --text-caption--line-height: 1.5rem;
+  --text-note: 1.5rem;
+  --text-note--line-height: 1.875rem;
+  --text-body: 1.625rem;
+  --text-body--line-height: 1.875rem;
+  --text-heading: 1.75rem;
+  --text-heading--line-height: 2rem;
+  --text-title: 2rem;
+  --text-title--line-height: 2.25rem;
+  --text-action: 2.25rem;
+  --text-action--line-height: 2.625rem;
+  --text-menu: 2.625rem;
+  --text-menu--line-height: 3.125rem;
+  --text-menu-selected: 3.625rem;
+  --text-menu-selected--line-height: 4rem;
+  --text-name: 2.875rem;
+  --text-name--line-height: 3.375rem;
+  --text-action-lg: 2.5rem;
+  --text-action-lg--line-height: 2.875rem;
+  --text-banner: 3.125rem;
+  --text-banner--line-height: 3.25rem;
+  --text-hero: 4.125rem;
+  --text-hero--line-height: 3.875rem;
+  --text-timer: 3.75rem;
+  --text-timer--line-height: 4rem;
+  --text-versus: 5.75rem;
+  --text-versus--line-height: 6.875rem;
+  --text-hits: 6.5rem;
+  --text-hits--line-height: 1;
+  --text-display: 5.25rem;
+  --text-display--line-height: 4.75rem;
+
+  /* A figure that steps up, and paint that hangs in the air. */
+  --animate-rise: rise 700ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  --animate-drift: drift 9s ease-in-out infinite alternate;
+
+  /* The burst of power of the hero on the main page. `power-burst.tsx` sets when it starts. */
+  --animate-power-shake: power-shake 420ms linear both;
+  --animate-power-rays: power-rays 1300ms cubic-bezier(0.1, 0.8, 0.3, 1) both;
+  --animate-power-ring: power-ring 900ms cubic-bezier(0.1, 0.7, 0.3, 1) both;
+  --animate-power-shard: power-shard 1000ms cubic-bezier(0.1, 0.7, 0.4, 1) both;
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(5%) scale(1.06);
+    }
+  }
+
+  @keyframes drift {
+    to {
+      transform: translate(0.75rem, -1rem) rotate(3deg);
+    }
+  }
+
+  @keyframes power-shake {
+    15% {
+      transform: translate(-0.8%, 0.5%);
+    }
+    35% {
+      transform: translate(0.6%, -0.5%);
+    }
+    55% {
+      transform: translate(-0.4%, -0.3%);
+    }
+    75% {
+      transform: translate(0.2%, 0.2%);
+    }
+  }
+
+  @keyframes power-rays {
+    from {
+      opacity: 0;
+      transform: scale(0.2);
+    }
+    8%,
+    40% {
+      opacity: 1;
+    }
+    to {
+      opacity: 0;
+      transform: scale(1.3) rotate(14deg);
+    }
+  }
+
+  @keyframes power-ring {
+    from {
+      opacity: 0;
+      transform: scale(0.05);
+    }
+    8%,
+    45% {
+      opacity: 1;
+    }
+    to {
+      opacity: 0;
+      transform: scale(1);
+    }
+  }
+
+  @keyframes power-shard {
+    from {
+      opacity: 0;
+      transform: translateX(8svh) scaleX(0.3);
+    }
+    10%,
+    50% {
+      opacity: 1;
+    }
+    to {
+      opacity: 0;
+      transform: translateX(72svh) scaleX(1);
+    }
+  }
+
+  --default-transition-duration: 180ms;
+  --default-transition-timing-function: ease-out;
+}
+
+/* A slanted surface. Set its fill with [--surface:...].
+ * The shape is a skewed ::before rather than a clip-path, because a clip-path
+ * would also cut off the focus outline. */
+@utility slant-surface {
+  position: relative;
+  isolation: isolate;
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0 0.375rem;
+    z-index: -1;
+    transform: skewX(-10deg);
+    background: var(--surface);
+    transition: background-color 180ms ease-out;
+  }
+
+  &:focus-visible {
+    outline: none;
+  }
+
+  &:focus-visible::before {
+    outline: 0.1875rem solid var(--color-white);
+    outline-offset: 0.1875rem;
+  }
+}
+
+/* Smallest comfortable touch target, whatever the current screen scale. */
+@utility touch-target {
+  min-width: 44px;
+  min-height: 44px;
+}
+
+/* The upright, slightly leaning lettering of names and big numbers. */
+@utility lettering {
+  font-family: var(--font-display);
+  font-style: normal;
+  text-transform: uppercase;
+  transform: skewX(-8deg);
+}
+
+/* Pale mist behind a figure, so that dark armor stands out from a dark wall.
+ * Move it with [--mist-x:...] and widen it with [--mist-width:...]. */
+@utility mist {
+  background-image: radial-gradient(
+    var(--mist-width, 36%) 68% at var(--mist-x, 50%) 42%,
+    color-mix(in srgb, var(--color-white) 30%, transparent),
+    transparent
+  );
+}
+
+/* Lifts small text off a busy picture. */
+@utility text-lift {
+  text-shadow: 0 0.125rem 0 var(--color-ink);
+}
+
+/* A thick dark outline around large lettering. */
+@utility text-outline {
+  -webkit-text-stroke: 0.6875rem var(--color-ink);
+  paint-order: stroke fill;
+}
+
+/* A frame with its bottom right corner cut off. */
+@utility cut-corner {
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    100% calc(100% - 1.5rem),
+    calc(100% - 1.5rem) 100%,
+    0 100%
+  );
+}
+
+/* Phones held sideways. */
+@custom-variant short (@media (max-height: 30rem));
+
+/* The interface takes the colors of the player's hero. Layout sets the
+ * attribute on the page. Light text needs a contrast of 4.5 on both. */
+[data-hero="orun"] {
+  --color-accent: #1f6a45;
+  --color-accent-light: #27784f;
+  --color-accent-glow: var(--color-jade-glow);
+}
+[data-hero="gorath"] {
+  --color-accent: #9f3114;
+  --color-accent-light: #b43a19;
+  --color-accent-glow: var(--color-rust-glow);
+}
+[data-hero="chhaya"] {
+  --color-accent: #6238a6;
+  --color-accent-light: #7146b8;
+  --color-accent-glow: var(--color-violet-glow);
+}
+[data-hero="kankal"] {
+  --color-accent: #924a12;
+  --color-accent-light: #a0541a;
+  --color-accent-glow: var(--color-ember-glow);
+}
+[data-hero="raktima"] {
+  --color-accent: #9a1730;
+  --color-accent-light: #b01f3a;
+  --color-accent-glow: var(--color-crimson-glow);
+}
+[data-hero="himani"] {
+  --color-accent: #23628e;
+  --color-accent-light: #2c709e;
+  --color-accent-glow: var(--color-frost-glow);
+}
+[data-hero="timir"] {
+  --color-accent: #4a31b0;
+  --color-accent-light: #5a40c4;
+  --color-accent-glow: var(--color-void-glow);
+}
+[data-hero="aurelia"] {
+  --color-accent: #7d5c14;
+  --color-accent-light: #876419;
+  --color-accent-glow: var(--color-brass-light);
+}
+[data-hero="kallista"] {
+  --color-accent: #7a5a00;
+  --color-accent-light: #876504;
+  --color-accent-glow: var(--color-gold-glow);
+}
+[data-hero="vesper"] {
+  --color-accent: #6b5a3c;
+  --color-accent-light: #786647;
+  --color-accent-glow: var(--color-bone-glow);
+}

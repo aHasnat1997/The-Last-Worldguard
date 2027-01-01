@@ -1,0 +1,48 @@
+# Deploys the images that ci.yml has published.
+name: CD
+
+on:
+  # GitHub only follows this in the file on the default branch.
+  workflow_run:
+    workflows: ["CI"]
+    types: [completed]
+    branches: ["main"]
+  # Deploys the latest images again by hand, from the Actions tab
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency: deploy
+
+jobs:
+  deploy:
+    name: Deploy on Dokploy
+    # Also runs by hand. Otherwise only after a CI that worked, and never for a
+    # pull request: one from a branch that is called "main" elsewhere also gets here.
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push')
+    runs-on: ubuntu-latest
+    env:
+      DOKPLOY_URL: ${{ secrets.DOKPLOY_URL }}
+      DOKPLOY_API_KEY: ${{ secrets.DOKPLOY_API_KEY }}
+      SERVER_ID: ${{ secrets.DOKPLOY_SERVER_ID }}
+      GAME_ID: ${{ secrets.DOKPLOY_GAME_ID }}
+    steps:
+      # The server first, because a new game may need what is new in it.
+      - name: Ask Dokploy to deploy the server and the game
+        run: |
+          for name in DOKPLOY_URL DOKPLOY_API_KEY SERVER_ID GAME_ID; do
+            if [ -z "${!name}" ]; then
+              echo "::error::The secret for $name is missing. See Deployment in the README."
+              exit 1
+            fi
+          done
+          for id in "$SERVER_ID" "$GAME_ID"; do
+            curl --fail-with-body --silent --show-error --max-time 60 \
+              -X POST "${DOKPLOY_URL%/}/api/application.deploy" \
+              -H "x-api-key: $DOKPLOY_API_KEY" \
+              -H "Content-Type: application/json" \
+              -d "{\"applicationId\":\"$id\"}"
+          done

@@ -1,0 +1,70 @@
+{
+  "fps": 60,
+  "timingSource": "ART-GUIDE move table; launcher/air-chase are proposed additions",
+  "clips": {
+    "idle": {
+      "duration": 1.6,
+      "loop": true,
+      "note": "breathing, feather/tassel/cloth sway, orb pulse"
+    },
+    "walk-forward": {
+      "duration": 0.72,
+      "loop": true,
+      "note": "leg swing, counter arm swing, cloth lag"
+    },
+    "dash": {
+      "duration": 0.34,
+      "loop": false,
+      "note": "lean, afterimage, dust, feathers stream back"
+    },
+    "guard": {
+      "duration": 0.4,
+      "loop": true,
+      "note": "staff across body, crouch slightly"
+    },
+    "light-attack": {
+      "duration": 0.3,
+      "hitAt": 0.08,
+      "loop": false,
+      "note": "staff jab to chest (guide timing)"
+    },
+    "heavy-attack": {
+      "duration": 0.6,
+      "hitAt": 0.2,
+      "loop": false,
+      "note": "overhead staff slam, ground burst"
+    },
+    "launcher": {
+      "duration": 0.62,
+      "hitAt": 0.15,
+      "loop": false,
+      "note": "rising staff uppercut \u2014 NEW air state, clash feel"
+    },
+    "air-chase": {
+      "duration": 0.52,
+      "hitAt": 0.12,
+      "loop": false,
+      "note": "jumping staff strike downwards \u2014 NEW"
+    },
+    "hit-reaction": {
+      "duration": 0.42,
+      "loop": false,
+      "note": "snap back, head/tassels whip, hitstop 3f"
+    },
+    "ko": {
+      "duration": 1.1,
+      "loop": false,
+      "note": "fall back, bounce once, cloth settles"
+    },
+    "victory": {
+      "duration": 1.4,
+      "loop": false,
+      "note": "staff raised, orb flare, feathers spread"
+    },
+    "clash-combo": {
+      "duration": 2.2,
+      "loop": false,
+      "note": "dash > light > launcher > air chase > slam, effects + hitstop"
+    }
+  }
+}

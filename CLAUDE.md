@@ -4,7 +4,7 @@ This file provides context about the project for AI assistants.
 
 ## Project Overview
 
-- **Ecosystem**: Typescript
+- **Ecosystem**: TypeScript (frontend) and Go (server)
 
 ## Tech Stack
 
@@ -13,18 +13,46 @@ This file provides context about the project for AI assistants.
 
 ### Frontend
 
-- Framework: react-vite, native-uniwind
+- Framework: react-vite
+- Game engine: Phaser, loaded only for `/fight`. In `src/features/fight`, `engine/` has the rules (no Phaser, 60 fixed steps per second, unit-tested), `stage/` draws the place, the camera and what code draws (dust, stones, sparks, the beam of the storm style in `beam.ts`), `frames/` shows the heroes and their effects, and `components/` is the React HUD, menus and touch controls. The rules never change for a picture: `stage/impact-feel.ts` (trembling and shaking per kind of hit) is only visual, the rules have their own `FREEZE`
+- Heroes: ten, each drawn by hand: Orun, Gorath, Chhaya, Kankal, Raktima, Himani, Timir, Aurelia, Kallista and Sister Vesper. Every movement is a whole drawing, so there are no joints. Their data is in `packages/characters/src/heroes` (`DRAWN_HEROES`), made from `resources/THE-LAST-WORLDGUARD-MASTER` (keep it in git) by `packages/characters/scripts/import-hero.py`, `import-effects.py` and `make-life.py` (Python with numpy and Pillow); never edit the sheets or their `.json` by hand. Each hero has a second sheet at 70 % of the size (`frames-small.webp`), which `frame-loader.ts` picks on phones
+- How heroes are shown (`src/features/fight/frames`): `pose-table.ts` lists the drawings of each attack, `pick-pose.ts` picks one from the state of the rules (no Phaser, unit-tested), `frame-actor.ts` adds fading, leaning, stretching and copies, and `frame-effects.ts` plays the drawn effects. `stage/recolor.ts` paints the shared effects in the `colors` of a hero when a fight loads
+- Hero data: ids in `src/types/hero.ts`; names, titles, quotes, planets and powers in `src/lib/data/heroes.ts`; fighting style and strength in `engine/hero-kits.ts`; colors for the menus in `src/lib/hero-colors.ts` and for sparks and beams in `stage/themes.ts`; stories and close-ups in `features/heroes/data/heroes-api.ts`. The main page shows only the player's hero, on their ground, in `features/menu/components/hero-poster.tsx`; `hero-places.ts` centers each figure. `living-figure.tsx` moves the one large picture with a small WebGL shader in `features/menu/living` (no Phaser): once per page load the hero gathers power in the shadow and bursts into light (`power-up.ts`, `power-burst.tsx`), then they breathe. Never use the drawings of the fight here: they are less than half as large and look blurry next to the figure. Everything follows one breath and the feet stay still, because swaying and waving looked like floating. Which parts hang loose, float and glow is in `packages/characters/scripts/life.json`; `make-life.py` makes `life.webp` from it. With reduced motion or without WebGL the still figure stays (`src/lib/motion.ts`). The lettering behind them fits the battleground: one stencil per planet in `src/assets/titles` (`getGroundTitle`), painted by `apps/game/scripts/make-titles.py` from open-licensed fonts and the materials in `scripts/titles`. The game never loads these fonts. A new battleground needs a title too. The logo (`src/assets/brand/logo.webp`, not on any page now) and the icon (`public/game-icon.png`, from which the build makes all app icons) are smaller copies of `resources/logo.png` and `resources/icon.png`
+- Game modes: Play on the main page opens `/play` (`features/menu/components/mode-screen.tsx`) with Battle and Multiplayer. Multiplayer opens `/multiplayer`; the demo has no server and only announces it as "Upcoming" (a `ModeCard` without `to`). Battle is `features/battle`: `/battle` shows all planets (the player's own cannot be fought), `/battle/:heroId` shows both sides and the stakes, then the fight starts at `/fight`. Opponents and stakes come from the server, or are mock data in the demo (`battle-api.ts`)
+- Server and demo: `src/lib/api/client.ts` talks to the server (`send`, `ApiError`, one new token when the old one runs out). `hasServer` is false without `VITE_SERVER_URL`; then the game is a demo with mock data and no accounts, as on Vercel now. Each `*-api.ts` of a feature decides this itself, so components never ask. Every answer about the player goes through `src/stores/server-player.ts`, which shows the new balance; `spend` and `earn` do nothing with a server, because it takes and pays by itself. Tests run as a demo; a test of the server mocks `@The-Last-Worldguard/env/web` and uses `src/test/fake-server.ts`
+- Accounts: `src/stores/session-store.ts` knows who is signed in, `src/app/session-gate.tsx` leads everybody else to `/login`, and `features/account` has `/login`, `/register` and `/account` (profile, name, password, sign out, delete). The access token is only in memory. The choices of the settings count at once and `src/stores/choices-sync.ts` saves them in the background; signing in replaces them with those of the account, registering keeps them
+- Multiplayer: `features/multiplayer` asks for a friend's email, `src/app/online-host.tsx` shows a challenge on every screen and opens the fight, `src/stores/online-store.ts` has the state, and `src/lib/online` the WebSocket. Both browsers run the same rules and only send which buttons are held (`engine/lockstep.ts`), so the rules must stay exactly repeatable: no `Math.random`, clock, or `Math.sin` and the like in `engine/`. Both devices show the same picture, so the challenged player stands on the right (`sides.ts`). A press counts a few steps later, depending on the connection. Checksums find fights that differ, for example between two versions of the game. Online fights have no stakes, no experience, and no pause
+- Colors of the interface: the action color (`accent`, `accent-light`, `accent-dark`, `accent-glow`) belongs to the player's hero. `Layout` sets `data-hero` on the page and `src/styles/tokens.css` has the values. Light text needs a contrast of 4.5 on `accent` and `accent-light`
+- Battlegrounds: one painted picture per planet in `src/assets/grounds` (Verdara, Agnis, Noctis, Kharun, Raktis, Himara, Umbra, Celestia, Vajra, Sanctum), made by `apps/game/scripts/import-grounds.py`. It crops each picture so its floor is under the fighters (`FLOOR_ENDS`), makes the small ones in `previews`, and darkens Umbra for the menus (`backgrounds/space.webp`). A tie is decided on Umbra (`LAST_GROUND`), which also stands in for unknown planets. What floats in the air (embers, snow, feathers, rain) is `air` in `src/lib/data/grounds.ts`; `stage/air.ts` says how it looks and moves (no Phaser, unit-tested) and `stage/weather.ts` draws it. With reduced motion the air is empty. `GroundImage` shows a battleground behind anything, and `GameScreen` has the backdrops `space` and `home` (the player's own ground)
+- Settings (`/settings`): the player's hero, ground, planet name, planet look and sound. All but the sound live in `src/stores/player-store.ts`, are saved in the browser and checked by `player-choices.ts`. Heroes, grounds and looks of earlier versions become those that took their place there (`HEIRS`, `NEW_GROUNDS`, `NEW_LOOKS`), so never remove an id without adding it. Read the name and ground with `selectPlanetName` and `selectGround`, not from the hero. Read the look with `selectPlanetLook`; until the player picks one it follows the hero's planet. Looks are in `src/lib/data/planet-looks.ts`, one per planet, and their pictures are made from the pack's battlegrounds by `apps/game/scripts/make-planets.py`
+- Sound: `src/lib/audio` has the mixer (made with the player's first click or key, because browsers forbid sound before), `music.ts` (one piece at a time, fading) and `effects.ts` (another recording and pitch each time). Volumes are in `src/stores/sound-store.ts`, changed in Settings under Sound; the main page has a button each to switch music and effects off (`sound-switches.tsx`); the loudness of each sound next to the others is `EFFECT_LEVELS` in `sound-files.ts`. `src/app/game-sound.tsx` picks the music of a page and gives every button its sound; put `data-silent` around buttons that should have none. In a fight, `stage/sound-cues.ts` says which sounds belong to an event (no Phaser, unit-tested) and `stage/fight-sounds.ts` plays them, with the song of the round's planet. Never edit the files in `src/assets/music` and `src/assets/effects`: `apps/game/scripts/make-music.py` makes the songs written in `scripts/sounds/songs.py`, and `make-effects.py` makes the sounds in `scripts/sounds/recipes.py` (Python with numpy, FluidSynth, ffmpeg and the GeneralUser GS sound set). A new battleground needs a song too
+- Lint: ESLint with typescript-eslint and eslint-plugin-jsdoc (needs TypeScript 6 in `apps/game`)
 - CSS: tailwind
-- UI Library: shadcn-ui
+- UI Library: Base UI components in `src/components/ui`, styled with the tokens in `src/styles/tokens.css`
 - State: zustand
+
+### Server
+
+- Go with Gin and GORM
+- WebSocket: gorilla/websocket (`GET /ws`, `internal/ws`). The first message brings the access token. `hub.go` has the invitations, `fight.go` relays the fights and ends them when somebody leaves or stands still. Everything is in memory, so only one server may run. The messages must match `apps/game/src/lib/online/messages.ts`
+- `internal/api` has the routes, `internal/game` the rules (prices, stakes, levels, no database or HTTP), `internal/auth` passwords, tokens and limits, `internal/models` the tables, `internal/config` the settings (see `.env.example`). The ids of heroes and planets in `internal/game/catalog.go` must match `apps/game/src/lib/data`
+- Auth: passwords with bcrypt; a JWT for 15 minutes (golang-jwt, requires `JWT_SECRET` with 32 characters or more), and a session of 30 days in an HttpOnly cookie, of which the database only has the hash. Private routes use `auth.Middleware`
+- The game never sends prices or balances, only what the player wants. The server cannot see a fight, so it believes who won: once per battle, and never within 8 seconds. A battle left open counts as lost when the next one starts
+- Errors are `{"error":{"code","message"}}`; the game shows the message to the player. Always pass `c.Request.Context()` to the database, never the Gin context, which Gin uses again for the next request
+
+### Hosting
+
+- Merging into `main` deploys: `.github/workflows/ci.yml` tests, builds the images of the game and the server and pushes them to `ghcr.io`; when it succeeds, `cd.yml` calls the API of Dokploy. CD finds CI by its name, so keep `name: CI`. There the game, the server and PostgreSQL are three services (steps and settings in the README). Only the game is public; its `nginx.conf` passes `/api/` and `/ws` to `SERVER_URL`
+- The images hold no settings: both read them when they start. The game is built with `VITE_SERVER_URL=/`, which means "the address of the page", so never put a domain into a build. `docker-compose.yml` runs the same images locally
+- The Content-Security-Policy is in `apps/game/nginx.conf` and only counts in Docker, not in `bun run dev`. Anything loaded from a new place needs an entry there
 
 ### Database
 
-- Database: postgres
+- Database: postgres, or an SQLite file without `DATABASE_URL`. The server creates its tables when it starts. Its tests use SQLite, or the PostgreSQL database in `TEST_DATABASE_URL`, whose accounts they delete
 
 ### Additional Features
 
-- Testing: vitest
+- Testing: vitest, `go test`
 
 ## Project Structure
 
@@ -32,28 +60,33 @@ This file provides context about the project for AI assistants.
 The-Last-Worldguard/
 ├── apps/
 │   ├── game/        # Frontend application
-│   ├── native/      # Mobile application (React Native)
+│   └── server/      # Go server
 ├── packages/
-│   └── db/          # Database schema
+│   ├── characters/  # Heroes: pictures, drawings, effects (data only)
+│   ├── config/      # Shared TypeScript config and lint rules
+│   ├── db/          # Database package (placeholder)
+│   └── env/         # Typed environment variables
 ```
 
 ## Common Commands
 
 - `bun install` - Install dependencies
-- `bun dev` - Start development server
-- `bun build` - Build for production
-- `bun test` - Run tests
-- `bun db:push` - Push database schema
-- `bun db:studio` - Open database UI
+- `bun run dev` - Start the game app and server
+- `bun run tunnel` - Put the built game online through a free Cloudflare tunnel until Ctrl + C (`scripts/tunnel.mjs`, needs `cloudflared` and Node). It is really public and uses the database of `apps/server/.env`, so never run it only to test something
+- `bun run build` - Build for production
+- `bun run check-types` - Type check
+- `bun run lint` - Lint the frontend
+- `bun run test` - Run frontend tests
+- `bun run test:server` - Run Go tests
 
 ## Better Fullstack project context
 
-`bts.jsonc` is the authority for the current Stack Graph. Its `stackParts` array owns role selection and `ownerPartId` bindings. Top-level option fields are a compatibility projection and must not become a second mutation path.
+`bts.jsonc` and `bts.lock.json` are out of date: they still list the removed mobile app, gRPC, Casbin, PostHog, React Hook Form and shadcn/ui, and `bts.lock.json` still uses `apps/web`. The list below reflects the code.
+
+`bts.jsonc` is the authority for the Better Fullstack Stack Graph. Its `stackParts` array owns role selection and `ownerPartId` bindings. Top-level option fields are a compatibility projection and must not become a second mutation path.
 
 ### Stack Parts, ownership, and evidence
 
-- `backend.api:go:grpc-go`. It belongs to `backend:go:gin`. Evidence is `listed` with `unverified` freshness. Verification maintainer: @Marve10s.
-- `backend.auth:go:casbin`. It belongs to `backend:go:gin`. Evidence is `listed` with `unverified` freshness. Verification maintainer: @Marve10s.
 - `backend.logging:go:zap`. It belongs to `backend:go:gin`. Evidence is `listed` with `unverified` freshness. Verification maintainer: @Marve10s.
 - `backend.orm:go:gorm`. It belongs to `backend:go:gin`. Evidence is `listed` with `unverified` freshness. Verification maintainer: @Marve10s.
 - `backend.validation:go:validator`. It belongs to `backend:go:gin`. Evidence is `listed` with `unverified` freshness. Verification maintainer: @Marve10s.
@@ -62,19 +95,10 @@ The-Last-Worldguard/
 - `continuousIntegration:universal:github-actions`. Evidence is `listed` with `unverified` freshness. Verification maintainer: @Marve10s.
 - `database:universal:postgres`. Its generated target is `packages/db`. Evidence is `listed` with `unverified` freshness. Verification maintainer: @Marve10s.
 - `developerEnvironment:universal:devcontainer`. Evidence is `listed` with `unverified` freshness. Verification maintainer: @Marve10s.
-- `frontend.analytics:typescript:posthog`. It belongs to `frontend:typescript:react-vite`. Evidence is `listed` with `unverified` freshness. Verification maintainer: @Marve10s.
 - `frontend.appPlatform:typescript:pwa`. It belongs to `frontend:typescript:react-vite`. Evidence is `listed` with `unverified` freshness. Verification maintainer: @Marve10s.
 - `frontend.css:typescript:tailwind`. It belongs to `frontend:typescript:react-vite`. Evidence is `listed` with `unverified` freshness. Verification maintainer: @Marve10s.
-- `frontend.forms:typescript:react-hook-form`. It belongs to `frontend:typescript:react-vite`. Evidence is `listed` with `unverified` freshness. Verification maintainer: @Marve10s.
 - `frontend.stateManagement:typescript:zustand`. It belongs to `frontend:typescript:react-vite`. Evidence is `listed` with `unverified` freshness. Verification maintainer: @Marve10s.
-- `frontend.ui:typescript:shadcn-ui`. It belongs to `frontend:typescript:react-vite`. Evidence is `listed` with `unverified` freshness. Verification maintainer: @Marve10s.
 - `frontend:typescript:react-vite`. Its generated target is `apps/game`. Evidence is `listed` with `unverified` freshness. Verification maintainer: @Marve10s.
-- `mobile.deepLinking:react-native:expo-linking`. It belongs to `mobile:react-native:native-uniwind`. Evidence is `listed` with `unverified` freshness. Verification maintainer: @Marve10s.
-- `mobile.navigation:react-native:expo-router`. It belongs to `mobile:react-native:native-uniwind`. Evidence is `listed` with `unverified` freshness. Verification maintainer: @Marve10s.
-- `mobile.ota:react-native:expo-updates`. It belongs to `mobile:react-native:native-uniwind`. Evidence is `listed` with `unverified` freshness. Verification maintainer: @Marve10s.
-- `mobile.push:react-native:expo-notifications`. It belongs to `mobile:react-native:native-uniwind`. Evidence is `listed` with `unverified` freshness. Verification maintainer: @Marve10s.
-- `mobile.ui:react-native:uniwind`. It belongs to `mobile:react-native:native-uniwind`. Evidence is `listed` with `unverified` freshness. Verification maintainer: @Marve10s.
-- `mobile:react-native:native-uniwind`. Its generated target is `apps/native`. Evidence is `listed` with `unverified` freshness. Verification maintainer: @Marve10s.
 - `workspaceRunner:universal:nx`. Evidence is `listed` with `unverified` freshness. Verification maintainer: @Marve10s.
 
 ### Installed-version authority

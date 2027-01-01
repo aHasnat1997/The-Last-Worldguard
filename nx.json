@@ -1,8 +1,17 @@
 {
   "$schema": "./node_modules/nx/schemas/nx-schema.json",
+  "tui": {
+    "enabled": true,
+    "autoExit": 3,
+    "suppressHints": false
+  },
   "namedInputs": {
     "default": ["{projectRoot}/**/*", "sharedGlobals"],
-    "production": ["default", "!{projectRoot}/**/*.spec.ts", "!{projectRoot}/**/*.test.ts"],
+    "production": [
+      "default",
+      "!{projectRoot}/**/*.spec.ts",
+      "!{projectRoot}/**/*.test.ts"
+    ],
     "sharedGlobals": ["{workspaceRoot}/.env*"]
   },
   "targetDefaults": {
@@ -20,5 +29,6 @@
     "dev": {
       "cache": false
     }
-  }
+  },
+  "analytics": true
 }

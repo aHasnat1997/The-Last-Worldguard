@@ -1,13 +1,15 @@
-import ReactDOM from "react-dom/client";
-import { RouterProvider } from "react-router";
+import { StrictMode } from "react";
+import { createRoot } from "react-dom/client";
 
-import "./index.css";
-import { router } from "./router";
+import { Providers } from "@/app/providers";
+
+import "@/styles/index.css";
 
 const rootElement = document.getElementById("app");
+if (!rootElement) throw new Error("Root element not found");
 
-if (!rootElement) {
-  throw new Error("Root element not found");
-}
-
-ReactDOM.createRoot(rootElement).render(<RouterProvider router={router} />);
+createRoot(rootElement).render(
+  <StrictMode>
+    <Providers />
+  </StrictMode>,
+);

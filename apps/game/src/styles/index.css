@@ -1,0 +1,48 @@
+@import "./fonts.css";
+@import "tailwindcss";
+@import "./tokens.css";
+
+@layer base {
+  html {
+    /*
+     * Scale the whole interface with the window: 16px at 1280x720.
+     * The limits are percentages so the player's own browser font size counts.
+     */
+    font-size: clamp(75%, min(100vw / 80, 100svh / 45), 150%);
+    background: var(--color-ink);
+    color: var(--color-white);
+
+    /* Keeps the selected item clear of the buttons pinned to the bottom. */
+    @variant short {
+      scroll-padding-bottom: 6.5rem;
+    }
+  }
+
+  body {
+    @apply font-sans text-body italic antialiased;
+  }
+
+  button,
+  a {
+    touch-action: manipulation;
+  }
+
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 0.1875rem solid var(--color-white);
+    outline-offset: 0.1875rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

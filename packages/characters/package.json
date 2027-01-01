@@ -1,0 +1,21 @@
+{
+  "name": "@The-Last-Worldguard/characters",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "check-types": "tsc --noEmit",
+    "lint": "eslint ."
+  },
+  "devDependencies": {
+    "@The-Last-Worldguard/config": "workspace:*",
+    "eslint": "^10.17.0",
+    "eslint-plugin-jsdoc": "^65.10.4",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.79.0"
+  }
+}

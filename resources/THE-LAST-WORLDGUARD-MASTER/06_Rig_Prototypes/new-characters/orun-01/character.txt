@@ -1,0 +1,36 @@
+Name: ORUN, the First Shaman
+Replaces this hero, or is new: new — legendary Character 01 (redesigned,
+  original; supplied references used only as archetype seed)
+Planet and element: Verdara — jungle spirit
+Who is this? (two sentences: strong, quick, proud, sad ...)
+  A god-king shaman whose planet-heart burns gold in his chest. Patient
+  and heavy: spirit staff launchers, ground slams, orbiting ring shards.
+
+Ground line (y): 1490
+Joints (x, y):
+  neck: 490, 425
+  waist: 500, 745
+  front shoulder: 630, 540        back shoulder: 300, 505
+  front elbow: 645, 685           back elbow: 260, 700
+  front hip: 600, 935             back hip: 370, 960
+  front knee: 590, 1170           back knee: 345, 1185
+  front ankle: 580, 1410          back ankle: 345, 1415
+  hand on the weapon: 790, 715 (grip pivot 820, 720)
+  end of the weapon that strikes: 855, 285 (spirit orb centre)
+
+Weapon: spirit staff, front hand. Orbiting stone rings are a separate
+  part (31-staff-rings) and rotate around the orb.
+Loose parts, and what they are made of:
+  planet-ring-left / planet-ring-right / floating-stones (floating shards)
+  feather-crown-back / feather-crown-front (stiff feather groups)
+  mask-tassel, mask-crown-ornament (cloth + gold ornament)
+  feather-skirt-back / feather-skirt-front (feather cloth layers)
+  loincloth-upper / loincloth-lower (cloth chain, 2 segments)
+  belt-beads-fangs, bead-tassel, armband charms (pendulum ornaments)
+  forearm wraps, ankle wraps (cloth overlays)
+  chest-core + chest-core-glow, tattoo-glow, staff-orb-glow, eye-glow
+Effect colors: dark edge #1E2B22, main #2E7D5B, bright middle #FFD76A
+Artist, and the license of the art: original legendary redesign generated
+  30 Dec 2026 at Nexus's direction; parts cut and rigged by Goku.
+  Confirm commercial rights before release.
+Rig detail: 41 parts, see rig.json. Animation: animations.json + preview.html.

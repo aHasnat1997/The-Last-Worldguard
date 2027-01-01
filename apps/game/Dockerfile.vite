@@ -4,12 +4,17 @@ WORKDIR /app
 FROM base AS builder
 COPY . .
 RUN if [ -f bun.lock ]; then bun install --frozen-lockfile; else bun install; fi
-ARG VITE_SERVER_URL=http://localhost:3000
-ENV VITE_SERVER_URL=${VITE_SERVER_URL}
+# Always the address of the game itself, so the image fits every domain. Where
+# the server really is, nginx learns from SERVER_URL when the container starts.
+ENV VITE_SERVER_URL=/
 RUN bun run --filter game build
 
 FROM nginx:alpine AS runner
 COPY --from=builder /app/apps/game/dist /usr/share/nginx/html
-COPY apps/game/nginx.conf /etc/nginx/conf.d/default.conf
+COPY apps/game/nginx.conf /etc/nginx/templates/default.conf.template
+# Nothing else may be filled in, because nginx has variables of its own.
+ENV NGINX_ENVSUBST_FILTER=^SERVER_URL$
 EXPOSE 3000
+HEALTHCHECK --interval=10s --timeout=5s --start-period=10s \
+  CMD wget -q -O /dev/null http://127.0.0.1:3000/ || exit 1
 CMD ["nginx", "-g", "daemon off;"]

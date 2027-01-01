@@ -1,0 +1,33 @@
+{
+  "sheets": {
+    "1": "sheet1-*", "2": "sheet2-*", "3": "sheet3-*", "4": "sheet4-*", "5": "sheet5-*", "6": "sheet6-*",
+    "7": "sheet7-*", "8": "sheet8-*", "9": "sheet9-*", "10": "sheet10-*", "11": "sheet11-*",
+    "14": "sheet14-*", "16": "sheet16-*", "17": "sheet17-*", "18": "celebration",
+    "19": "fix-sheet-a*", "20": "fix-sheet-b*"
+  },
+  "ground": {
+    "idle": [5, 0], "idle_glow": [5, 1], "walk": [5, 2], "walk_far": [5, 3], "retreat": [5, 4],
+    "run": [5, 5], "dash": [5, 6], "brake": [5, 7], "stance": [6, 0], "guard": [6, 1], "guard_low": [6, 2],
+    "land": [6, 6], "backdash": [6, 7], "crouch": [2, 4],
+    "jab_ready": [9, 0], "jab_load": [9, 1], "jab_reach": [9, 2], "jab_touch": [9, 3], "jab_hit": [1, 2],
+    "cross_load": [1, 4], "cross_hit": [1, 5], "cross_follow": [1, 6], "cross_end": [1, 7],
+    "front_load": [10, 0], "front_lift": [10, 1], "front_kick": [10, 2], "front_end": [10, 3],
+    "high_load": [14, 4], "high_turn": [14, 5], "high_kick": [14, 6], "high_end": [14, 7],
+    "low_cut": [3, 0], "spin_cut": [3, 1], "rise_cut": [3, 2], "thrust": [3, 3],
+    "charge": [3, 4], "blast": [3, 5], "tired": [3, 7],
+    "uppercut": [7, 0], "sweep": [7, 1], "grab": [7, 5], "toss": [7, 6],
+    "flinch": [8, 0], "flinch_hard": [8, 1], "recoil": [4, 0], "kneel": [8, 3],
+    "shot_load": [11, 3], "shot": [11, 4], "slam": [14, 2], "slam_end": [14, 3],
+    "ram_load": [17, 0], "ram": [17, 1], "ram_hit": [17, 2], "ram_end": [17, 3],
+    "burst_load": [16, 4], "burst": [16, 7], "rage": [16, 1], "intro": [8, 7],
+    "win_0": [18, 0], "win_1": [18, 1], "win_2": [18, 2], "win_3": [18, 3],
+    "win_4": [18, 4], "win_5": [18, 5], "win_6": [18, 6], "win_7": [18, 7]
+  },
+  "air": {
+    "jump_up": [6, 3], "jump_top": [6, 4], "jump_fall": [6, 5],
+    "air_punch": [7, 2], "air_kick": [7, 3], "dive": [7, 4],
+    "leap": [14, 0], "leap_top": [14, 1], "burst_leap": [16, 5], "burst_dive": [16, 6],
+    "thrown": [4, 1], "tumble": [4, 2]
+  },
+  "lying": { "crash": [8, 2], "lying": [4, 3], "beaten": [4, 4] }
+}
