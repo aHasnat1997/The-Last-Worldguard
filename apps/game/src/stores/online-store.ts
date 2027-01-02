@@ -161,9 +161,12 @@ export const useOnlineStore = create<OnlineState>()((set, get) => {
       case "start":
         getFightLink().hasStarted = true;
         break;
-      case "steps":
-        getFightLink().steps.push(...message.steps);
+      case "steps": {
+        const link = getFightLink();
+        link.steps.push(...message.steps);
+        link.ahead = message.ahead;
         break;
+      }
       case "check":
         getFightLink().checks.set(message.step, message.sum);
         break;

@@ -87,6 +87,8 @@ interface Flight {
 
 /** The drawing of the throw already has the shot in the hand. It flies on its own after these steps. */
 const RELEASE_STEPS = 6;
+/** A movement that has started again is at most this old in the next picture. */
+const RESTART_STEPS = 4;
 /** Where the ground opens in front of an ice hero, how big, and after how many steps. */
 const FANGS = [
   { distance: 105, size: 0.75, delay: 0 },
@@ -247,7 +249,9 @@ export function createFrameEffects(
       hands[side] = hand;
       const last = seen[side];
       seen[side] = { mode, moveId, age };
-      const isNew = last?.mode !== mode || last.moveId !== moveId || age < last.age;
+      // A correction makes the same movement only a little younger. It did not start again.
+      const hasRestarted = last !== undefined && age < last.age && age <= RESTART_STEPS;
+      const isNew = last?.mode !== mode || last.moveId !== moveId || hasRestarted;
       charges[side]?.move(hand);
       const startup = mode === "attack" && moveId ? getMove(heroId, moveId).startup : Infinity;
       if (age >= startup || mode !== "attack" || isNew) {

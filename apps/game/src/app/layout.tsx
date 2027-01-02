@@ -2,6 +2,7 @@ import { useLayoutEffect } from "react";
 
 import { Analytics } from "@/app/analytics";
 import { BlockedDialog } from "@/app/blocked-dialog";
+import { EarlyLoader } from "@/app/early-loader";
 import { GameSound } from "@/app/game-sound";
 import { OnlineHost } from "@/app/online-host";
 import { RouteAnnouncer } from "@/app/route-announcer";
@@ -34,6 +35,7 @@ export function Layout() {
       </p>
       <RouteAnnouncer />
       <GameSound />
+      <EarlyLoader />
       <OnlineHost />
       <BlockedDialog />
       <Analytics />

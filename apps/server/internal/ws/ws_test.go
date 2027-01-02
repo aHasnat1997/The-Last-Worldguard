@@ -168,9 +168,10 @@ func TestInviteAndFight(t *testing.T) {
 	nadia.expect("start")
 	rafi.expect("start")
 
-	nadia.send(gin.H{"type": "steps", "steps": []int{0, 5}})
-	if steps := rafi.expect("steps")["steps"].([]any); len(steps) != 2 || steps[1] != 5.0 {
-		t.Fatalf("got %v", steps)
+	nadia.send(gin.H{"type": "steps", "steps": []int{0, 5}, "ahead": -3})
+	got := rafi.expect("steps")
+	if steps := got["steps"].([]any); len(steps) != 2 || steps[1] != 5.0 || got["ahead"] != -3.0 {
+		t.Fatalf("got %v", got)
 	}
 	nadia.send(gin.H{"type": "steps", "steps": []int{maxInput}})
 	nadia.send(gin.H{"type": "finished"})

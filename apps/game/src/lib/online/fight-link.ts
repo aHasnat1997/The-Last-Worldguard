@@ -4,6 +4,8 @@ export interface FightLink {
   hasStarted: boolean;
   /** What they hold in each step from the first one on. */
   steps: number[];
+  /** How many steps they seemed to be ahead, when they last told. */
+  ahead: number;
   /** Checksums by step. */
   checks: Map<number, number>;
 }
@@ -16,7 +18,7 @@ let link = createLink();
  * @returns The link.
  */
 function createLink(): FightLink {
-  return { hasStarted: false, steps: [], checks: new Map() };
+  return { hasStarted: false, steps: [], ahead: 0, checks: new Map() };
 }
 
 /**

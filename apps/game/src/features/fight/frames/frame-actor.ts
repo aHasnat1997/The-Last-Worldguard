@@ -60,6 +60,8 @@ export interface Moment {
   isBeaten: boolean;
   /** Steps since the round was announced, or null once it has begun. */
   intro: number | null;
+  /** How far from their place to show the fighter, for hiding corrections. */
+  slip: Point;
 }
 
 
@@ -183,13 +185,13 @@ export function createFrameActor(
       press.push(LANDING_PRESS * Math.min(force, 2));
     },
     update: (fighter, moment) => {
-      const { clock, steps, ahead, alone, isBeaten, intro } = moment;
+      const { clock, steps, ahead, alone, isBeaten, intro, slip } = moment;
       const { heroId, facing, mode, moveId, freeze, vx, vy } = fighter;
       const isFrozen = freeze > 0;
       const isStruck = mode === "hurt" || mode === "launched" || mode === "guard";
       const place = {
-        x: before.x + (fighter.x - before.x) * ahead,
-        y: before.y + (fighter.y - before.y) * ahead,
+        x: before.x + (fighter.x - before.x) * ahead + slip.x,
+        y: Math.max(0, before.y + (fighter.y - before.y) * ahead + slip.y),
       };
       const isWalking = mode === "walk" || mode === "retreat";
       walked = isWalking ? walked + Math.abs(vx) * steps : 0;

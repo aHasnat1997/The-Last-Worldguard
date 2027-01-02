@@ -29,7 +29,7 @@ export type ServerMessage =
     }
   | { type: "refused"; code: string; message: string }
   | { type: "fight"; id: number; side: Side; left: RemotePlayer; right: RemotePlayer }
-  | { type: "steps"; steps: number[] }
+  | { type: "steps"; steps: number[]; ahead: number }
   | { type: "check"; step: number; sum: number }
   | {
       type: "ended";
@@ -53,5 +53,5 @@ export type ClientMessage =
   | { type: "invite"; email: string }
   | { type: "accept" | "decline"; id: number }
   | { type: "busy"; busy: boolean }
-  | { type: "steps"; steps: number[] }
+  | { type: "steps"; steps: number[]; ahead: number }
   | { type: "check"; step: number; sum: number };

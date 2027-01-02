@@ -14,3 +14,15 @@ export function getSides(challenge: Challenge): Record<Side, Contender> & { own:
     ? { left: opponent, right: player, own: "right" }
     : { left: player, right: opponent, own: "left" };
 }
+
+/**
+ * Tells what to write next to a fighter's name.
+ *
+ * @param contender - The fighter.
+ * @param isOwn - Whether the player controls them.
+ * @returns The person who plays in an online fight, or else the planet.
+ */
+export function getLabel({ name, planet }: Contender, isOwn: boolean): string {
+  if (name === undefined) return planet;
+  return isOwn ? `${name} (you)` : name;
+}

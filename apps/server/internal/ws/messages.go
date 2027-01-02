@@ -33,8 +33,10 @@ type request struct {
 	ID    uint64 `json:"id"`
 	Busy  bool   `json:"busy"`
 	Steps []int  `json:"steps"`
-	Step  int    `json:"step"`
-	Sum   int    `json:"sum"`
+	// Ahead is how many steps this side seems to be in front of the other.
+	Ahead int `json:"ahead"`
+	Step  int `json:"step"`
+	Sum   int `json:"sum"`
 }
 
 // invitation is what both sides hear about a challenge.
@@ -68,6 +70,7 @@ type fightStart struct {
 type fightInputs struct {
 	Type  string `json:"type"`
 	Steps []int  `json:"steps"`
+	Ahead int    `json:"ahead"`
 }
 
 type fightCheck struct {

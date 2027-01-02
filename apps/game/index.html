@@ -3,11 +3,15 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="icon" type="image/png" href="public/game-icon.png" />
     <title>The Last Worldguard</title>
+    <!-- Shown until the game itself has arrived, which then replaces it. -->
+    <style>
+      html { background: #0d0b0a; }
+      .first { display: grid; min-height: 100vh; place-items: center; color: #f2ede4; font: italic 800 1.5rem sans-serif; text-transform: uppercase; }
+    </style>
   </head>
   <body>
-    <div id="app"></div>
+    <div id="app"><p class="first" role="status">Loading...</p></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
