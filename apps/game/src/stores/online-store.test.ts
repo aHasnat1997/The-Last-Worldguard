@@ -64,7 +64,7 @@ describe("online", () => {
         { planet: "Umbra", scenery: "Agnis" },
       ],
     });
-    server.onMessage({ type: "steps", steps: [1, 2] });
+    server.onMessage({ type: "steps", steps: [1, 2], ahead: 0 });
     expect(getFightLink().steps).toEqual([1, 2]);
     startFight();
     expect(getFightLink().steps).toEqual([]);

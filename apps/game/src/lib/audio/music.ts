@@ -1,3 +1,5 @@
+import { download } from "@/lib/download";
+
 import { getMixer, onMixerReady, type Mixer } from "./mixer";
 import { getLoop, getMusicFile, type MusicName } from "./sound-files";
 
@@ -29,8 +31,8 @@ function load({ context }: Mixer, name: MusicName): Promise<AudioBuffer> {
   const known = ready.get(name);
   const recording =
     known ??
-    fetch(getMusicFile(name))
-      .then((response) => response.arrayBuffer())
+    download(getMusicFile(name))
+      .then((file) => file.arrayBuffer())
       .then((data) => context.decodeAudioData(data));
   // Put back at the end, so the one that was not used for longest is dropped.
   ready.delete(name);

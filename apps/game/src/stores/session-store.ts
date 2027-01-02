@@ -1,6 +1,6 @@
 import { create } from "zustand";
 
-import { ApiError, onBlock, onExpiry, send, setAccess, type SignIn } from "@/lib/api/client";
+import { ApiError, onBlock, onExpiry, resumeSession, send, setAccess, type SignIn } from "@/lib/api/client";
 import type { ServerPlayer } from "@/lib/api/player";
 import { identifyPlayer, track } from "@/lib/analytics";
 
@@ -103,7 +103,7 @@ export const useSessionStore = create<SessionState>()((set) => {
     acceptBlock: () => set({ blockMessage: null }),
     resume: async () => {
       try {
-        enter(await send("POST", "/api/auth/refresh"));
+        enter(await resumeSession());
       } catch (error) {
         // Not signed in is a normal start, and a block has its own message.
         // No answer at all is not normal.

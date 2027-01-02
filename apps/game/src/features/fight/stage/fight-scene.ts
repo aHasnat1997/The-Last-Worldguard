@@ -1,7 +1,7 @@
 import * as Phaser from "phaser";
 
 import { getMove } from "../engine/moves";
-import type { StepControls } from "../engine/lockstep";
+import type { StepControls } from "../engine/messages";
 import type { Fighter, FightEvent, Weight } from "../engine/types";
 import { stepMatch, type Match } from "../engine/match";
 import { STEPS_PER_SECOND, TIMING } from "../engine/constants";
@@ -19,6 +19,7 @@ import { showCrash, showDust, showSpeed } from "./impacts";
 import { createFrameActor, type Actor } from "../frames/frame-actor";
 import { createFrameEffects, type FrameEffects } from "../frames/frame-effects";
 import type { FrameArt } from "../frames/frame-loader";
+import type { Point } from "./point";
 import { createSprites, type Sprites } from "./sprites";
 import { STAGE_COLORS } from "./themes";
 import { createWeather, type Weather } from "./weather";
@@ -39,8 +40,13 @@ export interface FightSceneOptions {
   match: Match;
   /** The pictures. */
   assets: StageAssets;
-  /** Reads what is held in the next step. Null while an opponent elsewhere is behind. */
+  /**
+   * Reads what is held in the next step. Null while an opponent elsewhere is
+   * behind. May correct the past of the fight.
+   */
   readControls: () => StepControls | null;
+  /** Ends a step and decides which of its events to show. */
+  settle: (events: readonly FightEvent[]) => readonly FightEvent[];
   /** Called after every step with what happened. */
   onStep: (events: readonly FightEvent[]) => void;
   /** Whether the player asked for less motion. */
@@ -62,6 +68,10 @@ const BLOW_FORCE: Readonly<Record<Weight, number>> = { light: 1, heavy: 1.7, pow
 /** What is left of a blow behind a guard. */
 const GUARDED_FORCE = 0.5;
 const SIDES = ["left", "right"] as const;
+/** Share of a correction that is still visible after one more step. A jump becomes a quick glide. */
+const SLIP_LEFT = 0.78;
+/** A fighter who has to move farther than this was somewhere else entirely, such as in the last round. */
+const LONGEST_SLIP = 420;
 
 /** Draws the fight. All rules are in the engine; this only shows them. */
 export class FightScene extends Phaser.Scene {
@@ -76,7 +86,10 @@ export class FightScene extends Phaser.Scene {
   private backdrop!: Backdrop;
   private weather!: Weather;
   private view!: FightCamera;
-  private star: Fighter | null = null;
+  /** Whose super move has stopped everything else. */
+  private star: Side | null = null;
+  /** How far each fighter is still shown from where a correction has put them. */
+  private readonly slips: Record<Side, Point> = { left: { x: 0, y: 0 }, right: { x: 0, y: 0 } };
   private waiting = 0;
   private clock = 0;
   private isPaused = false;
@@ -140,9 +153,9 @@ export class FightScene extends Phaser.Scene {
    * @param delta - Milliseconds since the last picture.
    */
   override update(_time: number, delta: number): void {
-    const { match, readControls, onStep } = this.options;
+    const { match, settle, onStep } = this.options;
     if (this.isPaused) {
-      this.view.update([match.fighters.left, match.fighters.right], this.star, 0);
+      this.view.update([match.fighters.left, match.fighters.right], this.getStar(), 0);
       this.backdrop.show(this.getGround());
       return;
     }
@@ -150,7 +163,7 @@ export class FightScene extends Phaser.Scene {
     const passed = Math.min(delta, MAX_FRAME_MS) * (isSlow ? SLOW.speed : 1);
     this.waiting += passed;
     while (this.waiting >= STEP_MS) {
-      const controls = readControls();
+      const controls = this.readControls();
       if (!controls) {
         // Hold the last moment, and do not rush afterwards.
         this.waiting = STEP_MS;
@@ -159,7 +172,7 @@ export class FightScene extends Phaser.Scene {
       this.waiting -= STEP_MS;
       for (const side of SIDES) this.actors[side].remember(match.fighters[side]);
       const round = match.round;
-      const events = stepMatch(match, controls.left, controls.right);
+      const events = settle(stepMatch(match, controls.left, controls.right));
       if (match.round !== round) {
         for (const side of SIDES) this.actors[side].remember(match.fighters[side]);
       }
@@ -169,6 +182,33 @@ export class FightScene extends Phaser.Scene {
     const steps = passed / STEP_MS;
     this.clock += steps;
     this.draw(steps, this.waiting / STEP_MS);
+  }
+
+  /**
+   * Reads what is held, and hides the jump when that corrects where somebody is.
+   *
+   * @returns The controls, or null to wait.
+   */
+  private readControls(): StepControls | null {
+    const { match, readControls } = this.options;
+    const before = SIDES.map((side) => ({ side, x: match.fighters[side].x, y: match.fighters[side].y }));
+    const controls = readControls();
+    for (const { side, x, y } of before) {
+      const { x: newX, y: newY } = match.fighters[side];
+      if (x === newX && y === newY) continue;
+      const slip = { x: this.slips[side].x + x - newX, y: this.slips[side].y + y - newY };
+      this.slips[side] = Math.hypot(slip.x, slip.y) > LONGEST_SLIP ? { x: 0, y: 0 } : slip;
+    }
+    return controls;
+  }
+
+  /**
+   * Finds the fighter whose super move has stopped everything else.
+   *
+   * @returns The fighter, or null.
+   */
+  private getStar(): Fighter | null {
+    return this.star && this.options.match.fighters[this.star];
   }
 
   /**
@@ -182,6 +222,11 @@ export class FightScene extends Phaser.Scene {
     const { left, right } = match.fighters;
     if (match.freeze === 0) this.star = null;
     this.cut.update(steps, this.star !== null);
+    for (const side of SIDES) {
+      const { x, y } = this.slips[side];
+      const left = SLIP_LEFT ** steps;
+      this.slips[side] = { x: x * left, y: y * left };
+    }
 
     this.glow.clear();
     this.shadows.clear();
@@ -190,21 +235,22 @@ export class FightScene extends Phaser.Scene {
       const fighter = match.fighters[side];
       const actor = this.actors[side];
       // Only the star of a super move keeps moving while time stands still.
-      const isStopped = match.freeze > 0 && fighter !== this.star;
+      const isStopped = match.freeze > 0 && side !== this.star;
       const alone = match.freeze > 0 && !isStopped ? TIMING.superFreeze - match.freeze + ahead : 0;
       const isOver = match.phase === "knockout" || match.phase === "over";
       const isBeaten = isOver && match.roundWinner !== null && match.roundWinner !== side;
       const intro = match.phase === "intro" ? match.age : null;
-      const moment = { clock, steps: isStopped ? 0 : steps, ahead, alone, isBeaten, intro };
+      const slip = this.slips[side];
+      const moment = { clock, steps: isStopped ? 0 : steps, ahead, alone, isBeaten, intro, slip };
       const hand = actor.update(fighter, moment);
       frameEffects.show(fighter, hand);
-      this.drawShadow(fighter);
+      this.drawShadow({ ...fighter, x: fighter.x + slip.x, y: Math.max(0, fighter.y + slip.y) });
       if (!isStopped) showBeam({ sprites, graphics, steps, clock }, fighter, hand);
     }
     sprites.update(steps);
     frameEffects.showShots(match.shots);
     frameEffects.update(steps);
-    this.view.update([left, right], this.star, steps);
+    this.view.update([left, right], this.getStar(), steps);
     this.backdrop.show(this.getGround());
     this.weather.update(this.getGround().air, steps);
   }
@@ -309,7 +355,7 @@ export class FightScene extends Phaser.Scene {
         this.children.bringToTop(this.actors[event.side].container);
         this.children.bringToTop(this.glow);
         this.children.bringToTop(sprites.layer);
-        if (event.type === "super") this.star = fighter;
+        if (event.type === "super") this.star = event.side;
         if (event.moveId === "rush" || event.moveId === "airSlam") {
           const angle = event.moveId === "rush" ? 0 : Math.PI / 3;
           this.showSpeedLines(fighter, fighter.facing === 1 ? angle : Math.PI - angle);

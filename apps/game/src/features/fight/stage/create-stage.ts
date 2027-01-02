@@ -1,13 +1,15 @@
 import * as Phaser from "phaser";
 
-import { createLockstep, type StepControls } from "../engine/lockstep";
 import { createMatch, type Match } from "../engine/match";
+import type { StepControls } from "../engine/messages";
+import { createRollback } from "../engine/rollback";
 import { getStatus } from "../engine/status";
 import type { Control } from "../engine/types";
 import { getSides } from "../sides";
 import type { FightStatus } from "../types";
 import { calmMusic } from "@/lib/audio/mixer";
 import { LAST_GROUND } from "@/lib/data/grounds";
+import { createProgress } from "@/lib/download";
 import { wantsLessMotion } from "@/lib/motion";
 import { getLatency, sendOnline } from "@/lib/online/connection";
 import { getFightLink } from "@/lib/online/fight-link";
@@ -18,16 +20,18 @@ import { drawEffects } from "./effect-art";
 import { FightScene, type StageAssets } from "./fight-scene";
 import { loadGround } from "./grounds";
 import { createPlayerControls, type PlayerControls } from "./keyboard";
+import { createSharpness } from "./sharpness";
 import { loadFrameArt } from "../frames/frame-loader";
 import { createFightSounds, prepareFightSounds } from "./fight-sounds";
 
-/** More than two pixels per point costs speed and nobody sees it. */
-const MAX_DENSITY = 2;
 /** How good an opponent of the player's own level is, and what a level adds. */
 const SKILL = { base: 0.42, perLevel: 0.08, min: 0.15, max: 0.9 } as const;
 
 /** Milliseconds without news from the opponent before the player is told. */
 const PATIENCE = 500;
+
+/** Kept between fights, so a slow device finds its sharpness only once. */
+const sharpness = createSharpness(window.devicePixelRatio);
 
 /** What a fight needs to start. */
 export interface StageOptions {
@@ -56,16 +60,21 @@ export type StartStage = (options: StageOptions) => Stage;
  * Loads everything a fight shows.
  *
  * @param challenge - Who fights, and where.
+ * @param onProgress - Receives how much has arrived, from 0 to 1.
  * @returns The pictures.
  */
-async function loadAssets(challenge: Challenge): Promise<StageAssets> {
+async function loadAssets(
+  challenge: Challenge,
+  onProgress: (share: number) => void,
+): Promise<StageAssets> {
+  const { add } = createProgress(onProgress);
   const { left: first, right: second } = getSides(challenge);
   const [left, right, effects, ...grounds] = await Promise.all([
-    loadFrameArt(first.heroId),
-    loadFrameArt(second.heroId),
+    loadFrameArt(first.heroId, add),
+    loadFrameArt(second.heroId, add),
     drawEffects([...new Set([first.heroId, second.heroId])]),
-    ...challenge.grounds.map(({ scenery }) => loadGround(scenery)),
-    loadGround(LAST_GROUND),
+    ...challenge.grounds.map(({ scenery }) => loadGround(scenery, add())),
+    loadGround(LAST_GROUND, add()),
   ]);
   return { heroes: { left, right }, effects, grounds };
 }
@@ -74,34 +83,40 @@ async function loadAssets(challenge: Challenge): Promise<StageAssets> {
  * Loads everything a fight needs.
  *
  * @param challenge - Who fights, and where.
+ * @param onProgress - Receives how much has arrived, from 0 to 1.
  * @returns A function that starts the fight. Each call starts a new one.
  */
-export async function prepareStage(challenge: Challenge): Promise<StartStage> {
-  const [assets] = await Promise.all([loadAssets(challenge), prepareFightSounds(challenge)]);
+export async function prepareStage(
+  challenge: Challenge,
+  onProgress: (share: number) => void,
+): Promise<StartStage> {
+  prepareFightSounds(challenge);
+  const assets = await loadAssets(challenge, onProgress);
   return (options) => startStage(challenge, assets, options);
 }
 
 /**
- * Connects a fight with the opponent's device. Both run the same rules and
- * only tell each other what is held.
+ * Connects a fight with the opponent's device. Both run the same rules, only
+ * tell each other what is held, and correct themselves when they guessed wrong.
  *
  * @param match - The fight.
  * @param side - Where the player stands.
  * @param sample - Reads what the player holds.
- * @returns Reads what both hold, and checks after each step that both fights are equal.
+ * @returns Reads what both hold, and ends each step.
  */
 function connectFight(match: Match, side: Side, sample: PlayerControls["read"]) {
-  const lockstep = createLockstep({
+  const rollback = createRollback({
+    match,
     side,
     latency: getLatency(),
     link: getFightLink(),
     sample,
-    sendSteps: (steps) => sendOnline({ type: "steps", steps }),
+    sendSteps: (steps, ahead) => sendOnline({ type: "steps", steps, ahead }),
     sendCheck: (step, sum) => sendOnline({ type: "check", step, sum }),
     onBroken: () => sendOnline({ type: "broken" }),
   });
   sendOnline({ type: "ready" });
-  return { read: lockstep.read, confirm: () => lockstep.confirm(match) };
+  return rollback;
 }
 
 /**
@@ -153,10 +168,10 @@ function startStage(
     match,
     assets,
     readControls,
+    settle: (events) => link?.settle(events) ?? events,
     isCalm: wantsLessMotion(),
     onStep: (events) => {
       playSounds(events);
-      link?.confirm();
       show(getStatus(match, sides.own));
       if (!match.outcome) return;
       if (link) sendOnline({ type: "finished" });
@@ -166,26 +181,33 @@ function startStage(
     },
   });
 
-  const density = Math.min(MAX_DENSITY, window.devicePixelRatio);
   const getSize = () => ({
-    width: Math.max(1, Math.round(parent.clientWidth * density)),
-    height: Math.max(1, Math.round(parent.clientHeight * density)),
+    width: Math.max(1, Math.round(parent.clientWidth * sharpness.get())),
+    height: Math.max(1, Math.round(parent.clientHeight * sharpness.get())),
   });
   const game = new Phaser.Game({
     type: Phaser.AUTO,
     parent,
     ...getSize(),
-    scale: { mode: Phaser.Scale.NONE, zoom: 1 / density },
+    scale: { mode: Phaser.Scale.NONE, zoom: 1 / sharpness.get() },
     scene,
     banner: false,
     audio: { noAudio: true },
     input: { keyboard: false, mouse: false, touch: false, gamepad: false },
   });
-  const observer = new ResizeObserver(() => {
+  const fit = () => {
     const { width, height } = getSize();
+    game.scale.setZoom(1 / sharpness.get());
     game.scale.resize(width, height);
-  });
+  };
+  const observer = new ResizeObserver(fit);
   observer.observe(parent);
+  // The browser's own time, because Phaser evens out what it passes on.
+  let shownAt: number | null = null;
+  game.events.on(Phaser.Core.Events.PRE_STEP, (time: number) => {
+    if (shownAt !== null && sharpness.watch(time - shownAt)) fit();
+    shownAt = time;
+  });
 
   return {
     setPaused: (value) => {

@@ -20,15 +20,15 @@ const DUCKS = {
 } as const;
 
 /**
- * Loads every sound of a fight and the music of its first two rounds.
+ * Starts to load every sound of a fight and the music of its first two rounds.
+ * Nobody waits for them: what is not there yet stays silent, and the music
+ * joins in as soon as it has arrived.
  *
  * @param challenge - The fight.
  */
-export async function prepareFightSounds({ grounds }: Challenge): Promise<void> {
-  await Promise.all([
-    prepareEffects(EFFECT_NAMES),
-    ...grounds.map(({ scenery }) => prepareMusic(getGroundMusic(scenery))),
-  ]);
+export function prepareFightSounds({ grounds }: Challenge): void {
+  void prepareEffects(EFFECT_NAMES);
+  for (const { scenery } of grounds) void prepareMusic(getGroundMusic(scenery));
 }
 
 /**

@@ -8,6 +8,7 @@ import {
 } from "@The-Last-Worldguard/characters";
 import type * as Phaser from "phaser";
 
+import type { Watch } from "@/lib/download";
 import type { HeroId } from "@/types/hero";
 
 import { loadImage } from "../stage/load-image";
@@ -52,24 +53,41 @@ function paintShared(sheet: HTMLImageElement, { colors }: DrawnHero): HTMLCanvas
 }
 
 /**
+ * Picks the sheets of a hero that fit this device.
+ *
+ * @param heroId - The hero.
+ * @returns The addresses of both sheets, and the size of the one with the hero.
+ */
+export function getSheets(heroId: HeroId): { poses: string; effects: string; zoom: number } {
+  const { poses, effects } = DRAWN_HEROES[heroId];
+  // Two big sheets need more memory than some phones have, and nobody could see the difference there.
+  const isPhone = window.matchMedia(PHONE).matches;
+  return {
+    poses: isPhone ? poses.small : poses.url,
+    effects: effects.url,
+    zoom: isPhone ? SMALL_SHEET : 1,
+  };
+}
+
+/**
  * Loads the sheets of a hero.
  *
  * @param heroId - The hero.
+ * @param addFile - Counts a file for the player. Called for every sheet.
  * @returns The sheets.
  */
-export async function loadFrameArt(heroId: HeroId): Promise<FrameArt> {
+export async function loadFrameArt(heroId: HeroId, addFile: () => Watch): Promise<FrameArt> {
   const hero = DRAWN_HEROES[heroId];
-  // Two big sheets need more memory than some phones have, and nobody could see the difference there.
-  const isPhone = window.matchMedia(PHONE).matches;
+  const sheets = getSheets(heroId);
   const [poses, effects, shared] = await Promise.all([
-    loadImage(isPhone ? hero.poses.small : hero.poses.url),
-    loadImage(hero.effects.url),
-    loadImage(SHARED_EFFECTS.url),
+    loadImage(sheets.poses, addFile()),
+    loadImage(sheets.effects, addFile()),
+    loadImage(SHARED_EFFECTS.url, addFile()),
   ]);
   return {
     hero,
     poses,
-    posesZoom: isPhone ? SMALL_SHEET : 1,
+    posesZoom: sheets.zoom,
     effects,
     shared: paintShared(shared, hero),
   };

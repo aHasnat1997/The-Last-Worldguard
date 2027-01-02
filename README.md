@@ -301,7 +301,24 @@ Good to know:
 
 - Never run more than one server, because invitations and fights are only in its memory. Set its update order to "Stop first". Each deployment ends the fights that are running.
 - Every image also has the commit as its tag. To go back, put that tag instead of `latest` into Dokploy.
-- The domain should be "DNS only" in Cloudflare, so that the server sees the real addresses of players.
+- The domain of the dashboard should be "DNS only" in Cloudflare, so that the server sees the real addresses of admins.
+- The domain of the game should be "Proxied", see below.
+
+**The game behind Cloudflare.** Cloudflare then keeps the pictures, the music and the code close to every player, and only the first player in a region waits for the server. `apps/game/nginx.conf` tells the server the real address of each player. So deploy it first, and only then change Cloudflare:
+
+1. SSL/TLS, Overview: "Full (strict)". With "Flexible" the page would redirect forever.
+2. Caching, Configuration, Browser Cache TTL: "Respect Existing Headers". Otherwise players keep an old version after a deployment.
+3. Caching, Tiered Cache: turn on "Smart Tiered Cache".
+4. Network: "WebSockets" stays on, or online fights do not work.
+5. Speed: "Rocket Loader" stays off, because the security rules of the game refuse its code.
+6. DNS: change the record of the game to "Proxied" (orange cloud).
+
+To check it, run this twice. The second time it must say `cf-cache-status: HIT`:
+
+```sh
+curl -sI https://play.example.com/assets/<a file from the page> | grep -i cf-cache-status
+```
+
 - Turn on backups for the database.
 
 </details>

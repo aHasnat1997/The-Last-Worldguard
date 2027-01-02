@@ -12,6 +12,8 @@ export interface AsyncViewProps<T> {
   isEmpty?: (data: T) => boolean;
   /** Shown when `isEmpty` returns true. */
   emptyMessage?: string;
+  /** Shown while loading, in place of a short word. */
+  loading?: ReactNode;
   /** Renders the loaded data. `replace` swaps it after the player changes something. */
   children: (data: T, replace: (data: T) => void) => ReactNode;
 }
@@ -28,9 +30,10 @@ export function AsyncView<T>({
   state,
   isEmpty,
   emptyMessage = "Nothing here yet",
+  loading = <StatusMessage title="Loading..." />,
   children,
 }: AsyncViewProps<T>) {
-  if (state.status === "loading") return <StatusMessage title="Loading..." />;
+  if (state.status === "loading") return loading;
   if (state.status === "error") {
     return (
       <StatusMessage

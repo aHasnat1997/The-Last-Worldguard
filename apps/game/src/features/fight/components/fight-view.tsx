@@ -6,13 +6,14 @@ import { LAST_GROUND } from "@/lib/data/grounds";
 import { HERO_SUMMARIES } from "@/lib/data/heroes";
 import { useMatchStore } from "@/stores/match-store";
 import { useOnlineStore } from "@/stores/online-store";
-import type { Challenge, Contender } from "@/types/match";
+import type { Challenge } from "@/types/match";
 
 import { usePause } from "../hooks/use-pause";
 import { useStage } from "../hooks/use-stage";
-import { getSides } from "../sides";
+import { getLabel, getSides } from "../sides";
 import type { StartStage } from "../stage/create-stage";
 import { Announcement } from "./announcement";
+import { ConnectionNote } from "./connection-note";
 import { FighterHud } from "./fighter-hud";
 import { HitCounter } from "./hit-counter";
 import { PauseMenu } from "./pause-menu";
@@ -26,18 +27,6 @@ const KEY_HINTS = [
   { keyName: "D", action: "Power" },
   { keyName: "E", action: "Super" },
 ] as const;
-
-/**
- * Tells what to write next to a fighter's name.
- *
- * @param contender - The fighter.
- * @param isOwn - Whether the player controls them.
- * @returns The person who plays in an online fight, or else the planet.
- */
-function getLabel({ name, planet }: Contender, isOwn: boolean): string {
-  if (name === undefined) return planet;
-  return isOwn ? `${name} (you)` : name;
-}
 
 /** Props for {@link FightView}. */
 export interface FightViewProps {
@@ -110,6 +99,7 @@ export function FightView({ challenge, start }: FightViewProps) {
               side="right"
             />
           </div>
+          {isOnline && <ConnectionNote />}
           <HitCounter hits={status.hits} />
           <Announcement message={status.message} />
           <footer className="mt-auto grid grid-cols-[1fr_auto_1fr] items-end gap-6 pointer-coarse:order-1 pointer-coarse:mt-1">

@@ -22,8 +22,8 @@ type fight struct {
 	id      uint64
 	clients [2]*client // The challenger is on the left.
 	ready   [2]bool
-	// sent counts the steps each side has sent. Both sides wait for each other,
-	// so whoever has sent less is the one holding up the fight.
+	// sent counts the steps each side has sent. Nobody gets far ahead of the
+	// other, so whoever has sent less is the one holding up the fight.
 	sent [2]int
 	// finished is set when a browser has reached the end of the fight.
 	finished [2]bool
@@ -141,7 +141,7 @@ func (h *hub) handleFight(c *client, in request) {
 		}
 		f.sent[side] += len(in.Steps)
 		f.watch.Reset(h.silenceTime)
-		other.send(fightInputs{"steps", in.Steps})
+		other.send(fightInputs{"steps", in.Steps, in.Ahead})
 	case "broken":
 		// The two browsers have calculated different fights, so nobody can win it.
 		h.end(f, "broken", "")

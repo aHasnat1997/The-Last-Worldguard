@@ -1,3 +1,5 @@
+import { download } from "@/lib/download";
+
 import { getMixer, type Mixer } from "./mixer";
 import { EFFECT_LEVELS, getEffectFiles, type EffectName } from "./sound-files";
 
@@ -48,8 +50,8 @@ function findStart(buffer: AudioBuffer): number {
 async function loadEffect({ context }: Mixer, name: EffectName): Promise<void> {
   const loaded = await Promise.all(
     getEffectFiles(name).map(async (file) => {
-      const response = await fetch(file);
-      const buffer = await context.decodeAudioData(await response.arrayBuffer());
+      const recording = await download(file);
+      const buffer = await context.decodeAudioData(await recording.arrayBuffer());
       return { buffer, offset: findStart(buffer) };
     }),
   );

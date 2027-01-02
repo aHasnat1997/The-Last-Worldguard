@@ -8,6 +8,8 @@ const SERVER_URL = (
 export const SOCKET_URL = `${SERVER_URL.replace(/^http/, "ws")}/ws`;
 /** A server that takes longer than this many milliseconds counts as unreachable. */
 const PATIENCE = 15_000;
+/** The same for the first tries of the first request. */
+const RESUME_PATIENCE = [4000, 7000] as const;
 
 /** The way a request is sent. */
 export type Method = "GET" | "POST" | "PUT" | "PATCH";
@@ -100,9 +102,15 @@ async function readError(response: Response): Promise<ApiError> {
  * @param method - The way to send it.
  * @param path - The address on the server.
  * @param body - What to send along.
+ * @param patience - Milliseconds after which the server counts as unreachable.
  * @returns The answer, or undefined when it is empty.
  */
-async function request(method: Method, path: string, body?: unknown): Promise<unknown> {
+async function request(
+  method: Method,
+  path: string,
+  body?: unknown,
+  patience: number = PATIENCE,
+): Promise<unknown> {
   const headers = new Headers();
   if (access) headers.set("Authorization", `Bearer ${access.token}`);
   if (body !== undefined) headers.set("Content-Type", "application/json");
@@ -112,7 +120,7 @@ async function request(method: Method, path: string, body?: unknown): Promise<un
     headers,
     body: body === undefined ? null : JSON.stringify(body),
     credentials: "include",
-    signal: AbortSignal.timeout(PATIENCE),
+    signal: AbortSignal.timeout(patience),
   });
   if (!response.ok) {
     const error = await readError(response);
@@ -122,6 +130,25 @@ async function request(method: Method, path: string, body?: unknown): Promise<un
   }
   const text = await response.text();
   return text === "" ? undefined : JSON.parse(text);
+}
+
+/**
+ * Continues the session this browser had. It is the first request of every
+ * visit, so it does not wait long for a connection that hangs, and asks again
+ * by itself. Asking twice changes nothing on the server.
+ *
+ * @returns The answer. The caller says what it looks like.
+ * @throws {ApiError} When nobody is signed in. Any other error means that the server did not answer.
+ */
+export async function resumeSession<T>(): Promise<T> {
+  for (const patience of RESUME_PATIENCE) {
+    try {
+      return (await request("POST", "/api/auth/refresh", undefined, patience)) as T;
+    } catch (error) {
+      if (error instanceof ApiError) throw error;
+    }
+  }
+  return (await request("POST", "/api/auth/refresh")) as T;
 }
 
 /** Gets a new token with the session cookie. */
