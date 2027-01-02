@@ -78,6 +78,8 @@ The-Last-Worldguard/
 │   ├── config/      # Shared TypeScript config and lint rules
 │   ├── db/          # Database package (placeholder)
 │   └── env/         # Typed environment variables
+├── resources/
+│   └── media/       # GIFs of real fights and hero pictures, only for the README
 ```
 
 ## Common Commands
